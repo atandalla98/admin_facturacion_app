@@ -1,0 +1,90 @@
+{
+  "project_info": {
+    "project_number": "267179718633",
+    "project_id": "facturacion-app-15fdf",
+    "storage_bucket": "facturacion-app-15fdf.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:267179718633:android:47c76bcc644d8123347d78",
+        "android_client_info": {
+          "package_name": "com.example.admin_facturacion_app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "267179718633-2npcl713atd92c65n0plr0nmoae9mr1a.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCf0e9kN8YKI2jsRxEIymYskqFwF0lW2OA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "267179718633-2npcl713atd92c65n0plr0nmoae9mr1a.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "267179718633-fkk5dl2lqqd6fj2fauj4rgc8dub8dkqt.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.facturacionApp"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:267179718633:android:e550abe71d3b8e03347d78",
+        "android_client_info": {
+          "package_name": "com.example.facturacion_app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "267179718633-94n2e023phk1c9om3ovfgk59cabbe2ga.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.facturacion_app",
+            "certificate_hash": "2dd04ecbd2878d31a2db8ee26e3eea839314f39c"
+          }
+        },
+        {
+          "client_id": "267179718633-2npcl713atd92c65n0plr0nmoae9mr1a.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCf0e9kN8YKI2jsRxEIymYskqFwF0lW2OA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "267179718633-2npcl713atd92c65n0plr0nmoae9mr1a.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "267179718633-fkk5dl2lqqd6fj2fauj4rgc8dub8dkqt.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.facturacionApp"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

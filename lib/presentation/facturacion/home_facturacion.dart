@@ -1,0 +1,168 @@
+import 'package:animate_do/animate_do.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../core/core.dart';
+import '../../domain/domain.dart';
+
+import '../administrador/home/empresa_sucursal/puntos_emision_seleccion_page.dart';
+import '../administrador/home/widgets/home_card_empresa.dart';
+import '../administrador/home/widgets/home_container_precio.dart';
+import '../administrador/home/widgets/home_input_buscar_producto.dart';
+import '../administrador/profile/state/profile_state.dart';
+import '../shared/shared.dart';
+import 'widgets/widgets.dart';
+import '../administrador/home/change_punto_emision.dart';
+
+class HomeFacturacion extends ConsumerWidget {
+  // final AppUser currentUser;
+
+  const HomeFacturacion({
+    super.key,
+  });
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final currentUserAsync = ref.watch(currentUserStateProvider);
+    final isDarkmode = ref.watch(themeNotifierProvider).isDarkmode;
+
+    if (currentUserAsync.isLoading) {
+      return const CommonPageScaffold(
+        title: 'Cargando...',
+        child: FullLoaderScreen(),
+      );
+    }
+
+    final currentUser = currentUserAsync.value!;
+
+    final modoApp = ref.watch(modoAppProvider);
+    return WillPopScope(
+      onWillPop: () async {
+        // Bloquear navegación hacia atrás
+        return false;
+      },
+      child: Stack(
+        children: [
+          GestureDetector(
+            onTap: () {
+              SystemChannels.textInput.invokeMethod('TextInput.hide');
+            },
+            child: FocusScope(
+              child: CommonPageScaffold(
+                automaticallyImplyLeading:
+                    false, // Desactiva el botón de "Atrás"
+
+                leading: currentUser.idRol == 'Anonimo'
+                    ? InkWell(
+                      
+                        onLongPress: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) =>
+                                  const ChangePuntoEmisionPage(),
+                            ),
+                          );
+                        },
+                        child: Icon(
+                            Icons.admin_panel_settings_rounded,
+                            size: ScreenSize.height(context) * 0.03,
+                            color: const Color.fromARGB(255, 35, 35, 35),
+                          ),
+                      )
+                    : null,
+                actions: [
+                  // IconButton(
+                  //   onPressed: () {
+                  //     showModalBottomSheet(
+                  //       context: context,
+                  //       backgroundColor:
+                  //           Theme.of(context).scaffoldBackgroundColor,
+                  //       shape: const RoundedRectangleBorder(
+                  //         borderRadius: BorderRadius.vertical(
+                  //           top: Radius.circular(20),
+                  //         ),
+                  //       ),
+                  //       builder: (BuildContext context) {
+                  //         return const ProductosBottomSheet();
+                  //       },
+                  //     );
+                  //   },
+                  //   icon: const Icon(Icons.propane_rounded),
+                  // ),
+                  IconButton(
+                      icon: Center(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              isDarkmode
+                                  ? Icons.light_mode_rounded
+                                  : Icons.dark_mode_rounded,
+                              color: !isDarkmode
+                                  ? const Color.fromARGB(255, 31, 38, 42)
+                                  : const Color.fromARGB(255, 238, 201, 52),
+                              size: ScreenSize.height(context) * 0.03,
+                            ),
+                          ],
+                        ),
+                      ),
+                      onPressed: () {
+                        ref
+                            .read(themeNotifierProvider.notifier)
+                            .toggleDarkmode();
+                      })
+                ],
+                title: 'Zero APP - ${modoApp}',
+                child: SingleChildScrollView(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(
+                                flex: 3,
+                                child: BounceInLeft(
+                                  child: const HomeEmpresaCard(),
+                                ),
+                              ),
+                              Expanded(
+                                flex: 3,
+                                child: BounceInRight(
+                                  child: const HomeContainerPrecio(),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                      FlipInX(child: HomeInputBuscarProducto()),
+                      BounceInUp(
+                        child: Container(
+                          padding: const EdgeInsets.all(0),
+                          decoration: BoxDecoration(
+                            color: Theme.of(context)
+                                .colorScheme
+                                .onSurface
+                                .withOpacity(0.1),
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          child: const ProductosCardViewTable(),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
