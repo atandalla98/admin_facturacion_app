@@ -49,12 +49,12 @@ class HomeFacturacion extends ConsumerWidget {
             },
             child: FocusScope(
               child: CommonPageScaffold(
+                showAppbarImage: true,
                 automaticallyImplyLeading:
                     false, // Desactiva el botón de "Atrás"
 
                 leading: currentUser.idRol == 'Anonimo'
                     ? InkWell(
-                      
                         onLongPress: () {
                           Navigator.push(
                             context,
@@ -65,10 +65,9 @@ class HomeFacturacion extends ConsumerWidget {
                           );
                         },
                         child: Icon(
-                            Icons.admin_panel_settings_rounded,
-                            size: ScreenSize.height(context) * 0.03,
-                            color: const Color.fromARGB(255, 35, 35, 35),
-                          ),
+                          Icons.admin_panel_settings_rounded,
+                          size: ScreenSize.height(context) * 0.03,
+                        ),
                       )
                     : null,
                 actions: [
@@ -116,46 +115,49 @@ class HomeFacturacion extends ConsumerWidget {
                 ],
                 title: 'Zero APP - ${modoApp}',
                 child: SingleChildScrollView(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          Row(
-                            children: [
-                              Expanded(
-                                flex: 3,
-                                child: BounceInLeft(
-                                  child: const HomeEmpresaCard(),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 20),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            Row(
+                              children: [
+                                Expanded(
+                                  flex: 3,
+                                  child: BounceInLeft(
+                                    child: const HomeEmpresaCard(),
+                                  ),
                                 ),
-                              ),
-                              Expanded(
-                                flex: 3,
-                                child: BounceInRight(
-                                  child: const HomeContainerPrecio(),
+                                Expanded(
+                                  flex: 3,
+                                  child: BounceInRight(
+                                    child: const HomeContainerPrecio(),
+                                  ),
                                 ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                      FlipInX(child: HomeInputBuscarProducto()),
-                      BounceInUp(
-                        child: Container(
-                          padding: const EdgeInsets.all(0),
-                          decoration: BoxDecoration(
-                            color: Theme.of(context)
-                                .colorScheme
-                                .onSurface
-                                .withOpacity(0.1),
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                          child: const ProductosCardViewTable(),
+                              ],
+                            ),
+                          ],
                         ),
-                      ),
-                    ],
+                        FlipInX(child: HomeInputBuscarProducto()),
+                        BounceInUp(
+                          child: Container(
+                            padding: const EdgeInsets.all(0),
+                            decoration: BoxDecoration(
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .onSurface
+                                  .withOpacity(0.1),
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                            child: const ProductosCardViewTable(),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),

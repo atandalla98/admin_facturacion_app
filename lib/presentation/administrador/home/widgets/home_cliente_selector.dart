@@ -247,6 +247,7 @@ void _showClientDataPopup(BuildContext context, WidgetRef ref,
                                   });
                                   return;
                                 }
+                                
 
                                 if (!isValidIdentification(
                                     idController.text.trim(),
@@ -262,7 +263,8 @@ void _showClientDataPopup(BuildContext context, WidgetRef ref,
                                   idController.text,
                                   context,
                                   ref,
-                                  setState,
+                                    identificacionSeleccionada!.codigo, // Pasa el tipo de identificación
+
                                 );
 
                                 if (!success) {
@@ -361,6 +363,7 @@ class NewClientForm extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final clienteForm = ref.watch(clienteSelectorFormProvider);
     final selectedEmpresaId = ref.watch(selectedEmpresaProvider);
+    final clienteTemporal = ref.watch(clienteTemporalProvider);
 
     // Actualiza el StateNotifier con el uid al construir el formulario
 
@@ -412,32 +415,34 @@ class NewClientForm extends ConsumerWidget {
               ),
               const SizedBox(height: 10),
               HomeCustomTextFieldCliente(
-                  showError: clienteForm.showErrors,
-                  initialValue: clienteForm.nombre.value,
+                  // showError: clienteForm.showErrors,
+                  initialValue: clienteTemporal.nombre ,
                   textCapitalization: TextCapitalization.words,
                   keyboardType: TextInputType.name,
                   isMandatory: true,
-                  label: 'Nombre',
+                  label: 'Nombre *',
                   onChanged: (value) => ref
                       .read(clienteSelectorFormProvider.notifier)
-                      .onNombreChanged(value),
-                  errorMessage: clienteForm.nombre.errorMessage),
+                      .onNombreChanged(clienteTemporal.nombre),
+                  // errorMessage: clienteForm.nombre.errorMessage
+                  ),
               const SizedBox(height: 10),
               HomeCustomTextFieldCliente(
-                  showError: clienteForm.showErrors,
-                  initialValue: clienteForm.apellido.value,
+                  // showError: clienteForm.showErrors,
+                  initialValue: clienteTemporal.apellido,
                   textCapitalization: TextCapitalization.words,
                   keyboardType: TextInputType.name,
-                  label: 'Apellido',
+                  label: 'Apellido *',
                   onChanged: (value) => ref
                       .read(clienteSelectorFormProvider.notifier)
-                      .onApellidoChanged(value),
-                  errorMessage: clienteForm.apellido.errorMessage),
+                      .onApellidoChanged(clienteTemporal.apellido),
+                  // errorMessage: clienteForm.apellido.errorMessage
+                  ),
               const SizedBox(height: 10),
               HomeCustomTextFieldCliente(
                 showError: clienteForm.showErrors,
                 initialValue: clienteForm.correo.value,
-                label: 'Correo',
+                label: 'Correo *',
                 keyboardType: TextInputType.emailAddress,
                 onChanged: (value) => ref
                     .read(clienteSelectorFormProvider.notifier)
@@ -495,24 +500,41 @@ class NewClientForm extends ConsumerWidget {
                 child: CircularProgressIndicator(color: Colors.amber),
               )
             : ElevatedButton(
-                onPressed: () {
-                  ref
-                      .read(clienteSelectorFormProvider.notifier)
-                      .onFormSubmit(idController, selectedEmpresaId,
-                          identificacionSeleccionada.uid)
-                      .then((nuevoCliente) {
-                    if (nuevoCliente != null) {
-                      ref.read(selectedClientProvider.notifier).state =
-                          nuevoCliente;
-                      // ignore: use_build_context_synchronously
-                      Navigator.pop(context);
-                      //showSuccessMessage(context, 'Creado con éxito');
-                    } else {
-                      showErrorMessage(context,
-                          'Por favor, completa los campos correctamente para continuar');
-                    }
-                  });
-                },
+                 onPressed: () {
+    final clienteTemporal = ref.read(clienteTemporalProvider);
+
+    // Validación de nombre y apellido
+    if (clienteTemporal.nombre.trim().isEmpty ||
+        clienteTemporal.apellido.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Por favor, completa los campos de nombre y apellido.'),
+          backgroundColor: Colors.redAccent,
+        ),
+      );
+      return;
+    }
+
+    // Si los campos son válidos, procede con onFormSubmit
+    ref
+        .read(clienteSelectorFormProvider.notifier)
+        .onFormSubmit(
+          idController,
+          selectedEmpresaId,
+          identificacionSeleccionada.uid,
+          clienteTemporal.nombre,
+          clienteTemporal.apellido,
+        )
+        .then((nuevoCliente) {
+      if (nuevoCliente != null) {
+        ref.read(selectedClientProvider.notifier).state = nuevoCliente;
+        Navigator.pop(context);
+      } else {
+        showErrorMessage(
+            context, 'Por favor, completa los campos correctamente para continuar');
+      }
+    });
+  },
                 style: ElevatedButton.styleFrom(
                   foregroundColor: Colors.black,
                   backgroundColor: Color.fromARGB(255, 41, 117, 179),

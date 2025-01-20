@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../data/data.dart';
@@ -32,9 +33,16 @@ final clienteDetailStateProvider = StreamProvider.autoDispose.family<Cliente, St
   },
 );
 
-final clienteByIdentificacionProvider = StreamProvider.autoDispose.family<Cliente?, String>(
+final clienteByIdentificacionProvider =
+    StreamProvider.autoDispose.family<Cliente?, String>(
   (ref, identificacion) {
-    return ref.watch(clientesUseCaseProvider).getClienteByIdentificacion(identificacion);
+    return ref
+        .watch(clientesUseCaseProvider)
+        .getClienteByIdentificacion(identificacion)
+        .handleError((error) {
+      debugPrint('Error en el StreamProvider: $error');
+      return null;
+    });
   },
 );
 

@@ -31,7 +31,7 @@ class PhoneLogin extends StatelessWidget {
             border: Border.all(
               color: color,
             )),
-        child: Icon(icon, size: ScreenSize.height(context) * 0.04,),
+        child: Icon(icon, size: ScreenSize.height(context) * 0.035,),
       ),
     );
   }

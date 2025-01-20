@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/data.dart';
@@ -76,12 +77,22 @@ class _ClientesUseCase implements ClientesUseCase {
     return _clienteRepository.updateCliente(cliente);
   }
 
-  @override
-  Stream<Cliente?> getClienteByIdentificacion(String identificacion) {
-    return _clienteRepository.getClienteByIdentificacion(identificacion).map(
-          (cliente) => Cliente.fromDataModel(cliente!),
-        );
-  }
+@override
+Stream<Cliente?> getClienteByIdentificacion(String identificacion) {
+  return _clienteRepository
+      .getClienteByIdentificacion(identificacion)
+      .map((cliente) {
+        if (cliente == null) {
+          return null; // Devuelve `null` si no se encuentra un cliente
+        }
+        return Cliente.fromDataModel(cliente);
+      })
+      .handleError((error) {
+        debugPrint('Error en getClienteByIdentificacion: $error');
+        return null; // Maneja errores devolviendo un flujo controlado
+      });
+}
+
 }
 
 // 3- Create a provider

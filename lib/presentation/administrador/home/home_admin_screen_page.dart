@@ -11,13 +11,11 @@ import '../../facturacion/state/factura_state.dart';
 import '../../facturacion/widgets/upload_firma_electronica_container.dart';
 import '../../shared/shared.dart';
 import '../profile/state/profile_state.dart';
-import '../settings/menu_items_config.dart';
 import '../settings/model/menu_config.dart';
 
-import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:lottie/lottie.dart';
-import 'package:qr_flutter/qr_flutter.dart';
+
 
 import '../../../data/data.dart';
 import '../sucursal/state/sucursal_state.dart';

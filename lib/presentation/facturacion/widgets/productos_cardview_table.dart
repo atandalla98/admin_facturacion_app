@@ -354,15 +354,15 @@ class ProductosCardViewTableState
         child: Column(
           children: [
             Lottie.asset(
-              'assets/animations/face-lottie.json',
-              width: ScreenSize.width(context) * 0.4,
+              'assets/animations/bee-lottie2.json',
+              width: ScreenSize.width(context) * 0.3,
               repeat: true,
             ),
             const SizedBox(height: 8),
             Text(
               'No has agregado productos',
               style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                    color: Colors.grey.shade500,
+                    color: Colors.black54,
                     fontSize: ScreenSize.height(context) * 0.02,
                     fontWeight: FontWeight.bold,
                   ),

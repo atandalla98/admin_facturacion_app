@@ -58,7 +58,7 @@ class HomeEmpresaCard extends ConsumerWidget {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(15),
           side: const BorderSide(
-            color:Color.fromARGB(255, 41, 117, 179),
+            color:Color.fromARGB(255, 66, 141, 202),
             // Color.fromARGB(255, 28, 74, 112),
             width: 5,
           ),
@@ -147,7 +147,7 @@ class HomeEmpresaCard extends ConsumerWidget {
               width: double.infinity,
               padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
               decoration: const BoxDecoration(
-                color:Color.fromARGB(255, 41, 117, 179),
+                color:Color.fromARGB(255, 66, 141, 202),
                 // Color.fromARGB(255, 28, 74, 112),
                 borderRadius: BorderRadius.only(
                   bottomLeft: Radius.circular(12),

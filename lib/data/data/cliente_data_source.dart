@@ -1,4 +1,5 @@
 import 'package:firebase_cloud_firestore/firebase_cloud_firestore.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../constants/collections.dart';
 import '../interfaces/cliente_interface.dart';
@@ -123,24 +124,31 @@ Future<ClienteDataModel?> createCliente({
         );
   }
 
-  @override
-  Stream<ClienteDataModel?> getClienteByIdentificacion(String identificacion) {
-    return firestore
-        .collection(CollectionsName.clientes.name)
-        .where('identificacion', isEqualTo: identificacion)
-        .withConverter<ClienteDataModel>(
-          fromFirestore: ClienteDataModel.fromFirestore,
-          toFirestore: (cliente, _) => cliente.toJson(),
-        )
-        .snapshots()
-        .map((snapshot) {
-      if (snapshot.docs.isNotEmpty) {
-        return snapshot.docs.first.data();
-      } else {
-        return null;
-      }
-    });
-  }
+@override
+Stream<ClienteDataModel?> getClienteByIdentificacion(String identificacion) {
+  return firestore
+      .collection(CollectionsName.clientes.name)
+      .where('identificacion', isEqualTo: identificacion)
+      .withConverter<ClienteDataModel>(
+        fromFirestore: ClienteDataModel.fromFirestore,
+        toFirestore: (cliente, _) => cliente.toJson(),
+      )
+      .snapshots()
+      .map((snapshot) {
+        if (snapshot.docs.isNotEmpty) {
+          return snapshot.docs.first.data();
+        } else {
+          // Retorna `null` explícitamente si no hay resultados
+          return null;
+        }
+      })
+      .handleError((error) {
+        // Maneja errores relacionados con la conexión o Firestore
+        debugPrint('Error en getClienteByIdentificacion: $error');
+        return null; // Asegura un flujo controlado devolviendo `null`
+      });
+}
+
 
   @override
   Stream<ClienteDataModel> getClienteConsumidorFinal(String identificacion) {

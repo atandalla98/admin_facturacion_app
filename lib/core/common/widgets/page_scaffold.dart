@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import '../../design/design.dart';
@@ -9,6 +8,7 @@ class CommonPageScaffold extends StatelessWidget {
     this.title,
     required this.child,
     this.automaticallyImplyLeading = true,
+    this.showAppbarImage = false,
     this.centerTitle = true,
     this.withPadding = true,
     this.bottomNavigationBar,
@@ -26,42 +26,46 @@ class CommonPageScaffold extends StatelessWidget {
   final List<Widget>? actions;
   final BottomNavigationBar? bottomNavigationBar;
   final FloatingActionButton? floatingActionButton;
+  final bool? showAppbarImage;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       key: key,
-     appBar: (title != null && title!.isNotEmpty) ||
+      appBar: (title != null && title!.isNotEmpty) ||
               leading != null ||
               (actions != null && actions!.isNotEmpty)
           ? AppBar(
-            toolbarHeight: ScreenSize.height(context) * 0.06 ,
-            leadingWidth: ScreenSize.width(context) * 0.08,
+              toolbarHeight: ScreenSize.height(context) * 0.08,
+              leadingWidth: ScreenSize.width(context) * 0.08,
               leading: leading,
               centerTitle: centerTitle,
               automaticallyImplyLeading: automaticallyImplyLeading,
               title: title != null && title!.isNotEmpty
-
-                  ? Text(
-                      title!,
-                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                          fontWeight: FontWeight.bold,
-                          color: Theme.of(context).colorScheme.onSurface,
-                          fontSize: ScreenSize.height(context) * 0.02, 
-                          ),
-                    )
+                  ? showAppbarImage == true
+                      ? Center(child: Image.asset('assets/images/factapp.png', width: ScreenSize.width(context) * 0.3))
+                      : Text(
+                          title!,
+                          style: Theme.of(context)
+                              .textTheme
+                              .bodyLarge
+                              ?.copyWith(
+                                decorationStyle: TextDecorationStyle.solid,
+                                decorationThickness: 2.0,
+                                fontWeight: FontWeight.bold,
+                                color: Theme.of(context).colorScheme.onSurface,
+                                fontSize: ScreenSize.height(context) * 0.02,
+                              ),
+                        )
                   : null,
               actions: actions,
-              
             )
           : null, // No renderiza AppBar si no hay título ni otros elementos explícitos
       body: SafeArea(
         child: withPadding
             ? Padding(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 12.0,
-                  vertical: 12.0
-                ),
+                    horizontal: 12.0, vertical: 12.0),
                 child: child,
               )
             : child,

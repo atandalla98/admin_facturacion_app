@@ -36,7 +36,7 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
   void initState() { 
     super.initState();
     
-    WidgetsBinding.instance.addObserver(this);
+    WidgetsBinding.instance.addObserver(this); 
     ref.read( permissionsProvider.notifier ).checkPermissions();
 
   }

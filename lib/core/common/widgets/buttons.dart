@@ -19,7 +19,7 @@ class HighlightButton extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 12.0),
         decoration: BoxDecoration(
           gradient: const LinearGradient(
-                          colors: [Color.fromARGB(255, 70, 159, 73), Color(0xFF2E7D32)],
+                          colors: [Color.fromARGB(255, 57, 99, 141), Color.fromARGB(255, 46, 88, 125)],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
@@ -37,3 +37,4 @@ class HighlightButton extends StatelessWidget {
     );
   }
 }
+ 

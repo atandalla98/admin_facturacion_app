@@ -69,7 +69,7 @@ class ClienteSelectorFormNotifier extends StateNotifier<ClienteSelectorState> {
 }
 
 
-  Future<Cliente?> onFormSubmit(identificacion, idEmpresa, uidIdentificacionSeleccionada) async {
+  Future<Cliente?> onFormSubmit(identificacion, idEmpresa, uidIdentificacionSeleccionada, nombre, apellido) async {
 
     state = state.copyWith(showErrors: true);
     
@@ -82,8 +82,8 @@ class ClienteSelectorFormNotifier extends StateNotifier<ClienteSelectorState> {
     final clienteDataModel = ClienteDataModel(
       uid: '',
       idEmpresa: idEmpresa,
-      nombre: state.nombre.value,
-      apellido: state.apellido.value,
+      nombre: nombre,
+      apellido: apellido,
       tipoIdentificacion: uidIdentificacionSeleccionada,
       identificacion: identificacion,
       celular: state.celular.value,
@@ -111,11 +111,10 @@ class ClienteSelectorFormNotifier extends StateNotifier<ClienteSelectorState> {
 
  void _validarForm() {
     state = state.copyWith(
-      nombre: Nombre.dirty(state.nombre.value),
-      apellido: Apellido.dirty(state.apellido.value),
+      
+      correo: Email.dirty(state.correo.value),
       isFormValid: Formz.validate([
-        state.nombre,
-        state.apellido,
+        state.correo,
       ]),
     );
 }

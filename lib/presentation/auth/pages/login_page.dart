@@ -97,26 +97,14 @@ class LoginPage extends ConsumerWidget {
                         const SizedBox(
                           width: 6,
                         ),
-                        PhoneLogin(
+                        PhoneLogin( 
                           icon: Icons.phone_rounded,
                           borderColor: ChateoColors.black,
                           onGooglePressed: () {
                             showCustomBottomSheet(context, ref);
                           },
                         ),
-                        const SizedBox(
-                          width: 15,
-                        ),
-                        PosQrLogin(
-                          icon: Icons.point_of_sale_rounded,
-                          borderColor: ChateoColors.black,
-                          onGooglePressed: () {
-                             AppRouter.go(
-                                context,
-                                RouterNames.posQrPage,
-                              );
-                          },
-                        ),
+            
                       ],
                     ),
                     Row(
