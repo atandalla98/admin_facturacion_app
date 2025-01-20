@@ -78,7 +78,7 @@ class LoginPage extends ConsumerWidget {
                             );
                       },
                     ),
-                    GapWidgets.h8,
+                    GapWidgets.h8, 
                     const LoginDivider(),
                     GapWidgets.h8,
                     Row(
