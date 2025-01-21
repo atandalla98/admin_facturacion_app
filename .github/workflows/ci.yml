@@ -1,7 +1,7 @@
 name: "Build and release Flutter App"
 
 on:
-  pull_request:
+  pull_request: 
     branches:
       - master
       - main
