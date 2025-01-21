@@ -42,6 +42,9 @@ Future<bool> Function(String, String) existeProductoPorCodigo;
             //idSucursales: franquiciado.idSucursales
             ));
 
+  void clearErrorMessage() {
+  state = state.copyWith(errorMessage: '');
+}
   void onCodigoChanged(String value) {
     state = state.copyWith(
         codigo: ProductoCodigo.dirty(value),

@@ -48,6 +48,11 @@ class ProductoPage extends ConsumerWidget {
         (previous, next) {
       if (next.errorMessage!.isNotEmpty) {
         showErrorMessage(context, next.errorMessage!);
+
+        // Limpiar el mensaje de error directamente desde el StateNotifier
+        ref
+            .read(productoFormProvider(productoState.producto!).notifier)
+            .clearErrorMessage();
       }
     });
 
@@ -144,7 +149,6 @@ class _ProductoView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-
     return ListView(
       children: [
         const SizedBox(height: 15),
@@ -167,7 +171,7 @@ class _ProductoInformation extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final productoForm = ref.watch(productoFormProvider(producto));
     final mediaQuery = MediaQuery.of(context).size;
-final productoImpuestos = ref.watch(productoImpuestosStateProvider);
+    final productoImpuestos = ref.watch(productoImpuestosStateProvider);
     //final identificacionesState = ref.watch(identificacionesStateProvider);
 
     return Padding(
@@ -327,7 +331,8 @@ final productoImpuestos = ref.watch(productoImpuestosStateProvider);
           // Botón para abrir el diálogo de selección de impuesto
           Center(
             child: ElevatedButton.icon(
-              onPressed: () => _showImpuestoDialog(context, ref, productoImpuestos),
+              onPressed: () =>
+                  _showImpuestoDialog(context, ref, productoImpuestos),
               icon: const Icon(
                 Icons.add_circle_outline,
                 size: 20,
@@ -361,8 +366,8 @@ final productoImpuestos = ref.watch(productoImpuestosStateProvider);
     );
   }
 
-  void _showImpuestoDialog(BuildContext context, WidgetRef ref, AsyncValue<List<ProductoImpuesto>> productoImpuesto) {
-    
+  void _showImpuestoDialog(BuildContext context, WidgetRef ref,
+      AsyncValue<List<ProductoImpuesto>> productoImpuesto) {
     final productoFormNotifier =
         ref.read(productoFormProvider(producto).notifier);
     final isDarkTheme = Theme.of(context).brightness == Brightness.dark;
@@ -498,10 +503,12 @@ Future<void> _saveProductoToFirestore(
       final docRef = querySnapshot.docs.first.reference;
       await docRef.update(producto.toJson());
       // ignore: use_build_context_synchronously
-      showSuccessMessage(context, 'Producto "${producto.nombre}" actualizado correctamente.');
+      showSuccessMessage(
+          context, 'Producto "${producto.nombre}" actualizado correctamente.');
     } else {
       // Crear el producto y capturar el ID generado
-      final docRef = await firestore.collection('productos').add(producto.toJson());
+      final docRef =
+          await firestore.collection('productos').add(producto.toJson());
       final newId = docRef.id;
 
       // Crear una nueva instancia del producto con el nuevo ID
@@ -520,15 +527,14 @@ Future<void> _saveProductoToFirestore(
       );
 
       // ignore: use_build_context_synchronously
-      showSuccessMessage(context, 'Producto "${productoConId.nombre}" creado correctamente.');
+      showSuccessMessage(
+          context, 'Producto "${productoConId.nombre}" creado correctamente.');
     }
   } catch (e) {
     // ignore: use_build_context_synchronously
     showErrorMessage(context, 'Error al guardar o actualizar el producto: $e');
   }
 }
-
-
 
 // Método para procesar los datos del archivo Excel
 Future<void> _processExcelData(
@@ -552,7 +558,8 @@ Future<void> _processExcelData(
       if (!_validarEncabezados(headers)) {
         showErrorMessage(
             // ignore: use_build_context_synchronously
-            context, 'El archivo Excel no tiene el formato esperado.');
+            context,
+            'El archivo Excel no tiene el formato esperado.');
         return;
       }
 
@@ -564,8 +571,9 @@ Future<void> _processExcelData(
           continue; // Saltar filas vacías
         }
 
-        // Obtener la lista de IDs de impuestos
-        final impuestosIds = await _validarImpuestos(row[5]?.value?.toString());
+        // Procesar impuestos (IVA, ICE, IRBPNR)
+        final impuestosIds =
+            await _validarYProcesarImpuestos(row, headers, context);
 
         final producto = ProductoDataModel(
           uid: '',
@@ -597,7 +605,6 @@ Future<void> _processExcelData(
   }
 }
 
-
 Future<void> _pickAndProcessExcelFile(
     BuildContext context, String selectedEmpresaId) async {
   try {
@@ -627,20 +634,93 @@ Future<void> _pickAndProcessExcelFile(
   }
 }
 
+// Método para validar y procesar impuestos
+Future<List<String>> _validarYProcesarImpuestos(
+    List<Data?> row, List<String?> headers, BuildContext context) async {
+  final firestore = FirebaseFirestore.instance;
+  final List<String> impuestosIds = [];
+
+  // Mapear los índices de las columnas de impuestos
+  final Map<String, int> impuestosIndices = {
+    'iva': headers.indexOf('iva'),
+    'ice': headers.indexOf('ice'),
+    'irbpnr': headers.indexOf('irbpnr'),
+  };
+
+  // Validar que los encabezados existan correctamente
+  for (final entry in impuestosIndices.entries) {
+    if (entry.value == -1) {
+      showErrorMessage(context, 'Error: El encabezado "${entry.key}" no está presente en el archivo.');
+      return []; // Abortamos si falta un encabezado
+    }
+  }
+
+  bool tieneAlMenosUnImpuesto = false;
+
+  try {
+    // Iterar por los impuestos y procesar
+    for (final entry in impuestosIndices.entries) {
+      final impuesto = entry.key;
+      final index = entry.value;
+
+      final valor = row[index]?.value;
+
+      // Validar valor
+      if (valor != null && double.tryParse(valor.toString()) != null) {
+        tieneAlMenosUnImpuesto = true;
+
+        final sriImpuestoSnapshot = await firestore
+            .collection('sriImpuesto')
+            .where('nombre', isEqualTo: impuesto.toUpperCase())
+            .get();
+
+        if (sriImpuestoSnapshot.docs.isNotEmpty) {
+          final sriImpuestoId = sriImpuestoSnapshot.docs.first.id;
+
+          final productoImpuestoSnapshot = await firestore
+              .collection('productoImpuesto')
+              .where('sriImpuestoId', isEqualTo: sriImpuestoId)
+              .where('valor', isEqualTo: valor.toString())
+              .get();
+
+          if (productoImpuestoSnapshot.docs.isNotEmpty) {
+            impuestosIds.addAll(productoImpuestoSnapshot.docs.map((doc) => doc.id));
+          } else {
+            showErrorMessage(context,
+                'Error: No se encontró ningún productoImpuesto con el valor "$valor" relacionado con el impuesto "$impuesto".');
+          }
+        } else {
+          showErrorMessage(context, 'Error: No se encontró el impuesto "$impuesto" en sriImpuesto.');
+        }
+      }
+    }
+
+    if (!tieneAlMenosUnImpuesto) {
+      showErrorMessage(context,
+          'Error: La fila ${row.toString()} no tiene ningún impuesto válido (IVA, ICE, IRBPNR).');
+    }
+  } catch (e) {
+    showErrorMessage(context, 'Error inesperado: $e');
+  }
+
+  return impuestosIds;
+}
+
+
 bool _validarEncabezados(List<String?> headers) {
   const expectedHeaders = [
     'codigo',
     'nombre',
     'precio',
     'stock',
-    'tipo producto',
-    'impuestos'
+    'tipoproducto',
+    'iva',
+    'ice',
+    'irbpnr'
   ];
 
-  // Validar que los encabezados contengan todos los valores esperados
   return expectedHeaders.every((expected) => headers.contains(expected));
 }
-
 
 bool _validarProducto(ProductoDataModel producto) {
   return producto.codigo.isNotEmpty &&

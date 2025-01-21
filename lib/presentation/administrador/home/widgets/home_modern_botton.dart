@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 
 class HomeModernButton extends StatelessWidget {
   final String label;
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed; // Permitir que sea nulo
   final Color color;
 
   const HomeModernButton({
@@ -18,7 +18,7 @@ class HomeModernButton extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 5),
       child: GestureDetector(
-        onTap: onPressed,
+        onTap: onPressed, // Maneja null aquí
         child: Container(
           decoration: BoxDecoration(
             color: color, // Fondo del botón con el color recibido
@@ -40,11 +40,14 @@ class HomeModernButton extends StatelessWidget {
               width: 1.5,
             ),
           ),
-          padding:  EdgeInsets.symmetric(vertical: MediaQuery.of(context).size.height * 0.02, horizontal: 20),
+          padding: EdgeInsets.symmetric(
+            vertical: MediaQuery.of(context).size.height * 0.02,
+            horizontal: 20,
+          ),
           child: Center(
             child: Text(
               label,
-              style:  TextStyle(
+              style: TextStyle(
                 color: Colors.white,
                 fontWeight: FontWeight.bold,
                 fontSize: ScreenSize.height(context) * 0.016,
@@ -56,6 +59,7 @@ class HomeModernButton extends StatelessWidget {
     );
   }
 }
+
 
 
 class HomeModernButtonCancel extends StatelessWidget {

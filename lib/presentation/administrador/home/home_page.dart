@@ -248,7 +248,7 @@ class _HomePageState extends ConsumerState<HomePage> {
       return const HomeFacturacion();
     }
 
-    final bool userHasCompleteProfile =
+    final bool userHasCompleteProfile =    
         (currentUser.firstName != null && currentUser.firstName!.isNotEmpty) &&
             (currentUser.lastName != null) &&
             (currentUser.cedulaRuc != null);

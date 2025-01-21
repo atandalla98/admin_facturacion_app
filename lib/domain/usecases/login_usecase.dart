@@ -141,6 +141,7 @@ class _LoginUserCase implements LoginUserCase {
     }
   }
 
+
     Future<void> requestPermissionAnonymous(user) async {
     if (user.uid == null) return;
     await _notificationRepository.requestPermission();

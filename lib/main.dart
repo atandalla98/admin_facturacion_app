@@ -77,6 +77,7 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
 
         notification.onMessageWhenBackground().listen((message) {
           debugPrint('Message Received background: ${message.toString()}');
+          AppRouter.go(context, RouterNames.facturasPage);
         });
 
         notification

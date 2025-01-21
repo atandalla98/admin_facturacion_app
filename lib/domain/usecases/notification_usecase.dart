@@ -54,7 +54,7 @@ class _NotificationUseCase implements NotificationUseCase {
   }
 
   @override
-  Future<void> registerCurrentUserDeviceToken() async {
+  Future<void> registerCurrentUserDeviceToken() async { 
     if (_authRepository.isUserAuthenticatedSync) {
       final token = await _notificationRepository.token;
       final user = _authRepository.currentUser;
@@ -66,6 +66,7 @@ class _NotificationUseCase implements NotificationUseCase {
       }
     }
   }
+  
 }
 
 final notificationUseCaseProvider = Provider<NotificationUseCase>(

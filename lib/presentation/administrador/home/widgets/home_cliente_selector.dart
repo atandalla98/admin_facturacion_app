@@ -29,6 +29,7 @@ class ClientSelectionScreen extends ConsumerWidget {
     final totalProvider = ref.watch(totalPagoProvider);
     final total = double.parse(totalProvider.total);
 
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -86,6 +87,7 @@ void _showClientDataPopup(BuildContext context, WidgetRef ref,
   String? errorMessage;
   Identificacion? identificacionSeleccionada; // Identificación seleccionada
   final focusNode = FocusNode();
+  bool isLoading = false; // Estado para controlar el indicador de carga
 
   showDialog(
     barrierDismissible: false,
@@ -237,59 +239,76 @@ void _showClientDataPopup(BuildContext context, WidgetRef ref,
                                       : null,
                             ),
                             const SizedBox(height: 8),
-                            HomeModernButton(
-                              label: 'VALIDAR',
-                              onPressed: () async {
-                                if (identificacionSeleccionada == null) {
-                                  setState(() {
-                                    errorMessage =
-                                        'Por favor, seleccione un tipo de identificación.';
-                                  });
-                                  return;
-                                }
-                                
+                         HomeModernButton(
+  label: isLoading ? 'CARGANDO...' : 'VALIDAR', // Cambia el texto del botón
+  onPressed: isLoading
+      ? null // Deshabilita el botón cuando está en modo de carga
+      : () {
+          // Envuelve la función asíncrona
+          () async {
+            setState(() {
+              isLoading = true; // Activa el indicador de carga
+              errorMessage = ''; // Resetea el mensaje de error
+            });
 
-                                if (!isValidIdentification(
-                                    idController.text.trim(),
-                                    identificacionSeleccionada!.codigo)) {
-                                  setState(() {
-                                    errorMessage =
-                                        'El formato de identificación es inválido.';
-                                  });
-                                  return;
-                                }
+            if (identificacionSeleccionada == null) {
+              setState(() {
+                errorMessage =
+                    'Por favor, seleccione un tipo de identificación.';
+                isLoading = false; // Desactiva el indicador de carga
+              });
+              return;
+            }
 
-                                final success = await validateClient(
-                                  idController.text,
-                                  context,
-                                  ref,
-                                    identificacionSeleccionada!.codigo, // Pasa el tipo de identificación
+            if (!isValidIdentification(
+                idController.text.trim(),
+                identificacionSeleccionada!.codigo)) {
+              setState(() {
+                errorMessage = 'El formato de identificación es inválido.';
+                isLoading = false; // Desactiva el indicador de carga
+              });
+              return;
+            }
 
-                                );
+            final result = await validateClient(
+              idController.text,
+              context,
+              ref,
+              identificacionSeleccionada!.codigo,
+            );
 
-                                if (!success) {
-                                  setState(() {
-                                    errorMessage = 'Cliente no encontrado';
-                                  });
-                                  // ignore: use_build_context_synchronously
-                                  Navigator.pop(context);
-                                  showDialog(
-                                    // ignore: use_build_context_synchronously
-                                    barrierDismissible: false,
-                                    context: context,
-                                    builder: (BuildContext context) {
-                                      return NewClientForm(
-                                        idController: idController.text,
-                                        identificacionSeleccionada:
-                                            identificacionSeleccionada!,
-                                      );
-                                    },
-                                  );
-                                }
-                              },
-                              color: const Color.fromARGB(255, 89, 170, 101),
-                            ),
-                            
+            final success = result['success'] as bool;
+            final cliente = result['cliente'];
+
+            if (cliente == null) {
+              setState(() {
+                errorMessage = 'Cliente no encontrado';
+              });
+            }
+            if (!success) {
+              // ignore: use_build_context_synchronously
+              showDialog(
+                barrierDismissible: false,
+                context: context,
+                builder: (BuildContext context) {
+                  return NewClientForm(
+                    idController: idController.text,
+                    identificacionSeleccionada: identificacionSeleccionada!,
+                  );
+                },
+              );
+            }
+
+            setState(() {
+              isLoading = false; // Desactiva el indicador de carga al finalizar
+            });
+          }();
+        },
+  color: isLoading
+      ? Colors.grey // Cambia el color del botón durante la carga
+      : const Color.fromARGB(255, 89, 170, 101),
+),
+
                             // HomeModernButtonCancel(
                             //   label: 'Cancelar',
                             //   onPressed: () => Navigator.pop(context),

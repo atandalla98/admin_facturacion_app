@@ -35,6 +35,7 @@ import '../state/factura_state.dart';
 import '../state/payment_state.dart';
 import '../utils/calcular_digito_verificador.dart';
 import '../utils/obtener_fecha_formato.dart';
+import '../utils/send_payment_notification.dart';
 import '../xml/xml_factura.dart';
 
 class ConfirmPaymentButton extends ConsumerStatefulWidget {
@@ -367,6 +368,13 @@ void confirmPayment(
           bytes,
           longData: true,
         );
+
+         // Llamar a la función para enviar la notificación
+      await sendPaymentConfirmationNotification(
+        facturaId: facturaResult.numeroFactura,
+        empresaId: selectedEmpresaId ?? '',
+        pagoTotal: double.parse(totalPago.total),
+      );
 
         resetProviders(ref);
         ref.read(showNoResultsProvider.notifier).state = false;

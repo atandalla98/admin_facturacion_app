@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../domain/entity/entity.dart';
 import '../../../facturacion/state/detalle_factura_state.dart';
+import '../../../facturacion/widgets/widgets.dart';
 import '../../productos/state/producto_state.dart';
 import '../state/home_state.dart';
 import '../state/home_text_to_speech_provider.dart';
@@ -497,6 +498,59 @@ class _HomeInputBuscarProductoState
                 ),
                 SizedBox(
                   width: 10,
+                ),
+                // Spacer(),
+                Expanded(
+                  flex: 1,
+                  child: InkWell(
+                    onTap:  () {
+                            showModalBottomSheet(
+                        context: context,
+                        backgroundColor:
+                            Theme.of(context).scaffoldBackgroundColor,
+                        shape: const RoundedRectangleBorder(
+                          borderRadius: BorderRadius.vertical(
+                            top: Radius.circular(20),
+                          ),
+                        ),
+                        builder: (BuildContext context) {
+                          return const ProductosBottomSheet();
+                        },
+                      );
+                          },
+                    child: Container(
+                      padding:
+                          EdgeInsets.all(ScreenSize.height(context) * 0.015),
+                      decoration: BoxDecoration(
+                        color: 
+                            const Color.fromARGB(255, 199, 154, 76),
+                        borderRadius: BorderRadius.circular(12),
+                        boxShadow: const [
+                          BoxShadow(
+                            color: Colors.black26,
+                            blurRadius: 8,
+                            offset: Offset(2, 4),
+                          ),
+                        ],
+                      ),
+                      child: Center(
+                        child: Column(
+                          children: [
+                            Icon(
+                              Icons.list_rounded,
+                              color: context.theme.colorScheme.surface,
+                              size: ScreenSize.height(context) * 0.03,
+                            ),
+                            // Text('Limpiar Todo') // Si deseas incluir texto
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+
+                 SizedBox(
+                  width: 3,
                 ),
                 // Spacer(),
                 Expanded(

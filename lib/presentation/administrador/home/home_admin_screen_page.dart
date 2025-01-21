@@ -8,6 +8,7 @@ import '../../../core/core.dart';
 import '../../../domain/entity/entity.dart';
 import '../../facturacion/reportes_ventas_grafico.dart';
 import '../../facturacion/state/factura_state.dart';
+import '../../facturacion/utils/send_payment_notification.dart';
 import '../../facturacion/widgets/upload_firma_electronica_container.dart';
 import '../../shared/shared.dart';
 import '../profile/state/profile_state.dart';
@@ -16,13 +17,13 @@ import '../settings/model/menu_config.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:lottie/lottie.dart';
 
-
 import '../../../data/data.dart';
 import '../sucursal/state/sucursal_state.dart';
 import 'empresa_sucursal/empresa_seleccion_page.dart';
 import 'empresa_sucursal/puntos_emision_seleccion_page.dart';
 import 'empresa_sucursal/sucursal_seleccion_page.dart';
 import 'home_modo_pos_page.dart';
+import 'service/notification_riverpod.dart';
 import 'widgets/build_qr_view.dart';
 import 'widgets/button_configuracion_pos.dart';
 
@@ -75,7 +76,7 @@ class HomeAdminScreenPageState extends ConsumerState<HomeAdminScreenPage> {
                       IconButton(
                         padding: EdgeInsets.zero, // Sin margen interno
                         visualDensity: VisualDensity.compact, // Ajuste compacto
-                        icon:  Icon(
+                        icon: Icon(
                           Icons.person_rounded,
                           color: context.theme.colorScheme.onSurface,
                         ),
@@ -98,44 +99,114 @@ class HomeAdminScreenPageState extends ConsumerState<HomeAdminScreenPage> {
                 const SizedBox(
                   width: 6,
                 ),
-                Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  mainAxisSize: MainAxisSize.min,
+                Stack(
                   children: [
-                    IconButton(
-                      padding: EdgeInsets.zero, // Sin margen interno
-                      visualDensity: VisualDensity.compact, // Ajuste compacto
-                      icon: Icon(
-                        Icons.logout_outlined,
-                        color: context.theme.colorScheme.onSurface,
-                      ),
-                      onPressed: () async {
-                        ref.read(signOutProvider);
-                        final prefs = await SharedPreferences.getInstance();
-                        prefs.remove('selectedEmpresaId');
-                        prefs.remove('selectedSucursalId');
-                        prefs.remove('selectedPuntoEmisionId');
-                        prefs.remove('userRole');
-                        ref.read(selectedEmpresaProvider.notifier).state = null;
-                        ref.read(selectedSucursalProvider.notifier).state =
-                            null;
-                        ref.read(selectedPuntoEmisionProvider.notifier).state =
-                            null;
-                      },
+                    Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        IconButton(
+                          padding: EdgeInsets.zero,
+                          visualDensity: VisualDensity.compact,
+                          icon: Icon(
+                            Icons.notifications_rounded,
+                            color: context.theme.colorScheme.onSurface,
+                          ),
+                          onPressed: () {
+                            final empresaId =
+                                ref.watch(selectedEmpresaProvider);
+                            if (empresaId != null) {
+                              AppRouter.go(
+                                context,
+                                RouterNames.notificacionesPage,
+                              );
+                            } else {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                    content: Text(
+                                        'Por favor, selecciona una empresa.')),
+                              );
+                            }
+                          },
+                        ),
+                        Text(
+                          'Push',
+                          style: GoogleFonts.mochiyPopOne(
+                              fontSize: 10, height: 0.5),
+                        ),
+                      ],
                     ),
-                    Text('Salir',
-                        style: GoogleFonts.mochiyPopOne(
-                            fontSize: 10, height: 0.5)),
+                    Positioned(
+                      top: 0,
+                      right: 0,
+                      child: Consumer(
+                        builder: (context, ref, _) {
+                          final idEmpresa =
+                              ref.watch(selectedEmpresaProvider) ?? '';
+                          if (idEmpresa.isEmpty) {
+                            return const SizedBox(); // Si no hay empresa, no muestra notificaciones
+                          }
+                          final notificationCount = ref.watch(
+                              notificationCountProvider(idEmpresa ?? ''));
+                          return Container(
+                            width: 20,
+                            height: 20,
+                            decoration: const BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: Color.fromARGB(255, 251, 143, 27),
+                            ),
+                            child: Center(
+                              child: Text(
+                                '$notificationCount',
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
                   ],
                 ),
+                // Column(
+                //   mainAxisAlignment: MainAxisAlignment.center,
+                //   crossAxisAlignment: CrossAxisAlignment.center,
+                //   mainAxisSize: MainAxisSize.min,
+                //   children: [
+                //     IconButton(
+                //       padding: EdgeInsets.zero, // Sin margen interno
+                //       visualDensity: VisualDensity.compact, // Ajuste compacto
+                //       icon: Icon(
+                //         Icons.logout_outlined,
+                //         color: context.theme.colorScheme.onSurface,
+                //       ),
+                //       onPressed: () async {
+                //         ref.read(signOutProvider);
+                //         final prefs = await SharedPreferences.getInstance();
+                //         prefs.remove('selectedEmpresaId');
+                //         prefs.remove('selectedSucursalId');
+                //         prefs.remove('selectedPuntoEmisionId');
+                //         prefs.remove('userRole');
+                //         ref.read(selectedEmpresaProvider.notifier).state = null;
+                //         ref.read(selectedSucursalProvider.notifier).state =
+                //             null;
+                //         ref.read(selectedPuntoEmisionProvider.notifier).state =
+                //             null;
+                //       },
+                //     ),
+                //     Text('Salir',
+                //         style: GoogleFonts.mochiyPopOne(
+                //             fontSize: 10, height: 0.5)),
+                //   ],
+                // ),
               ],
             ),
           ),
           const SizedBox(height: 15),
           // Card Expandable
-          
-   
 
           buildExpandableCardFacturas(context),
 
@@ -163,11 +234,23 @@ class HomeAdminScreenPageState extends ConsumerState<HomeAdminScreenPage> {
                     //   child: _buildExpandableCard(context),
                     // ),
                     // const SizedBox(height: 6),
-                    
 
-                    ReportesVentasGrafico(idEmpresa: idEmpresa ?? '',),
+                    ReportesVentasGrafico(
+                      idEmpresa: idEmpresa ?? '',
+                    ),
 
                     ButtonConfiguracionPos(),
+
+                    // IconButton(
+                    //   icon: const Icon(Icons.notification_add),
+                    //   onPressed: () async {
+                    //     await sendPaymentConfirmationNotification(
+                    //       facturaId: '001001000000003',
+                    //       empresaId: idEmpresa ?? '',
+                    //       pagoTotal: 25.80,
+                    //     );
+                    //   },
+                    // )
                     // Renderiza el GridView como un segundo elemento
                     // GridView.builder(
                     //   physics: const NeverScrollableScrollPhysics(),

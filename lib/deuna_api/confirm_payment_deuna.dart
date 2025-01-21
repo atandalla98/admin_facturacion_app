@@ -29,6 +29,7 @@ import '../presentation/facturacion/state/factura_state.dart';
 import '../presentation/facturacion/state/payment_state.dart';
 import '../presentation/facturacion/utils/calcular_digito_verificador.dart';
 import '../presentation/facturacion/utils/obtener_fecha_formato.dart';
+import '../presentation/facturacion/utils/send_payment_notification.dart';
 import '../presentation/facturacion/xml/xml_factura.dart';
 import '../print_screen.dart';
 
@@ -294,6 +295,13 @@ Future<void> confirmPaymentDeUna(
           bytes,
           longData: true,
         );
+
+
+      await sendPaymentConfirmationNotification(
+        facturaId: facturaResult.numeroFactura,
+        empresaId: selectedEmpresaId ?? '',
+        pagoTotal: double.parse(totalPago.total),
+      );
 
         resetProviders(ref);
         ref.read(showNoResultsProvider.notifier).state = false;

@@ -1,4 +1,6 @@
 enum RouterNames {
+  //Notificaciones
+  notificacionesPage,
   // Usuarios
   usuariosPage,
   usuarioPage,

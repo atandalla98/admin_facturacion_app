@@ -1,4 +1,3 @@
-
 import 'package:admin_facturacion_app/core/core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,15 +6,14 @@ import '../../administrador/home/empresa_sucursal/empresa_seleccion_page.dart';
 import '../../administrador/productos/state/producto_state.dart';
 import '../state/detalle_factura_state.dart';
 
-
-
 class ProductosBottomSheet extends ConsumerWidget {
   const ProductosBottomSheet({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final selectedEmpresaId = ref.watch(selectedEmpresaProvider);
-    final productosAsyncValue = ref.watch(productosStateProvider(selectedEmpresaId ?? ''));
+    final productosAsyncValue =
+        ref.watch(productosStateProvider(selectedEmpresaId ?? ''));
     final productosSeleccionados = ref.watch(productosSeleccionadosProvider);
     const String defaultImage =
         'https://static.vecteezy.com/system/resources/previews/004/896/133/non_2x/what-you-were-looking-was-not-found-search-not-found-concept-illustration-flat-design-eps10-modern-style-graphic-element-for-landing-page-empty-state-ui-infographic-etc-vector.jpg'; // Imagen por defecto
@@ -46,7 +44,7 @@ class ProductosBottomSheet extends ConsumerWidget {
                   Text(
                     'Lista de Productos',
                     style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                          fontSize: 18,
+                          fontSize: ScreenSize.height(context) * 0.02,
                           fontWeight: FontWeight.bold,
                           color: Theme.of(context).colorScheme.onSurface,
                         ),
@@ -57,32 +55,41 @@ class ProductosBottomSheet extends ConsumerWidget {
                       itemCount: productosData.length,
                       itemBuilder: (context, index) {
                         final producto = productosData[index];
-                        final isSelected = productosSeleccionados.any((p) => p.uid == producto.uid);
-                        final int stockProducto = int.tryParse(producto.stock) ?? 0;
+                        final isSelected = productosSeleccionados
+                            .any((p) => p.uid == producto.uid);
+                        final int stockProducto =
+                            int.tryParse(producto.stock) ?? 0;
 
                         return GestureDetector(
                           onTap: stockProducto > 0
-                          ? () {
-                            if (isSelected) {
-                              ref
-                                  .read(productosSeleccionadosProvider.notifier)
-                                  .removeProducto(producto);
-                              ref.read(cantidadesProvider.notifier).removeProducto(producto);
-                            } else {
-                              ref
-                                  .read(productosSeleccionadosProvider.notifier)
-                                  .addProducto(producto);
-                              ref.read(cantidadesProvider.notifier).setCantidad(producto, 1);
-                            }
-                          }
-                          : null,
+                              ? () {
+                                  if (isSelected) {
+                                    ref
+                                        .read(productosSeleccionadosProvider
+                                            .notifier)
+                                        .removeProducto(producto);
+                                    ref
+                                        .read(cantidadesProvider.notifier)
+                                        .removeProducto(producto);
+                                  } else {
+                                    ref
+                                        .read(productosSeleccionadosProvider
+                                            .notifier)
+                                        .addProducto(producto);
+                                    ref
+                                        .read(cantidadesProvider.notifier)
+                                        .setCantidad(producto, 1);
+                                  }
+                                }
+                              : null,
                           child: Card(
                             margin: const EdgeInsets.symmetric(vertical: 8),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(15),
                               side: isSelected
                                   ? BorderSide(
-                                      color: Theme.of(context).colorScheme.primary,
+                                      color:
+                                          Theme.of(context).colorScheme.primary,
                                       width: 2,
                                     )
                                   : BorderSide.none,
@@ -112,8 +119,10 @@ class ProductosBottomSheet extends ConsumerWidget {
                                       width: 60,
                                       height: 60,
                                       fit: BoxFit.cover,
-                                      loadingBuilder: (context, child, loadingProgress) {
-                                        if (loadingProgress == null) return child;
+                                      loadingBuilder:
+                                          (context, child, loadingProgress) {
+                                        if (loadingProgress == null)
+                                          return child;
                                         return Container(
                                           width: 60,
                                           height: 60,
@@ -123,7 +132,8 @@ class ProductosBottomSheet extends ConsumerWidget {
                                           ),
                                         );
                                       },
-                                      errorBuilder: (context, error, stackTrace) {
+                                      errorBuilder:
+                                          (context, error, stackTrace) {
                                         return Image.network(
                                           defaultImage,
                                           width: 60,
@@ -142,8 +152,11 @@ class ProductosBottomSheet extends ConsumerWidget {
                                     .headlineSmall
                                     ?.copyWith(
                                       fontWeight: FontWeight.bold,
-                                      fontSize: 16,
-                                      color: Theme.of(context).colorScheme.onSurface,
+                                      fontSize:
+                                          ScreenSize.height(context) * 0.018,
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .onSurface,
                                     ),
                               ),
                               subtitle: Column(
@@ -151,18 +164,32 @@ class ProductosBottomSheet extends ConsumerWidget {
                                 children: [
                                   Text(
                                     'Precio: \$${producto.precio}',
-                                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .bodyMedium
+                                        ?.copyWith(
+                                          color: Theme.of(context)
+                                              .colorScheme
+                                              .onSurfaceVariant,
+                                          fontSize: ScreenSize.height(context) *
+                                              0.016,
                                         ),
                                   ),
                                   Text(
                                     stockProducto > 0
                                         ? 'Stock: ${producto.stock}'
                                         : 'Sin Stock',
-                                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .bodyMedium
+                                        ?.copyWith(
                                           color: stockProducto == 0
                                               ? Colors.redAccent
-                                              : Theme.of(context).colorScheme.onSurfaceVariant,
+                                              : Theme.of(context)
+                                                  .colorScheme
+                                                  .onSurfaceVariant,
+                                          fontSize: ScreenSize.height(context) *
+                                              0.016,
                                         ),
                                   ),
                                 ],
@@ -170,7 +197,8 @@ class ProductosBottomSheet extends ConsumerWidget {
                               trailing: isSelected
                                   ? Icon(
                                       Icons.check_circle,
-                                      color: Theme.of(context).colorScheme.primary,
+                                      color:
+                                          Theme.of(context).colorScheme.primary,
                                     )
                                   : null,
                             ),
@@ -198,7 +226,8 @@ class ProductosBottomSheet extends ConsumerWidget {
                     horizontal: 16,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color.fromARGB(255, 87, 140, 89).withOpacity(1),
+                    color:
+                        const Color.fromARGB(255, 87, 140, 89).withOpacity(1),
                     borderRadius: BorderRadius.circular(12),
                     boxShadow: [
                       BoxShadow(
@@ -215,27 +244,40 @@ class ProductosBottomSheet extends ConsumerWidget {
                         child: Text(
                           '${productosSeleccionados.length} productos seleccionados',
                           style: context.typography.headlineMedium?.copyWith(
-                                color: Theme.of(context).colorScheme.onSurface,
-                                fontWeight: FontWeight.bold,
-                              ),
+                            color: Theme.of(context).colorScheme.surface,
+                            fontWeight: FontWeight.bold,
+                            fontSize: ScreenSize.height(context) * 0.018,
+                          ),
                         ),
                       ),
                       Text(
                         'Total: \$${totalPrice.toStringAsFixed(2)}',
                         style: context.typography.headlineMedium?.copyWith(
-                              color: Theme.of(context).colorScheme.onSurface,
-                              fontWeight: FontWeight.bold,
-                            ),
+                          color: Theme.of(context).colorScheme.surface,
+                          fontWeight: FontWeight.bold,
+                          fontSize: ScreenSize.height(context) * 0.018,
+                        ),
                       ),
                     ],
                   ),
                 ),
               ),
+            Positioned(
+              top: 8,
+              right: 8,
+              child: IconButton(
+                icon: const Icon(Icons.close),
+                onPressed: () {
+                  Navigator.of(context).pop();
+                },
+              ),
+            ),
           ],
         );
       },
       loading: () => const Center(child: CircularProgressIndicator()),
-      error: (error, stackTrace) => const Center(child: Text('Error cargando productos')),
+      error: (error, stackTrace) =>
+          const Center(child: Text('Error cargando productos')),
     );
   }
 }

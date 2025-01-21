@@ -9,7 +9,8 @@ import '../../clientes/state/cliente_state.dart';
 import '../widgets/home_cliente_selector.dart';
 
 
-Future<bool> validateClient(
+
+Future<Map<String, dynamic>> validateClient(
   String identificacion,
   BuildContext context,
   WidgetRef ref,
@@ -28,7 +29,7 @@ Future<bool> validateClient(
       // Si el cliente ya existe, lo seleccionamos y cerramos el modal
       ref.read(selectedClientProvider.notifier).state = clienteAsyncValue;
       Navigator.pop(context);
-      return true;
+      return {'success': true, 'cliente': clienteAsyncValue};
     }
 
     // Si el tipo de identificación es distinto de '05', permite crear cliente
@@ -36,7 +37,7 @@ Future<bool> validateClient(
       debugPrint(
           'Tipo de identificación distinto de 05. Se permite crear el cliente.');
       ref.read(clienteTemporalProvider.notifier).reset(); // Limpia datos previos
-      return false; // Muestra el formulario
+      return {'success': false, 'cliente': null}; // Cliente no encontrado
     }
 
     // Validar la identificación con la API si el tipo es '05'
@@ -55,16 +56,16 @@ Future<bool> validateClient(
       ref.read(clienteTemporalProvider.notifier).setNombre(splitResult['nombre']!);
       ref.read(clienteTemporalProvider.notifier).setApellido(splitResult['apellido']!);
 
-      return false; // Muestra el formulario para crear un nuevo cliente
+      return {'success': false, 'cliente': null}; // Cliente no encontrado, pero válido
     }
 
     // Si la API no valida correctamente
     debugPrint('Identificación no válida según la API.');
-    return true;
+    return {'success': true, 'cliente': null};
   } catch (e) {
     // Manejo de errores inesperados
     debugPrint('Error en validateClient: $e');
-    return true;
+    return {'success': true, 'cliente': null};
   }
 }
 

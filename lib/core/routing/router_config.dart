@@ -107,6 +107,12 @@ final routerConfig = Provider<GoRouter>(
         name: RouterNames.homePage.name,
         builder: (context, state) => HomePage(),
         routes: [
+          
+          GoRoute(
+            path: 'notificaciones',
+            name: RouterNames.notificacionesPage.name,
+            builder: (context, state) => const NotificationsPage(),
+          ),
           GoRoute(
             path: 'facturacion',
             name: RouterNames.facturacionPage.name,

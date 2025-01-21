@@ -22,22 +22,10 @@ class CardProfileSucursal extends StatelessWidget {
           borderRadius: BorderRadius.circular(15),
           gradient: LinearGradient(
             colors: [
-              Theme.of(context)
-                  .colorScheme
-                  .primary
-                  .withOpacity(0.15), // Color primario con baja opacidad
-              Theme.of(context)
-                  .colorScheme
-                  .onPrimary
-                  .withOpacity(0.1), // Color onPrimary con opacidad ligera
-              Theme.of(context)
-                  .colorScheme
-                  .primary
-                  .withOpacity(0.3), // Color primario con más opacidad
-              Theme.of(context)
-                  .colorScheme
-                  .onPrimary
-                  .withOpacity(0.2), // Color onPrimary más opaco
+              Colors.amber.shade800,
+              Colors.amber.shade500,
+              Colors.amber.shade800,
+              
             ],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
@@ -46,13 +34,13 @@ class CardProfileSucursal extends StatelessWidget {
             BoxShadow(
               color: Colors.black.withOpacity(0.5),
               offset: const Offset(0, 6),
-              blurRadius: 20,
+              blurRadius: 5,
               spreadRadius: -4,
             ),
             BoxShadow(
               color: Theme.of(context).colorScheme.primary.withOpacity(0.1),
               offset: const Offset(0, -4),
-              blurRadius: 15,
+              blurRadius: 5,
               spreadRadius: -2,
             ),
           ],
@@ -93,10 +81,10 @@ class CardProfileSucursal extends StatelessWidget {
                         children: [
                           Icon(
                             Icons.business_rounded,
-                            color: Theme.of(context).colorScheme.onSurface,
+                            color: Theme.of(context).colorScheme.surface,
                             size: 36,
                           ),
-                          const SizedBox(height: 10),
+                          SizedBox(height: 10,),
                           Text(
                             nombre,
                             style: Theme.of(context)
@@ -163,7 +151,7 @@ class CardProfileSucursal extends StatelessWidget {
         children: [
           Icon(
             icon,
-            color: Theme.of(context).colorScheme.secondary.withOpacity(0.5),
+            color: Theme.of(context).colorScheme.onSurface,
             size: 20,
           ),
           const SizedBox(width: 12),
@@ -179,7 +167,6 @@ class CardProfileSucursal extends StatelessWidget {
                         color: Theme.of(context)
                             .colorScheme
                             .onSurface
-                            .withOpacity(0.5),
                       ),
                 ),
                 Text(

@@ -18,14 +18,14 @@ class RichTextWhiteWidget extends StatelessWidget {
         children: [
           TextSpan(
             text: title,
-            style: context.typography.bodyMedium?.copyWith(fontWeight: FontWeight.bold), //
+            style: context.typography.bodyMedium?.copyWith(fontWeight: FontWeight.bold, color: context.theme.colorScheme.onSurface), //
           ),
           const WidgetSpan(
             child: SizedBox(width: 8), // Controla el espacio horizontal
           ),
           TextSpan(
             text: subtitle,
-            style: context.typography.bodyMedium?.copyWith(fontWeight: FontWeight.w300),
+            style: context.typography.bodyMedium?.copyWith(fontWeight: FontWeight.w300, color: context.theme.colorScheme.onSurface),
           ),
         ],
       ),
