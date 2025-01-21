@@ -40,8 +40,9 @@ jobs:
 
         #4 Install Dependencies
       - name: Install Dependencies
-        run: flutter pub get
-        run: flutter --version
+        run: |
+          flutter pub get
+          run: flutter --version
       #   #5 Setup Keystore
       # - name: Decode Keystore
       #   run: |
