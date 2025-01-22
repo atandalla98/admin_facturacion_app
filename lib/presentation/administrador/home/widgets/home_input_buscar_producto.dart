@@ -349,13 +349,12 @@ class _HomeInputBuscarProductoState
           .any((p) => p.uid == producto.uid)) {
         ref.read(productosSeleccionadosProvider.notifier).addProducto(producto);
         await ref.read(ttsProvider.notifier).speak("Producto agregado");
-        
       }
     } else {
       // Opcional: Mostrar mensaje de error si no hay stock
       homePosStockAlerta(context, producto);
     }
-      await ref.read(ttsProvider.notifier).speak("Producto agregado");
+    await ref.read(ttsProvider.notifier).speak("Producto agregado");
     ref.read(showProductosResultadosProvider.notifier).state = false;
   }
   // void _onItemTap(Producto producto) {
@@ -503,8 +502,10 @@ class _HomeInputBuscarProductoState
                 Expanded(
                   flex: 1,
                   child: InkWell(
-                    onTap:  () {
-                            showModalBottomSheet(
+                    onTap: () {
+                      showModalBottomSheet(
+                        constraints: BoxConstraints.expand(),
+                        useSafeArea: true,
                         context: context,
                         backgroundColor:
                             Theme.of(context).scaffoldBackgroundColor,
@@ -517,13 +518,12 @@ class _HomeInputBuscarProductoState
                           return const ProductosBottomSheet();
                         },
                       );
-                          },
+                    },
                     child: Container(
                       padding:
                           EdgeInsets.all(ScreenSize.height(context) * 0.015),
                       decoration: BoxDecoration(
-                        color: 
-                            const Color.fromARGB(255, 199, 154, 76),
+                        color: const Color.fromARGB(255, 199, 154, 76),
                         borderRadius: BorderRadius.circular(12),
                         boxShadow: const [
                           BoxShadow(
@@ -549,7 +549,7 @@ class _HomeInputBuscarProductoState
                   ),
                 ),
 
-                 SizedBox(
+                SizedBox(
                   width: 3,
                 ),
                 // Spacer(),
@@ -649,9 +649,11 @@ Future<void> showConfirmDeleteDialog({
         ),
         title: Row(
           children: [
-            Icon(Icons.warning, color: Colors.red, size: ScreenSize.height(context) * 0.02),
+            Icon(Icons.warning,
+                color: Colors.red, size: ScreenSize.height(context) * 0.02),
             const SizedBox(width: 8),
-            Text('Confirmación', style: TextStyle(fontSize: ScreenSize.height(context) * 0.015)),
+            Text('Confirmación',
+                style: TextStyle(fontSize: ScreenSize.height(context) * 0.015)),
           ],
         ),
         content: Text(
@@ -663,11 +665,13 @@ Future<void> showConfirmDeleteDialog({
             onPressed: () {
               Navigator.of(context).pop(); // Cierra el diálogo sin hacer nada
             },
-            child:  Padding(
+            child: Padding(
               padding: const EdgeInsets.all(8.0),
               child: Text(
                 'Cancelar',
-                style: TextStyle(color: Colors.grey, fontSize:ScreenSize.height(context) * 0.015 ),
+                style: TextStyle(
+                    color: Colors.grey,
+                    fontSize: ScreenSize.height(context) * 0.015),
               ),
             ),
           ),
@@ -684,7 +688,12 @@ Future<void> showConfirmDeleteDialog({
             ),
             child: Padding(
               padding: const EdgeInsets.all(8.0),
-              child: Text('Borrar Todo', style: TextStyle(color: Colors.white, fontSize: ScreenSize.height(context) * 0.015),),
+              child: Text(
+                'Borrar Todo',
+                style: TextStyle(
+                    color: Colors.white,
+                    fontSize: ScreenSize.height(context) * 0.015),
+              ),
             ),
           ),
         ],

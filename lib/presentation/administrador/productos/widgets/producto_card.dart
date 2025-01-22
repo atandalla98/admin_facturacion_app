@@ -97,7 +97,7 @@ class ProductoCard extends ConsumerWidget {
                             style: context.typography.bodyMedium?.copyWith(
                               fontSize: 16,
                               fontWeight: FontWeight.bold,
-                              color: !isService ? context.theme.colorScheme.onSurface : Colors.white,
+                              color: !isService ? context.theme.colorScheme.onSurface :context.theme.colorScheme.onSurface
                             ),
                           ),
                           Text(

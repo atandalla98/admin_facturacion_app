@@ -69,7 +69,15 @@ class HomeFacturacion extends ConsumerWidget {
                           size: ScreenSize.height(context) * 0.03,
                         ),
                       )
-                    : null,
+                    : InkWell(
+                        onLongPress: () {
+                   
+                        },
+                        child: Icon(
+                          Icons.workspace_premium_rounded,
+                          size: ScreenSize.height(context) * 0.03,
+                        ),
+                      ),
                 actions: [
                   // IconButton(
                   //   onPressed: () {
@@ -116,7 +124,7 @@ class HomeFacturacion extends ConsumerWidget {
                 title: 'Zero APP - ${modoApp}',
                 child: SingleChildScrollView(
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 20),
+                    padding: EdgeInsets.symmetric(vertical: ScreenSize.height(context) * 0.01,),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.center,
                       mainAxisAlignment: MainAxisAlignment.center,
