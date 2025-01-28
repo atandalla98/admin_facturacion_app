@@ -1,5 +1,5 @@
 
-import 'package:admin_facturacion_app/domain/entity/entity.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_thermal_printer/flutter_thermal_printer.dart';

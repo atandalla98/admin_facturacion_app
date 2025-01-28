@@ -63,7 +63,7 @@ class ProductosCardViewContainerReadState
                             ?.copyWith(
                               fontWeight: FontWeight.bold,
                               fontSize:
-                                  MediaQuery.of(context).size.width * 0.02,
+                                  MediaQuery.of(context).size.width * 0.025,
                             ),
                       ),
                       Text(
@@ -74,7 +74,7 @@ class ProductosCardViewContainerReadState
                             ?.copyWith(
                               fontWeight: FontWeight.bold,
                               fontSize:
-                                  MediaQuery.of(context).size.width * 0.02,
+                                  MediaQuery.of(context).size.width * 0.025,
                               color: const Color.fromARGB(255, 44, 44, 44),
                             ),
                       ),

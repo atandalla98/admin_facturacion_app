@@ -58,6 +58,6 @@ class ModernTextField extends StatelessWidget {
         maxLength: maxLength,
         keyboardType: keyboardType,
       ),
-    );
+    ); 
   }
 }

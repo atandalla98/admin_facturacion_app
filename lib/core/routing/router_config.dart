@@ -1,3 +1,5 @@
+import 'package:admin_facturacion_app/presentation/administrador/combos/screens/promotion_create_screen.dart';
+import 'package:admin_facturacion_app/presentation/administrador/combos/screens/promotion_list_screen.dart';
 import 'package:admin_facturacion_app/presentation/administrador/home/home_modo_pos_page.dart';
 import 'package:admin_facturacion_app/presentation/administrador/productos/pages/producto-impuesto-pages/menu_impuestos_page.dart';
 import 'package:admin_facturacion_app/presentation/administrador/settingsSRI/screens/comprobante_electronico/comprobante_electronico_create_screen.dart';
@@ -267,6 +269,16 @@ final routerConfig = Provider<GoRouter>(
             path: 'productos',
             name: RouterNames.productosPage.name,
             builder: (context, state) => const ProductosPage(),
+          ),
+           GoRoute(
+            path: 'promociones',
+            name: RouterNames.promocionesPage.name,
+            builder: (context, state) => const PromotionListScreen(),
+          ),
+          GoRoute(
+            path: 'promocion',
+            name: RouterNames.promocionPage.name,
+            builder: (context, state) => const AddPromotionScreen(),
           ),
           GoRoute(
             path: 'upload-productos',

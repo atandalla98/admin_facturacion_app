@@ -36,14 +36,15 @@ class CommonPageScaffold extends StatelessWidget {
               leading != null ||
               (actions != null && actions!.isNotEmpty)
           ? AppBar(
+            
               toolbarHeight: ScreenSize.height(context) * 0.08,
-              leadingWidth: ScreenSize.width(context) * 0.08,
+              leadingWidth: ScreenSize.width(context) * 0.11,
               leading: leading,
               centerTitle: centerTitle,
               automaticallyImplyLeading: automaticallyImplyLeading,
               title: title != null && title!.isNotEmpty
                   ? showAppbarImage == true
-                      ? Center(child: Image.asset('assets/images/factapp.png', width: ScreenSize.width(context) * 0.3))
+                      ? Center(child: Image.asset('assets/images/factapp.png', width: ScreenSize.width(context) * 0.2))
                       : Text(
                           title!,
                           style: Theme.of(context)

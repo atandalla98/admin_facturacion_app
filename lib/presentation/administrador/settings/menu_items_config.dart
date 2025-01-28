@@ -4,17 +4,25 @@ import '../../../core/core.dart';
 import 'model/menu_config.dart';
 
 final List<MenuConfig> menuItemsConfig = [
-
-    MenuConfig(
+  MenuConfig(
     label: 'Clientes',
     icon: Icons.person_rounded,
-    route: RouterNames.clientesPage, // Asegúrate de que esta ruta esté definida en tu router
+    route: RouterNames
+        .clientesPage, // Asegúrate de que esta ruta esté definida en tu router
   ),
 
-    MenuConfig(
+  MenuConfig(
     label: 'Productos',
     icon: Icons.shopping_bag_rounded,
-    route: RouterNames.productosPage, // Asegúrate de que esta ruta esté definida en tu router
+    route: RouterNames
+        .productosPage, // Asegúrate de que esta ruta esté definida en tu router
+  ),
+
+  MenuConfig(
+    label: 'Promociones',
+    icon: Icons.card_giftcard_rounded,
+    route: RouterNames
+        .promocionesPage, // Asegúrate de que esta ruta esté definida en tu router
   ),
 
   // MenuConfig(
@@ -41,8 +49,7 @@ final List<MenuConfig> menuItemsConfig = [
     route: RouterNames.provinciasPage,
   ),
 
-
-    MenuConfig(
+  MenuConfig(
     label: 'Usuarios',
     icon: Icons.groups_2_rounded,
     route: RouterNames.usuariosPage,
@@ -54,19 +61,16 @@ final List<MenuConfig> menuItemsConfig = [
     route: RouterNames.usuarioRolesPage,
   ),
 
-   MenuConfig(
+  MenuConfig(
     label: 'Configuracion SRI',
     icon: Icons.security_rounded,
     route: RouterNames.menuConfigScreenSRI,
   ),
 
-  
-    MenuConfig(
-      label: 'Impresoras',
-      icon: Icons.print_rounded,
-      route: RouterNames.impresoraSettingPage, // Asegúrate de que esta ruta esté definida en tu router
-    ),
-
-  
-  
+  MenuConfig(
+    label: 'Impresoras',
+    icon: Icons.print_rounded,
+    route: RouterNames
+        .impresoraSettingPage, // Asegúrate de que esta ruta esté definida en tu router
+  ),
 ];

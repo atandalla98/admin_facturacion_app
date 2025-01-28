@@ -11,6 +11,7 @@ import '../../../shared/custom_btn_radios.dart';
 import '../../../shared/shared.dart';
 import '../empresa_sucursal/empresa_seleccion_page.dart';
 import '../state/form/cliente_selector_state.dart';
+import '../state/home_text_to_speech_provider.dart';
 import '../utils/validate_cliente.dart';
 import 'detalle_pago/detalle_pago.dart';
 import 'home_custom_text_field_cliente.dart';
@@ -29,11 +30,9 @@ class ClientSelectionScreen extends ConsumerWidget {
     final totalProvider = ref.watch(totalPagoProvider);
     final total = double.parse(totalProvider.total);
 
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-      
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceAround,
           children: [
@@ -120,6 +119,7 @@ void _showClientDataPopup(BuildContext context, WidgetRef ref,
 
           void onTipoIdentificacionChanged(Identificacion identificacion) {
             setState(() {
+              errorMessage = null;
               identificacionSeleccionada = identificacion;
               idController.clear();
               focusNode.unfocus();
@@ -197,10 +197,10 @@ void _showClientDataPopup(BuildContext context, WidgetRef ref,
                                         onChanged: (_) =>
                                             onTipoIdentificacionChanged(
                                                 identificacion),
-                                        startColor:
-                                            Color.fromARGB(255, 60, 155, 233),
-                                        endColor:
-                                            Color.fromARGB(255, 58, 141, 209),
+                                        startColor: const Color.fromARGB(
+                                            255, 60, 155, 233),
+                                        endColor: const Color.fromARGB(
+                                            255, 58, 141, 209),
                                       ),
                                     );
                                   }).toList(),
@@ -239,75 +239,124 @@ void _showClientDataPopup(BuildContext context, WidgetRef ref,
                                       : null,
                             ),
                             const SizedBox(height: 8),
-                         HomeModernButton(
-  label: isLoading ? 'CARGANDO...' : 'VALIDAR', // Cambia el texto del botón
-  onPressed: isLoading
-      ? null // Deshabilita el botón cuando está en modo de carga
-      : () {
-          // Envuelve la función asíncrona
-          () async {
-            setState(() {
-              isLoading = true; // Activa el indicador de carga
-              errorMessage = ''; // Resetea el mensaje de error
-            });
+                            HomeModernButton(
+                              label: isLoading
+                                  ? 'CARGANDO...'
+                                  : 'VALIDAR', // Cambia el texto del botón
+                              onPressed: isLoading
+                                  ? null // Deshabilita el botón cuando está en modo de carga
+                                  : () {
+                                      // Envuelve la función asíncrona
+                                      () async {
+                                        setState(() {
+                                          isLoading =
+                                              true; // Activa el indicador de carga
+                                          errorMessage =
+                                              ''; // Resetea el mensaje de error
+                                        });
 
-            if (identificacionSeleccionada == null) {
-              setState(() {
-                errorMessage =
-                    'Por favor, seleccione un tipo de identificación.';
-                isLoading = false; // Desactiva el indicador de carga
-              });
-              return;
-            }
+                                        if (identificacionSeleccionada ==
+                                            null) {
+                                          setState(() {
+                                            errorMessage =
+                                                'Por favor, seleccione un tipo de identificación.';
+                                            isLoading =
+                                                false; // Desactiva el indicador de carga
+                                          });
+                                          return;
+                                        }
 
-            if (!isValidIdentification(
-                idController.text.trim(),
-                identificacionSeleccionada!.codigo)) {
-              setState(() {
-                errorMessage = 'El formato de identificación es inválido.';
-                isLoading = false; // Desactiva el indicador de carga
-              });
-              return;
-            }
+                                        if (!isValidIdentification(
+                                            idController.text.trim(),
+                                            identificacionSeleccionada!
+                                                .codigo)) {
+                                          setState(() {
+                                            errorMessage =
+                                                'El formato de identificación es inválido.';
+                                            isLoading =
+                                                false; // Desactiva el indicador de carga
+                                          });
+                                          return;
+                                        }
 
-            final result = await validateClient(
-              idController.text,
-              context,
-              ref,
-              identificacionSeleccionada!.codigo,
-            );
+                                        final result = await validateClient(
+                                          idController.text,
+                                          context,
+                                          ref,
+                                          identificacionSeleccionada!.codigo,
+                                        );
 
-            final success = result['success'] as bool;
-            final cliente = result['cliente'];
+                                        final success =
+                                            result['success'] as bool;
+                                        final cliente = result['cliente'];
+                                        final error =
+                                            result['error'] as String?;
 
-            if (cliente == null) {
-              setState(() {
-                errorMessage = 'Cliente no encontrado';
-              });
-            }
-            if (!success) {
-              // ignore: use_build_context_synchronously
-              showDialog(
-                barrierDismissible: false,
-                context: context,
-                builder: (BuildContext context) {
-                  return NewClientForm(
-                    idController: idController.text,
-                    identificacionSeleccionada: identificacionSeleccionada!,
-                  );
-                },
-              );
-            }
+                                        if (error != null) {
+                                          // Mostrar error según el tipo de identificación
+                                          if (identificacionSeleccionada!
+                                                  .codigo ==
+                                              '04') {
+                                            // Mostrar el diálogo de error para RUC inválido
+                                            _showRUCErrorDialog(
+                                              context,
+                                              idController.text.trim(),
+                                              () {
+                                                Navigator.pop(
+                                                    context); // Cerrar el diálogo para corregir
+                                              },
+                                              () {
+                                                Navigator.pop(
+                                                    context); // Continuar sin corregir
+                                                showDialog(
+                                                  barrierDismissible: false,
+                                                  context: context,
+                                                  builder:
+                                                      (BuildContext context) {
+                                                    return NewClientForm(
+                                                      idController:
+                                                          idController.text,
+                                                      identificacionSeleccionada:
+                                                          identificacionSeleccionada!,
+                                                    );
+                                                  },
+                                                );
+                                              },
+                                            );
+                                          } else {
+                                            // Para otros errores (como cédulas)
+                                            setState(() {
+                                              ref.read(ttsProvider.notifier).speak(error);
+                                              errorMessage = error;
+                                            });
+                                          }
+                                        } else if (cliente == null &&
+                                            !success) {
+                                          // ignore: use_build_context_synchronously
+                                          showDialog(
+                                            barrierDismissible: false,
+                                            context: context,
+                                            builder: (BuildContext context) {
+                                              return NewClientForm(
+                                                idController: idController.text,
+                                                identificacionSeleccionada:
+                                                    identificacionSeleccionada!,
+                                              );
+                                            },
+                                          );
+                                        }
 
-            setState(() {
-              isLoading = false; // Desactiva el indicador de carga al finalizar
-            });
-          }();
-        },
-  color: isLoading
-      ? Colors.grey // Cambia el color del botón durante la carga
-      : const Color.fromARGB(255, 89, 170, 101),
-),
+                                        setState(() {
+                                          isLoading =
+                                              false; // Desactiva el indicador de carga al finalizar
+                                        });
+                                      }();
+                                    },
+                              color: isLoading
+                                  ? Colors
+                                      .grey // Cambia el color del botón durante la carga
+                                  : const Color.fromARGB(255, 89, 170, 101),
+                            ),
 
                             // HomeModernButtonCancel(
                             //   label: 'Cancelar',
@@ -322,8 +371,10 @@ void _showClientDataPopup(BuildContext context, WidgetRef ref,
                                   textAlign: TextAlign.center,
                                   style: TextStyle(
                                     fontWeight: FontWeight.bold,
-                                    fontSize: ScreenSize.height(context) * 0.014,
-                                    color: Color.fromARGB(255, 223, 77, 63),
+                                    fontSize:
+                                        ScreenSize.height(context) * 0.014,
+                                    color:
+                                        const Color.fromARGB(255, 223, 77, 63),
                                   ),
                                 ),
                               ),
@@ -343,13 +394,13 @@ void _showClientDataPopup(BuildContext context, WidgetRef ref,
                     child: Container(
                       padding: const EdgeInsets.all(6),
                       decoration: BoxDecoration(
-                        color: Color.fromARGB(255, 105, 105, 105),
+                        color: const Color.fromARGB(255, 105, 105, 105),
                         shape: BoxShape.circle,
                         boxShadow: [
                           BoxShadow(
                             color: Colors.black.withOpacity(0.2),
                             blurRadius: 6,
-                            offset: Offset(2, 4),
+                            offset: const Offset(2, 4),
                           ),
                         ],
                       ),
@@ -365,6 +416,97 @@ void _showClientDataPopup(BuildContext context, WidgetRef ref,
             ),
           );
         },
+      );
+    },
+  );
+}
+
+void _showRUCErrorDialog(BuildContext context, String ruc,
+    VoidCallback onCorrect, VoidCallback onContinue) {
+  showDialog(
+    context: context,
+    barrierDismissible: false,
+    builder: (BuildContext context) {
+      return AlertDialog(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20.0), // Bordes redondeados
+        ),
+        title: Padding(
+          padding: const EdgeInsets.all(20.0),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                Icons.warning_amber_rounded,
+                color: Colors.redAccent,
+                size: ScreenSize.height(context) * 0.06,
+              ),
+   
+            ],
+          ),
+        ),
+      content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              "\"$ruc""\"",
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: ScreenSize.width(context) * 0.04,
+                color: Colors.redAccent,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 10),
+            Text(
+              'El RUC ingresado no existe, ¿estás seguro que deseas continuar?',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: ScreenSize.width(context) * 0.03,
+                // height: 1.5,
+                color: Theme.of(context).textTheme.bodyMedium?.color,
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          ElevatedButton.icon(
+            onPressed: onCorrect,
+          style: ElevatedButton.styleFrom(
+            padding: const EdgeInsets.all(20.0),
+            foregroundColor: Colors.black,
+            backgroundColor:
+                const Color.fromARGB(255, 232, 232, 232).withOpacity(0.8),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(8),
+            ),
+          ),
+            label: Text(
+              'Corregir',
+              style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: ScreenSize.width(context) * 0.03),
+            ),
+          ),
+          ElevatedButton.icon(
+            onPressed: onContinue,
+            style: ElevatedButton.styleFrom(
+              padding: const EdgeInsets.all(20.0),
+              backgroundColor: Color.fromARGB(255, 89, 170, 101),
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
+            ),
+            label: Text(
+              'Continuar',
+              style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: ScreenSize.width(context) * 0.03),
+            ),
+          ),
+        ],
       );
     },
   );
@@ -388,187 +530,226 @@ class NewClientForm extends ConsumerWidget {
 
     return AlertDialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      title: Center(
-        child: Text(
-          'Nuevo Cliente',
-          style: TextStyle(
-              color: context.theme.colorScheme.onSurface,
-              fontSize: ScreenSize.height(context) * 0.018),
+      title: Stack(children: [
+        Center(
+          child: Padding(
+            padding: const EdgeInsets.all(12.0),
+            child: Text(
+              'Crear Nuevo Cliente',
+              style: TextStyle(
+                color: context.theme.colorScheme.onSurface,
+                fontSize: ScreenSize.height(context) * 0.018,
+              ),
+            ),
+          ),
         ),
-      ),
+        Positioned(
+          top: 10, // Ajusta según lo necesites
+          right: 10, // Ajusta según lo necesites
+          child: GestureDetector(
+              onTap: () {
+                // Acción al presionar el ícono
+                Navigator.of(context).pop(); // Ejemplo: cerrar el diálogo
+              },
+              child: CircleAvatar(
+                  radius: ScreenSize.height(context) * 0.012,
+                  backgroundColor:
+                      context.theme.colorScheme.onSurface.withOpacity(0.6),
+                  child: Icon(
+                    Icons.close,
+                    color: context.theme.colorScheme.surface,
+                    size: ScreenSize.height(context) * 0.02,
+                  ))),
+        ),
+      ]),
       content: SingleChildScrollView(
-        child: Form(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (clienteForm.errorMessage != null)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8.0),
-                  child: Text(
-                    clienteForm.errorMessage!,
-                    style: context.typography.headlineMedium
-                        ?.copyWith(color: Colors.redAccent, fontSize: 14),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20.0),
+          child: Form(
+            child: Container(
+              width: double.infinity,
+              child: Column(
+                children: [
+                  Text(
+                    'Ingresa correctamente los datos para tu factura.',
+                    style: TextStyle(
+                        color: context.theme.colorScheme.onSurface
+                            .withOpacity(0.9),
+                        fontSize: ScreenSize.height(context) * 0.012),
                   ),
-                ),
-              HomeCustomTextFieldCliente(
-                //showError: clienteForm.showErrors,
-                initialValue: idController,
-                keyboardType: TextInputType.number,
-                label: 'Identificación',
-                isMandatory: true,
+                  const SizedBox(height: 15),
+                  if (clienteForm.errorMessage != null)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8.0),
+                      child: Text(
+                        clienteForm.errorMessage!,
+                        style: context.typography.headlineMedium
+                            ?.copyWith(color: Colors.redAccent, fontSize: 14),
+                      ),
+                    ),
+                  HomeCustomTextFieldCliente(
+                    //showError: clienteForm.showErrors,
+                    initialValue: idController,
+                    keyboardType: TextInputType.number,
+                    label: 'Identificación',
+                    isMandatory: true,
 
-                //errorMessage: clienteForm.identificacion.errorMessage,
-                enabled: false,
-              ),
-              const SizedBox(height: 10),
-              HomeCustomTextFieldCliente(
-                initialValue: identificacionSeleccionada.identificacion,
-                keyboardType: TextInputType.text,
-                label: 'Tipo de Identificación',
-                isMandatory: true,
-                onChanged: (value) => ref
-                    .read(clienteSelectorFormProvider.notifier)
-                    .onTipoIdentificacionChanged(
-                        identificacionSeleccionada.uid),
-                enabled: false,
-              ),
-              const SizedBox(height: 10),
-              HomeCustomTextFieldCliente(
-                  // showError: clienteForm.showErrors,
-                  initialValue: clienteTemporal.nombre ,
-                  textCapitalization: TextCapitalization.words,
-                  keyboardType: TextInputType.name,
-                  isMandatory: true,
-                  label: 'Nombre *',
-                  onChanged: (value) => ref
-                      .read(clienteSelectorFormProvider.notifier)
-                      .onNombreChanged(clienteTemporal.nombre),
-                  // errorMessage: clienteForm.nombre.errorMessage
+                    //errorMessage: clienteForm.identificacion.errorMessage,
+                    enabled: false,
                   ),
-              const SizedBox(height: 10),
-              HomeCustomTextFieldCliente(
-                  // showError: clienteForm.showErrors,
-                  initialValue: clienteTemporal.apellido,
-                  textCapitalization: TextCapitalization.words,
-                  keyboardType: TextInputType.name,
-                  label: 'Apellido *',
-                  onChanged: (value) => ref
-                      .read(clienteSelectorFormProvider.notifier)
-                      .onApellidoChanged(clienteTemporal.apellido),
-                  // errorMessage: clienteForm.apellido.errorMessage
+                  const SizedBox(height: 10),
+                  HomeCustomTextFieldCliente(
+                    initialValue: identificacionSeleccionada.identificacion,
+                    keyboardType: TextInputType.text,
+                    label: 'Tipo de Identificación',
+                    isMandatory: true,
+                    onChanged: (value) => ref
+                        .read(clienteSelectorFormProvider.notifier)
+                        .onTipoIdentificacionChanged(
+                            identificacionSeleccionada.uid),
+                    enabled: false,
                   ),
-              const SizedBox(height: 10),
-              HomeCustomTextFieldCliente(
-                showError: clienteForm.showErrors,
-                initialValue: clienteForm.correo.value,
-                label: 'Correo *',
-                keyboardType: TextInputType.emailAddress,
-                onChanged: (value) => ref
-                    .read(clienteSelectorFormProvider.notifier)
-                    .onCorreoChanged(value),
-                //errorMessage: clienteForm.correo.errorMessage
+                  const SizedBox(height: 10),
+                  HomeCustomTextFieldCliente(
+                    // showError: clienteForm.showErrors,
+                    initialValue: clienteTemporal.nombre,
+                    textCapitalization: TextCapitalization.words,
+                    keyboardType: TextInputType.name,
+                    isMandatory: true,
+                    label: 'Nombre',
+                    onChanged: (value) => ref
+                        .read(clienteSelectorFormProvider.notifier)
+                        .onNombreChanged(clienteTemporal.nombre),
+                    // errorMessage: clienteForm.nombre.errorMessage
+                  ),
+                  const SizedBox(height: 10),
+                  HomeCustomTextFieldCliente(
+                    // showError: clienteForm.showErrors,
+                    initialValue: clienteTemporal.apellido,
+                    textCapitalization: TextCapitalization.words,
+                    keyboardType: TextInputType.name,
+                    label: 'Apellido *',
+                    onChanged: (value) => ref
+                        .read(clienteSelectorFormProvider.notifier)
+                        .onApellidoChanged(clienteTemporal.apellido),
+                    // errorMessage: clienteForm.apellido.errorMessage
+                  ),
+                  const SizedBox(height: 10),
+                  HomeCustomTextFieldCliente(
+                    showError: clienteForm.showErrors,
+                    initialValue: clienteForm.correo.value,
+                    label: 'Correo *',
+                    keyboardType: TextInputType.emailAddress,
+                    onChanged: (value) => ref
+                        .read(clienteSelectorFormProvider.notifier)
+                        .onCorreoChanged(value),
+                    //errorMessage: clienteForm.correo.errorMessage
+                  ),
+                  const SizedBox(height: 10),
+                  HomeCustomTextFieldCliente(
+                    showError: clienteForm.showErrors,
+                    initialValue: clienteForm.direccion.value,
+                    textCapitalization: TextCapitalization.sentences,
+                    keyboardType: TextInputType.text,
+                    label: 'Dirección',
+                    onChanged: (value) => ref
+                        .read(clienteSelectorFormProvider.notifier)
+                        .onDireccionChanged(value),
+                    //errorMessage: clienteForm.direccion.errorMessage
+                  ),
+                  const SizedBox(height: 10),
+                  HomeCustomTextFieldCliente(
+                    showError: clienteForm.showErrors,
+                    initialValue: clienteForm.celular.value,
+                    label: 'Celular',
+                    keyboardType: TextInputType.phone,
+                    onChanged: (value) => ref
+                        .read(clienteSelectorFormProvider.notifier)
+                        .onCelularChanged(value),
+                    //errorMessage: clienteForm.celular.errorMessage
+                  ),
+                ],
               ),
-              const SizedBox(height: 10),
-              HomeCustomTextFieldCliente(
-                showError: clienteForm.showErrors,
-                initialValue: clienteForm.direccion.value,
-                textCapitalization: TextCapitalization.sentences,
-                keyboardType: TextInputType.text,
-                label: 'Dirección',
-                onChanged: (value) => ref
-                    .read(clienteSelectorFormProvider.notifier)
-                    .onDireccionChanged(value),
-                //errorMessage: clienteForm.direccion.errorMessage
-              ),
-              const SizedBox(height: 10),
-              HomeCustomTextFieldCliente(
-                showError: clienteForm.showErrors,
-                initialValue: clienteForm.celular.value,
-                label: 'Celular',
-                keyboardType: TextInputType.phone,
-                onChanged: (value) => ref
-                    .read(clienteSelectorFormProvider.notifier)
-                    .onCelularChanged(value),
-                //errorMessage: clienteForm.celular.errorMessage
-              ),
-            ],
+            ),
           ),
         ),
       ),
       actions: [
         TextButton(
           style: ElevatedButton.styleFrom(
-                  foregroundColor: Colors.black,
-                  backgroundColor: const Color.fromARGB(255, 232, 232, 232).withOpacity(0.8),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                ),
+            padding: const EdgeInsets.all(20.0),
+            foregroundColor: Colors.black,
+            backgroundColor:
+                const Color.fromARGB(255, 232, 232, 232).withOpacity(0.8),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(8),
+            ),
+          ),
           onPressed: () => Navigator.pop(context),
           child: Text(
             'Cancelar',
-            style: Theme.of(context)
-                .textTheme
-                .headlineMedium
-                ?.copyWith(fontSize: MediaQuery.of(context).size.width * 0.02,),
+            style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                  fontSize: MediaQuery.of(context).size.width * 0.03,
+                ),
           ),
         ),
         clienteForm.isPosting
             ? const Padding(
                 padding: EdgeInsets.all(8.0),
-                child: CircularProgressIndicator(color: Colors.amber),
+                child: CircularProgressIndicator(
+                  color: Color.fromARGB(255, 229, 161, 65),
+                ),
               )
             : ElevatedButton(
-                 onPressed: () {
-    final clienteTemporal = ref.read(clienteTemporalProvider);
+                onPressed: () {
+                  final clienteTemporal = ref.read(clienteTemporalProvider);
 
-    // Validación de nombre y apellido
-    if (clienteTemporal.nombre.trim().isEmpty ||
-        clienteTemporal.apellido.trim().isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Por favor, completa los campos de nombre y apellido.'),
-          backgroundColor: Colors.redAccent,
-        ),
-      );
-      return;
-    }
+                  // Validación de nombre y apellido
+                  if (clienteTemporal.nombre.trim().isEmpty ||
+                      clienteTemporal.apellido.trim().isEmpty) {
+                    showErrorMessage(context,
+                        'Por favor, completa los campos correctamente para continuar');
 
-    // Si los campos son válidos, procede con onFormSubmit
-    ref
-        .read(clienteSelectorFormProvider.notifier)
-        .onFormSubmit(
-          idController,
-          selectedEmpresaId,
-          identificacionSeleccionada.uid,
-          clienteTemporal.nombre,
-          clienteTemporal.apellido,
-        )
-        .then((nuevoCliente) {
-      if (nuevoCliente != null) {
-        ref.read(selectedClientProvider.notifier).state = nuevoCliente;
-        Navigator.pop(context);
-      } else {
-        showErrorMessage(
-            context, 'Por favor, completa los campos correctamente para continuar');
-      }
-    });
-  },
+                    return;
+                  }
+
+                  // Si los campos son válidos, procede con onFormSubmit
+                  ref
+                      .read(clienteSelectorFormProvider.notifier)
+                      .onFormSubmit(
+                        idController,
+                        selectedEmpresaId,
+                        identificacionSeleccionada.uid,
+                        clienteTemporal.nombre,
+                        clienteTemporal.apellido,
+                      )
+                      .then((nuevoCliente) {
+                    if (nuevoCliente != null) {
+                      ref.read(selectedClientProvider.notifier).state =
+                          nuevoCliente;
+
+                          ref.read(ttsProvider.notifier).speak('Registro Exitoso');
+                      Navigator.pop(context);
+                    } else {
+                      showErrorMessage(context,
+                          'Por favor, completa los campos correctamente para continuar');
+                    }
+                  });
+                },
                 style: ElevatedButton.styleFrom(
+                  padding: const EdgeInsets.all(20.0),
                   foregroundColor: Colors.black,
-                  backgroundColor: Color.fromARGB(255, 41, 117, 179),
+                  backgroundColor: const Color.fromARGB(255, 229, 161, 65),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(8),
                   ),
                 ),
                 child: Text(
                   'Guardar',
-                  style: Theme.of(context)
-                      .textTheme
-                      .headlineMedium
-                      ?.copyWith(
+                  style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                         color: context.theme.colorScheme.surface,
-                        fontSize: MediaQuery.of(context).size.width * 0.02,),
+                        fontSize: MediaQuery.of(context).size.width * 0.03,
+                      ),
                 ),
               ),
       ],

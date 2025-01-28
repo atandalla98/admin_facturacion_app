@@ -49,14 +49,14 @@ class ProductosCardViewTableState
                   padding: const EdgeInsets.all(10),
                   child: Center(
                     child: Text(
-                      'Tu lista de Productos',
+                      'Tus Productos',
                       style: context.typography.headlineMedium?.copyWith(
                         fontWeight: FontWeight.bold,
                         fontSize: ScreenSize.isMobile(context)
                             ? MediaQuery.of(context).size.width * 0.01
                             : ScreenSize.isTablet(context)
-                                ? MediaQuery.of(context).size.width * 0.02
-                                : MediaQuery.of(context).size.width * 0.03,
+                                ? MediaQuery.of(context).size.width * 0.025
+                                : MediaQuery.of(context).size.width * 0.025,
                       ),
                     ),
                   ),
@@ -132,15 +132,15 @@ class ProductosCardViewTableState
       return {
         0: const FlexColumnWidth(2.5),
         1: const FlexColumnWidth(2),
-        2: const FlexColumnWidth(1.5),
-        3: const FlexColumnWidth(1.5),
+        2: const FlexColumnWidth(1),
+        3: const FlexColumnWidth(1),
       };
     } else {
       return {
         0: const FlexColumnWidth(2),
         1: const FlexColumnWidth(1.5),
-        2: const FlexColumnWidth(1),
-        3: const FlexColumnWidth(1),
+        2: const FlexColumnWidth(1.5),
+        3: const FlexColumnWidth(1.5),
       };
     }
   }
@@ -174,7 +174,7 @@ class ProductosCardViewTableState
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                 fontWeight: FontWeight.bold,
                 color: context.theme.colorScheme.onSurface,
-                fontSize: MediaQuery.of(context).size.width * 0.02,
+                fontSize: MediaQuery.of(context).size.width * 0.025,
               ),
         ),
       ),
@@ -193,7 +193,7 @@ class ProductosCardViewTableState
           child: Text(
             producto.nombre.toUpperCase(),
             style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                  fontSize: MediaQuery.of(context).size.width * 0.02,
+                  fontSize: MediaQuery.of(context).size.width * 0.025,
                   color: context.theme.colorScheme.onSurface,
                   fontWeight: FontWeight.w600,
                 ),

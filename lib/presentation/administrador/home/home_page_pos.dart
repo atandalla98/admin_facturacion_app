@@ -38,7 +38,7 @@ class _HomePagePosState extends ConsumerState<HomePagePos> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       // Solicitar foco para el RawKeyboardListener al construir el widget
-   if (mounted) {
+      if (mounted) {
         // Solicitar foco solo si el widget está montado
         FocusScope.of(context).requestFocus(keyboardListenerFocusNode);
       }
@@ -143,27 +143,27 @@ class _HomePagePosState extends ConsumerState<HomePagePos> {
     }
   }
 
-bool _isValidatingAuthorization = false;
-Future<void> _validarCodigoAutorizacion(
-    BuildContext context, WidgetRef ref, String codigoEscaneado, String codigoAutorizacion) async {
-  if (_isValidatingAuthorization) return; // Evita múltiples ejecuciones
-  _isValidatingAuthorization = true;
+  bool _isValidatingAuthorization = false;
+  Future<void> _validarCodigoAutorizacion(BuildContext context, WidgetRef ref,
+      String codigoEscaneado, String codigoAutorizacion) async {
+    if (_isValidatingAuthorization) return; // Evita múltiples ejecuciones
+    _isValidatingAuthorization = true;
 
-  try {
-    if (codigoEscaneado == codigoAutorizacion) {
-      await ref.read(loginStateProvider.notifier).loginWithAnonymous();
-      showSuccessMessage(context, 'Código de autorización validado.');
-    } else {
-      _showErrorMessage('Código de autorización incorrecto');
-      ref.read(scannedCodeAuthorizationProvider.notifier).reset();
+    try {
+      if (codigoEscaneado == codigoAutorizacion) {
+        await ref.read(loginStateProvider.notifier).loginWithAnonymous();
+        showSuccessMessage(context, 'Código de autorización validado.');
+      } else {
+        _showErrorMessage('Código de autorización incorrecto');
+        ref.read(scannedCodeAuthorizationProvider.notifier).reset();
+      }
+    } catch (e) {
+      _showErrorMessage('Error durante la validación: $e');
+    } finally {
+      _isValidatingAuthorization = false;
+      ref.read(validationStateProvider.notifier).stopValidation();
     }
-  } catch (e) {
-    _showErrorMessage('Error durante la validación: $e');
-  } finally {
-    _isValidatingAuthorization = false;
-    ref.read(validationStateProvider.notifier).stopValidation();
   }
-}
 
   @override
   Widget build(BuildContext context) {
@@ -375,13 +375,15 @@ Future<void> _validarCodigoAutorizacion(
     final isValidating = ref.watch(validationStateProvider);
 
     // Disparar la validación automáticamente si el código es válido
-   // Disparar la validación automáticamente si el código es válido
-  WidgetsBinding.instance.addPostFrameCallback((_) {
-    if (scannedState.isValid && !isValidating && !_isValidatingAuthorization) {
-      _validarCodigoAutorizacion(
-          context, ref, scannedState.code, codigoAutorizacion ?? '');
-    }
-  });
+    // Disparar la validación automáticamente si el código es válido
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (scannedState.isValid &&
+          !isValidating &&
+          !_isValidatingAuthorization) {
+        _validarCodigoAutorizacion(
+            context, ref, scannedState.code, codigoAutorizacion ?? '');
+      }
+    });
     return KeyboardListener(
       focusNode: keyboardListenerFocusNode,
       onKeyEvent: (event) => _onKeyPressedAuthorization(event, ref),
@@ -390,7 +392,6 @@ Future<void> _validarCodigoAutorizacion(
           FocusScope.of(context).requestFocus(keyboardListenerFocusNode);
         },
         child: CommonPageScaffold(
-
           automaticallyImplyLeading: false,
           withPadding: false,
           title: 'Autorización de acceso',
@@ -477,7 +478,6 @@ Future<void> _validarCodigoAutorizacion(
                         textAlign: TextAlign.center,
                       ),
                     ],
-
 
                     // ElevatedButton(
                     //     onPressed: () async {
@@ -568,7 +568,6 @@ Future<void> _validarCodigoAutorizacion(
     );
   }
 }
-
 
 final validationStateProvider =
     StateNotifierProvider.autoDispose<ValidationStateNotifier, bool>((ref) {

@@ -15,9 +15,9 @@ SucursalPuntoEmisionDataModel _$SucursalPuntoEmisionDataModelFromJson(
       isEnabled: json['isEnabled'] as bool,
       timestamp: TimestampConverter.fromJson(json['timestamp'] as Timestamp?),
       modoApp: json['modoApp'] as String,
-      nombrePersonal: json['nombrePersonal'] as String?,
-      codigoAutorizacion: json['codigoAutorizacion'] as String?,
-      isEnabledModoApp: json['isEnabledModoApp'] as bool?,
+      nombrePersonal: json['nombrePersonal'] as String? ?? '',
+      codigoAutorizacion: json['codigoAutorizacion'] as String? ?? '',
+      isEnabledModoApp: json['isEnabledModoApp'] as bool? ?? false,
     );
 
 Map<String, dynamic> _$SucursalPuntoEmisionDataModelToJson(

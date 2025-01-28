@@ -77,18 +77,18 @@ class HomeContainerPrecioState extends ConsumerState<HomeContainerPrecio>
 
 
                   await flutterThermalPrinterPlugin.printData(
-          Printer(
-            address: "1155",
-            connectionType: ConnectionType.USB,
-            isConnected: true,
-            name: "ICOD_Thermal_Printer",
-            productId: "30016",
-            vendorId: "1155",
-          ),
-          [],
-          longData: true,
-        );
-        
+                    Printer(
+                      address: "1155",
+                      connectionType: ConnectionType.USB,
+                      isConnected: true,
+                      name: "ICOD_Thermal_Printer",
+                      productId: "30016",
+                      vendorId: "1155",
+                    ),
+                    [],
+                    longData: true,
+                  );
+                  
                     Navigator.push(
                         context,
                         MaterialPageRoute(

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/core.dart';
-import '../../deuna_api/main.dart';
+import '../../deuna_api/payment_deuna_screen.dart';
 import '../../domain/domain.dart';
 
 import '../administrador/settingsSRI/models/forma_pago.dart';
@@ -37,6 +37,44 @@ class FacturacionDetailPage extends ConsumerWidget {
 
     return CommonPageScaffold(
       title: appBarTitle,
+      automaticallyImplyLeading: false,
+      leading: IconButton(
+        onPressed: () => Navigator.pop(context),
+        icon: Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(15),
+            shape: BoxShape.rectangle, // Botón redondo
+            gradient: const LinearGradient(
+              colors: [
+                Color.fromARGB(255, 123, 123, 123), // Verde claro
+                Color.fromARGB(255, 123, 123, 123),  // Verde oscuro
+              ],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.2),
+                blurRadius: 8,
+                offset: const Offset(2, 4), // Sombra en diagonal
+              ),
+            ],
+          ),
+          padding: const EdgeInsets.all(
+              15), // Espaciado interno para que sea más grande
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                Icons.arrow_back,
+                size: ScreenSize.height(context) * 0.03,
+                color: Colors.white, // Ícono blanco
+              ),
+           
+            ],
+          ),
+        ),
+      ),
       withPadding: false,
       child: Column(
         children: [
@@ -64,19 +102,15 @@ class FacturacionDetailPage extends ConsumerWidget {
             Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-
                 Container(
                   decoration: BoxDecoration(
                     color: const Color.fromARGB(255, 0, 0, 0),
-                    borderRadius: const BorderRadius.only(
-        
-                    ),
+                    borderRadius: const BorderRadius.only(),
                     border: Border.all(
                       color: const Color.fromARGB(255, 0, 0, 0),
                       width: 8.0,
                     ),
                   ),
-                  
                   padding:
                       const EdgeInsets.symmetric(vertical: 20, horizontal: 20),
                   child: Column(
@@ -481,7 +515,7 @@ class BuildTotal extends ConsumerWidget {
               Text(
                 'Detalle de Pago',
                 style: context.typography.headlineMedium?.copyWith(
-                    fontSize: ScreenSize.width(context) * 0.018,
+                    fontSize: ScreenSize.width(context) * 0.02,
                     fontWeight: FontWeight.bold),
                 textAlign: TextAlign.center,
               ),

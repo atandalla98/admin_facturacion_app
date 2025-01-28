@@ -448,8 +448,11 @@ class _ProductoInformation extends ConsumerWidget {
                                     productoFormNotifier
                                         .onProductoImpuestoIdChanged(
                                             impuesto.uid);
+                                             Navigator.pop(context);
                                     setState(
-                                        () {}); // Actualizar el estado en el diálogo
+                                        () {
+                                         
+                                        }); // Actualizar el estado en el diálogo
                                   },
                                 ),
                               );

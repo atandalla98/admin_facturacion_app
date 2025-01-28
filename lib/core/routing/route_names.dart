@@ -59,6 +59,10 @@ enum RouterNames {
   productoDetailPage,
   uploadProductosPage,
 
+  //Promociones
+  promocionesPage,
+  promocionPage,
+
   //Productos Impuestos
   menuProductoImpuestoPage,
   sriImpuestoPage,

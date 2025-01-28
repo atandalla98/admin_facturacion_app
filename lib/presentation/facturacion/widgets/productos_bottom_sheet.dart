@@ -96,8 +96,7 @@ class ProductosBottomSheet extends ConsumerWidget {
                               borderRadius: BorderRadius.circular(15),
                               side: isSelected
                                   ? BorderSide(
-                                      color: const Color.fromARGB(
-                                          255, 104, 171, 106),
+                                      color: Color.fromARGB(255, 215, 161, 68),
                                       width: 6,
                                     )
                                   : BorderSide.none,

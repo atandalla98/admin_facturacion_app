@@ -1,4 +1,3 @@
-
 import 'package:admin_facturacion_app/core/core.dart';
 import 'package:flutter/material.dart';
 
@@ -13,7 +12,7 @@ class HomeCustomTextFieldCliente extends StatefulWidget {
   final String initialValue;
   final Function(String)? onChanged;
   final bool enabled;
-  final bool showError; 
+  final bool showError;
 
   const HomeCustomTextFieldCliente({
     super.key,
@@ -30,18 +29,18 @@ class HomeCustomTextFieldCliente extends StatefulWidget {
   });
 
   @override
-  State<HomeCustomTextFieldCliente> createState() => _HomeCustomTextFieldClienteState();
+  State<HomeCustomTextFieldCliente> createState() =>
+      _HomeCustomTextFieldClienteState();
 }
 
-class _HomeCustomTextFieldClienteState extends State<HomeCustomTextFieldCliente> {
-
+class _HomeCustomTextFieldClienteState
+    extends State<HomeCustomTextFieldCliente> {
   late TextEditingController _controller;
 
-   @override
+  @override
   void initState() {
     super.initState();
     _controller = TextEditingController(text: widget.initialValue);
-
   }
 
   @override
@@ -50,41 +49,50 @@ class _HomeCustomTextFieldClienteState extends State<HomeCustomTextFieldCliente>
     super.dispose();
   }
 
-
   @override
   Widget build(BuildContext context) {
-
-
-    return TextFormField(
-      //enabled: widget.enabled,
-      onChanged: (value) {
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: TextFormField(
+        //enabled: widget.enabled,
+        onChanged: (value) {
           widget.onChanged?.call(value);
-          setState(() {}); // Actualizar el estado para controlar el fondo dinámico
+          setState(
+              () {}); // Actualizar el estado para controlar el fondo dinámico
         },
-enabled: widget.enabled,
-      controller: _controller,
-      keyboardType: widget.keyboardType,
-      style: context.typography.bodyMedium
-            ?.copyWith(color: context.theme.colorScheme.onSurface, fontSize: 12),
-      cursorColor: Colors.grey.shade700,
-      cursorHeight: 20,
-      textCapitalization: widget.textCapitalization!,
-      decoration: InputDecoration(
-        isDense: true,
-        labelText: widget.label + (widget.isMandatory ? '*' : ''),
-        labelStyle: context.typography.bodyMedium
-            ?.copyWith(color: Colors.grey.shade400),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
-          borderSide: BorderSide(color: Colors.grey.shade400),
+        enabled: widget.enabled,
+        controller: _controller,
+        keyboardType: widget.keyboardType,
+        style: context.typography.bodyMedium?.copyWith(
+          color: context.theme.colorScheme.onSurface,
+          fontSize: ScreenSize.width(context) * 0.035,
         ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
-          borderSide:  BorderSide(color: Colors.grey.shade700,),
+        cursorColor: context.theme.colorScheme.primary,
+        textCapitalization: widget.textCapitalization!,
+        decoration: InputDecoration(
+          contentPadding: EdgeInsets.symmetric(
+            horizontal: ScreenSize.width(context) * 0.03,
+            vertical: ScreenSize.height(context) * 0.01,
+          ),
+          labelText: widget.label + (widget.isMandatory ? '*' : ''),
+          labelStyle: context.typography.bodyMedium?.copyWith(
+            color: Colors.grey.shade600,
+            fontSize: ScreenSize.width(context) * 0.03,
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(8),
+            borderSide: BorderSide(color: Colors.grey.shade600),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(8),
+            borderSide: BorderSide(
+              color:  const Color.fromARGB(255, 65, 100, 139),
+              width: 3.5
+            ),
+          ),
+          errorText: widget.showError ? widget.errorMessage : null,
         ),
-       errorText: widget.showError ? widget.errorMessage : null,
       ),
-
     );
   }
 }

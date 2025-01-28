@@ -84,7 +84,6 @@ class PaymentDeunaScreenState extends ConsumerState<PaymentDeunaScreen>
   OverlayEntry? _loadingOverlay;
 
   bool _paymentConfirmed = false; // Previene múltiples ejecuciones
-
   void _showLoadingOverlay(BuildContext context) {
     final overlay = Overlay.of(context);
     _loadingOverlay = OverlayEntry(
@@ -239,7 +238,9 @@ class PaymentDeunaScreenState extends ConsumerState<PaymentDeunaScreen>
       child: Center(
         child: paymentState.isLoading
             ? _buildLoadingIndicator(context)
-            : _buildContent(paymentState, context),
+            : paymentState.errorMessage != null
+                  ? _buildError(paymentState.errorMessage!)
+                  : _buildContent(paymentState, context),
       ),
     );
   }
@@ -407,6 +408,112 @@ class PaymentDeunaScreenState extends ConsumerState<PaymentDeunaScreen>
       ],
     );
   }
+
+
+  Widget _buildError(String errorMessage) {
+        ref.read(ttsProvider.notifier).speak("Opps, algo salió mal, vuelve a intentarlo con otro método de pago.");
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [Colors.redAccent.shade100, Colors.white],
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+        ),
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          // Icono de error estilizado
+          Container(
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: Colors.redAccent.shade100,
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.redAccent.shade200,
+                  blurRadius: 20,
+                  spreadRadius: 5,
+                )
+              ],
+            ),
+            padding: const EdgeInsets.all(16),
+            child: const Icon(
+              Icons.error_outline,
+              color: Colors.white,
+              size: 60,
+            ),
+          ),
+          const SizedBox(height: 24),
+
+          // Título de error
+          Text(
+            '¡Algo salió mal!',
+            style: TextStyle(
+              fontFamily: 'Times New Roman',
+              fontSize: 22,
+              fontWeight: FontWeight.bold,
+              color: Colors.redAccent.shade700,
+            ),
+          ),
+          const SizedBox(height: 12),
+
+          // Mensaje de error
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24.0),
+            child: Text(
+              
+              errorMessage,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontFamily: 'Times New Roman',
+                fontSize: 16,
+                color: Color(0xFF4A4A4A),
+              ),
+            ),
+          ),
+          const SizedBox(height: 24),
+
+          // Botón estilizado
+          Padding(
+            padding: const EdgeInsets.all(12.0),
+            child: Container(
+              width: double.infinity,
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color.fromARGB(255, 48, 101, 148),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 12),
+                  elevation: 5,
+                ),
+                onPressed: () {
+                  Navigator.of(context).pop();
+                },
+                child: const Text(
+                  'Cerrar',
+                  style: TextStyle(fontSize: 16, color: Colors.white, fontFamily: 'Times New Roman', fontWeight: FontWeight.bold),
+                ),
+              ),
+            ),
+          ),
+
+          const SizedBox(height: 10),
+
+          // Decoración adicional (opcional)
+          Text(
+            'Por favor, intenta nuevamente.',
+            style: TextStyle(
+              fontSize: 14,
+              color: Colors.grey.shade700,
+              fontFamily: 'Times New Roman',
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class PaymentNotifier extends StateNotifier<PaymentDeunaState> {
@@ -444,7 +551,7 @@ class PaymentNotifier extends StateNotifier<PaymentDeunaState> {
 
       startPolling(response['transactionId'], response['status']);
     } catch (e) {
-      state = state.copyWith(isLoading: false);
+      state = state.copyWith(isLoading: false, errorMessage: 'Error inesperado: ${e.toString()}');
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Error: ${e.toString()}'),
@@ -507,21 +614,24 @@ class PaymentDeunaState {
   final String? status;
   final Map<String, dynamic>? details;
   final bool isLoading;
+    final String? errorMessage;
 
   PaymentDeunaState(
-      {this.qrCodeUrl, this.status, this.details, this.isLoading = false});
+      {this.qrCodeUrl, this.status, this.details, this.isLoading = false, this.errorMessage});
 
   PaymentDeunaState copyWith({
     String? qrCodeUrl,
     String? status,
     Map<String, dynamic>? details,
     bool? isLoading,
+    String? errorMessage,
   }) {
     return PaymentDeunaState(
       qrCodeUrl: qrCodeUrl ?? this.qrCodeUrl,
       status: status ?? this.status,
       details: details ?? this.details,
       isLoading: isLoading ?? this.isLoading,
+      errorMessage: errorMessage ?? this.errorMessage,
     );
   }
 }
@@ -530,7 +640,7 @@ class PaymentService {
   static const String apiKey = 'IM3PeivhhLsBW3sDKyDnlsjavVF6VUGM';
   static const String apiSecret = 'HDNioB5cl6TvnAsh';
   static const String baseUrl =
-      'https://deuna-test.apigee.net/merchant/api/v2/payment';
+      'https://deuna-test.apigee.net/merchant/api/v2/paymentu';
 
   static Future<Map<String, dynamic>> generateQRCode(
       Map<String, dynamic> body) async {

@@ -523,7 +523,7 @@ class _HomeInputBuscarProductoState
                       padding:
                           EdgeInsets.all(ScreenSize.height(context) * 0.015),
                       decoration: BoxDecoration(
-                        color: const Color.fromARGB(255, 199, 154, 76),
+                        color: const Color.fromARGB(255, 215, 161, 68),
                         borderRadius: BorderRadius.circular(12),
                         boxShadow: const [
                           BoxShadow(
@@ -537,7 +537,7 @@ class _HomeInputBuscarProductoState
                         child: Column(
                           children: [
                             Icon(
-                              Icons.list_rounded,
+                              Icons.card_giftcard_rounded,
                               color: context.theme.colorScheme.surface,
                               size: ScreenSize.height(context) * 0.03,
                             ),
@@ -613,7 +613,7 @@ class _HomeInputBuscarProductoState
               HomeProductosResultados(productosResultados: filteredProductos)
             else if (showNoResults)
               Container(
-                padding: const EdgeInsets.all(12),
+                padding: const EdgeInsets.all(40),
                 decoration: BoxDecoration(
                   color: const Color.fromARGB(255, 67, 66, 66).withOpacity(0.1),
                   borderRadius: BorderRadius.circular(8),
@@ -622,8 +622,8 @@ class _HomeInputBuscarProductoState
                   child: Text(
                     'No existen resultados',
                     style: context.typography.headlineMedium?.copyWith(
-                      color: Colors.redAccent,
-                      fontSize: 14,
+                      color: const Color.fromARGB(255, 199, 82, 82),
+                      fontSize: ScreenSize.width(context) * 0.03,
                       fontWeight: FontWeight.bold,
                     ),
                   ),

@@ -1,4 +1,3 @@
-
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -7,8 +6,7 @@ import 'package:http/http.dart' as http;
 
 import '../../clientes/state/cliente_state.dart';
 import '../widgets/home_cliente_selector.dart';
-
-
+import 'validate_id_ruc.dart';
 
 Future<Map<String, dynamic>> validateClient(
   String identificacion,
@@ -17,6 +15,24 @@ Future<Map<String, dynamic>> validateClient(
   String tipoIdentificacion,
 ) async {
   try {
+    ref.read(clienteTemporalProvider.notifier).reset(); // Limpia datos previos
+    // Validación local para tipo '05' (cédulas)
+    if (tipoIdentificacion == '05' && !verificaIdentificacion(identificacion)) {
+      return {
+        'success': false,
+        'cliente': null,
+        'error': 'Cédula inválida. Verifique y vuelva a intentarlo.'
+      };
+    }
+
+    if (tipoIdentificacion  == '04' && !verificaIdentificacion(identificacion)) {
+      return {
+        'success': false,
+        'cliente': null,
+        'error': 'RUC inválido. ¿Desea corregirlo o continuar?'
+      };
+    }
+
     // Intenta obtener el cliente existente de la base de datos
     final clienteAsyncValue = await ref
         .read(clienteByIdentificacionProvider(identificacion).future)
@@ -36,43 +52,39 @@ Future<Map<String, dynamic>> validateClient(
     if (tipoIdentificacion != '05') {
       debugPrint(
           'Tipo de identificación distinto de 05. Se permite crear el cliente.');
-      ref.read(clienteTemporalProvider.notifier).reset(); // Limpia datos previos
-      return {'success': false, 'cliente': null}; // Cliente no encontrado
+
+      return {'success': false, 'cliente': null};
     }
 
-    // Validar la identificación con la API si el tipo es '05'
+    // Validar la identificación con la API
     final apiResponse = await validateIdentificationWithAPI(identificacion);
 
     if (apiResponse != null && apiResponse.isNotEmpty) {
       debugPrint('Identificación válida según la API.');
-
-      // Obtén el nombre completo desde la respuesta de la API
       final fullName = apiResponse['nombre'] ?? '';
-
-      // Divide el nombre completo en apellido y nombre
       final splitResult = splitName(fullName);
 
-      // Guarda los datos en el cliente temporal
-      ref.read(clienteTemporalProvider.notifier).setNombre(splitResult['nombre']!);
-      ref.read(clienteTemporalProvider.notifier).setApellido(splitResult['apellido']!);
-
-      return {'success': false, 'cliente': null}; // Cliente no encontrado, pero válido
+      ref
+          .read(clienteTemporalProvider.notifier)
+          .setNombre(splitResult['nombre']!);
+      ref
+          .read(clienteTemporalProvider.notifier)
+          .setApellido(splitResult['apellido']!);
+      Navigator.pop(context);
+      return {'success': false, 'cliente': null};
+    } else {
+      return {'success': false, 'cliente': null};
     }
-
-    // Si la API no valida correctamente
-    debugPrint('Identificación no válida según la API.');
-    return {'success': true, 'cliente': null};
   } catch (e) {
-    // Manejo de errores inesperados
     debugPrint('Error en validateClient: $e');
     return {'success': true, 'cliente': null};
   }
 }
 
-
-
-Future<Map<String, dynamic>?> validateIdentificationWithAPI(String identificacion) async {
-  final baseUrl = 'http://codestructure-001-site1.qtempurl.com/WeatherForecast/ConsulaCedulaV2';
+Future<Map<String, dynamic>?> validateIdentificationWithAPI(
+    String identificacion) async {
+  final baseUrl =
+      'http://codestructure-001-site1.qtempurl.com/WeatherForecast/ConsulaCedulaV2';
   final url = '$baseUrl?cedulaDtoV3=$identificacion';
 
   try {
@@ -80,16 +92,24 @@ Future<Map<String, dynamic>?> validateIdentificationWithAPI(String identificacio
 
     if (response.statusCode == 200) {
       final data = jsonDecode(response.body);
-      return data; // Devuelve la respuesta decodificada
+      if (data != null && data.isNotEmpty) {
+        return data; // Devuelve la respuesta decodificada si no está vacía
+      } else {
+        debugPrint('La respuesta de la API está vacía.');
+        return null;
+      }
+    } else if (response.statusCode == 404) {
+      debugPrint('API retornó 404: Recurso no encontrado.');
+      return null; // Cliente no encontrado en la API
     } else {
-      // Maneja códigos de estado distintos de 200
+      debugPrint('Error de servidor: ${response.statusCode}');
       throw Exception('Error de servidor: ${response.statusCode}');
     }
   } catch (e) {
-    throw Exception('Error al comunicarse con la API: $e');
+    debugPrint('Error al comunicarse con la API: $e');
+    return null; // Retorna nulo en caso de errores de comunicación
   }
 }
-
 
 Map<String, String> splitName(String fullName) {
   // Divide el nombre completo en palabras
@@ -114,7 +134,6 @@ Map<String, String> splitName(String fullName) {
     'nombre': nombre,
   };
 }
-
 
 // State para manejar el cliente temporal
 class ClienteTemporalState {
@@ -145,6 +164,8 @@ class ClienteTemporalNotifier extends StateNotifier<ClienteTemporalState> {
 final clienteTemporalProvider =
     StateNotifierProvider<ClienteTemporalNotifier, ClienteTemporalState>(
         (ref) => ClienteTemporalNotifier());
+
+
 
 
 // Future<bool> validateClient(String identificacion, BuildContext context,

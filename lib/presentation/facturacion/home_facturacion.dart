@@ -4,7 +4,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/core.dart';
-import '../../domain/domain.dart';
 
 import '../administrador/home/empresa_sucursal/puntos_emision_seleccion_page.dart';
 import '../administrador/home/widgets/home_card_empresa.dart';
@@ -53,82 +52,73 @@ class HomeFacturacion extends ConsumerWidget {
                 automaticallyImplyLeading:
                     false, // Desactiva el botón de "Atrás"
 
-                leading: currentUser.idRol == 'Anonimo'
-                    ? InkWell(
-                        onLongPress: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) =>
-                                  const ChangePuntoEmisionPage(),
-                            ),
-                          );
-                        },
-                        child: Icon(
-                          Icons.admin_panel_settings_rounded,
-                          size: ScreenSize.height(context) * 0.03,
-                        ),
-                      )
-                    : InkWell(
-                        onLongPress: () {
-                   
-                        },
-                        child: Icon(
-                          Icons.workspace_premium_rounded,
-                          size: ScreenSize.height(context) * 0.03,
-                        ),
-                      ),
-                actions: [
-                  // IconButton(
-                  //   onPressed: () {
-                  //     showModalBottomSheet(
-                  //       context: context,
-                  //       backgroundColor:
-                  //           Theme.of(context).scaffoldBackgroundColor,
-                  //       shape: const RoundedRectangleBorder(
-                  //         borderRadius: BorderRadius.vertical(
-                  //           top: Radius.circular(20),
-                  //         ),
-                  //       ),
-                  //       builder: (BuildContext context) {
-                  //         return const ProductosBottomSheet();
-                  //       },
-                  //     );
-                  //   },
-                  //   icon: const Icon(Icons.propane_rounded),
-                  // ),
-                  IconButton(
-                      icon: Center(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(
-                              isDarkmode
-                                  ? Icons.light_mode_rounded
-                                  : Icons.dark_mode_rounded,
-                              color: !isDarkmode
-                                  ? const Color.fromARGB(255, 31, 38, 42)
-                                  : const Color.fromARGB(255, 238, 201, 52),
-                              size: ScreenSize.height(context) * 0.03,
-                            ),
-                          ],
-                        ),
-                      ),
-                      onPressed: () {
-                        ref
-                            .read(themeNotifierProvider.notifier)
-                            .toggleDarkmode();
-                      })
-                ],
-                title: 'Zero APP - ${modoApp}',
                 child: SingleChildScrollView(
                   child: Padding(
-                    padding: EdgeInsets.symmetric(vertical: ScreenSize.height(context) * 0.01,),
+                    padding: EdgeInsets.symmetric(
+                      vertical: ScreenSize.height(context) * 0.01,
+                    ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.center,
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                              vertical: 12.0, horizontal: 12),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              // if (currentUser.idRol == 'Anonimo')
+                              InkWell(
+                                onLongPress: () {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (context) =>
+                                          const ChangePuntoEmisionPage(),
+                                    ),
+                                  );
+                                },
+                                child: Icon(
+                                  color: const Color.fromARGB(255, 71, 71, 71),
+                                  Icons.admin_panel_settings_rounded,
+                                  size: ScreenSize.height(context) * 0.03,
+                                ),
+                              ),
+                              Center(
+                                  child: Image.asset(
+                                      'assets/images/factapp.png',
+                                      width: ScreenSize.width(context) * 0.3)),
+                              IconButton(
+                                  icon: Center(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.center,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        Icon(
+                                          isDarkmode
+                                              ? Icons.light_mode_rounded
+                                              : Icons.dark_mode_rounded,
+                                          color: !isDarkmode
+                                              ? const Color.fromARGB(255, 34, 51, 60)
+                                              : const Color.fromARGB(
+                                                  255, 238, 201, 52),
+                                          size:
+                                              ScreenSize.height(context) * 0.03,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  onPressed: () {
+                                    ref
+                                        .read(themeNotifierProvider.notifier)
+                                        .toggleDarkmode();
+                                  })
+                            ],
+                          ),
+                        ),
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.center,
                           children: [

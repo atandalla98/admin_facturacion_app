@@ -7,7 +7,9 @@ Widget containerClienteSelector(BuildContext context, Cliente client) {
   final isConsumidorFinal = client.identificacion == '9999999999999';
   final theme = Theme.of(context);
   return Container(
-    height: isConsumidorFinal ? ScreenSize.height(context) * 0.1 : ScreenSize.height(context) * 0.19,
+    height: isConsumidorFinal
+        ? ScreenSize.height(context) * 0.1
+        : ScreenSize.height(context) * 0.19,
     decoration: BoxDecoration(
       color: theme.colorScheme.onTertiary.withOpacity(0.5),
       borderRadius: BorderRadius.circular(16),
@@ -27,11 +29,11 @@ Widget containerClienteSelector(BuildContext context, Cliente client) {
       children: [
         Center(
           child: Text(
-            'Detalles del Cliente',
+            'Detalle del Cliente',
             style: theme.textTheme.headlineMedium?.copyWith(
                 fontWeight: FontWeight.bold,
                 color: theme.colorScheme.onSurface,
-                fontSize: ScreenSize.width(context) * 0.018),
+                fontSize: ScreenSize.width(context) * 0.02),
           ),
         ),
         const SizedBox(height: 12),
@@ -50,28 +52,27 @@ Widget containerClienteSelector(BuildContext context, Cliente client) {
             value: client.identificacion,
             theme: theme,
           ),
-          if(client.correo.isNotEmpty)
-          _buildClientDetailRow(
-            context: context,
-            icon: Icons.email_outlined,
-            label: 'Correo',
-            value: client.correo,
-            theme: theme,
-          ),
-          if(client.celular.isNotEmpty)
-          _buildClientDetailRow(
-            context: context,
-            icon: Icons.phone_android,
-            label: 'Celular',
-            value: client.celular,
-            theme: theme,
-          ),
+          if (client.correo.isNotEmpty)
+            _buildClientDetailRow(
+              context: context,
+              icon: Icons.email_outlined,
+              label: 'Correo',
+              value: client.correo,
+              theme: theme,
+            ),
+          if (client.celular.isNotEmpty)
+            _buildClientDetailRow(
+              context: context,
+              icon: Icons.phone_android,
+              label: 'Celular',
+              value: client.celular,
+              theme: theme,
+            ),
         ],
       ],
     ),
   );
 }
-
 
 Widget _buildClientDetailRow({
   required BuildContext context,
@@ -84,12 +85,29 @@ Widget _buildClientDetailRow({
     padding: const EdgeInsets.symmetric(vertical: 4.0),
     child: Row(
       children: [
-        Icon(icon, color: theme.colorScheme.onSurface, size: ScreenSize.height(context) * 0.02,),
+        Icon(
+          icon,
+          color: theme.colorScheme.onSurface,
+          size: ScreenSize.height(context) * 0.02,
+        ),
         const SizedBox(width: 10),
         Expanded(
-          child: Text(
-            '$label: $value',
-            style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurface, fontSize: ScreenSize.height(context) * 0.015),
+          child: Row(
+            children: [
+              Text(
+                '$label: ',
+                style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.onSurface,
+                    fontWeight: FontWeight.bold,
+                    fontSize: ScreenSize.height(context) * 0.015),
+              ),
+                Text(
+                '$value',
+                style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.onSurface,
+                    fontSize: ScreenSize.height(context) * 0.015),
+              ),
+            ],
           ),
         ),
       ],
