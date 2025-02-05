@@ -8,8 +8,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../domain/entity/entity.dart';
 import '../../../facturacion/state/detalle_factura_state.dart';
+import '../../../facturacion/widgets/planes_comerciales_bottom_sheet.dart';
+import '../../../facturacion/widgets/productos_filtrados_bottom_sheet.dart';
 import '../../../facturacion/widgets/widgets.dart';
 import '../../productos/state/producto_state.dart';
+import '../models/producto_api_model.dart';
 import '../state/home_state.dart';
 import '../state/home_text_to_speech_provider.dart';
 import 'home_pos_stock_alerta.dart';
@@ -309,13 +312,16 @@ class _HomeInputBuscarProductoState
       // Buscar el producto correspondiente
       final productos = ref.read(filteredProductoProvider);
       final productoEncontrado = productos.firstWhere(
-          (producto) => producto.codigo == codigo,
+          (producto) => producto.codigoFranquicia == codigo,
           orElse: () => productos.first);
 
       if (productoEncontrado != null) {
         final cantidades = ref.read(cantidadesProvider);
         final cantidadActual = cantidades[productoEncontrado] ?? 0;
-        final stockDisponible = int.tryParse(productoEncontrado.stock) ?? 0;
+        final stockDisponible = double.tryParse(
+                    productoEncontrado.stockAgencias.first.stockDisponible)
+                ?.toInt() ??
+            0;
 
         // Verificar si hay stock antes de agregar
         if (cantidadActual < stockDisponible) {
@@ -332,10 +338,13 @@ class _HomeInputBuscarProductoState
     }
   }
 
-  void _onItemTap(Producto producto) async {
+  void _onItemTap(ProductoApiModel producto) async {
     final cantidades = ref.read(cantidadesProvider);
     final cantidadActual = cantidades[producto] ?? 0;
-    final stockDisponible = int.tryParse(producto.stock) ?? 0;
+    final stockDisponible =
+        double.tryParse(producto.stockAgencias.first.stockDisponible)
+                ?.toInt() ??
+            0;
 
     // Verificar que haya stock disponible antes de incrementar la cantidad
     if (cantidadActual < stockDisponible) {
@@ -346,7 +355,7 @@ class _HomeInputBuscarProductoState
       // Agregar el producto al carrito si aún no está
       if (!ref
           .read(productosSeleccionadosProvider)
-          .any((p) => p.uid == producto.uid)) {
+          .any((p) => p.idProducto == producto.idProducto)) {
         ref.read(productosSeleccionadosProvider.notifier).addProducto(producto);
         await ref.read(ttsProvider.notifier).speak("Producto agregado");
       }
@@ -476,12 +485,24 @@ class _HomeInputBuscarProductoState
                         ),
                         contentPadding: const EdgeInsets.symmetric(
                             horizontal: 18, vertical: 14.0),
-                        suffixIcon: IconButton(
-                          padding: EdgeInsets.zero,
-                          icon: Icon(Icons.clear,
+                        suffixIcon: Row(
+                          mainAxisSize: MainAxisSize
+                              .min, // Importante para que no ocupe todo el espacio
+                          children: [
+                            Icon(
+                              Icons.search, 
                               color: Colors.grey[600],
-                              size: ScreenSize.height(context) * 0.02),
-                          onPressed: clearTextField,
+                              size: ScreenSize.height(context) * 0.02
+                            ),
+                            SizedBox(width: 8), // Espacio entre los iconos
+                            IconButton(
+                              padding: EdgeInsets.zero,
+                              icon: Icon(Icons.clear,
+                                  color: Colors.grey[600],
+                                  size: ScreenSize.height(context) * 0.02),
+                              onPressed: clearTextField,
+                            ),
+                          ],
                         ),
                       ),
                       onChanged: (value) {
@@ -515,7 +536,7 @@ class _HomeInputBuscarProductoState
                           ),
                         ),
                         builder: (BuildContext context) {
-                          return const ProductosBottomSheet();
+                          return const ProductosFiltradosScreen();
                         },
                       );
                     },

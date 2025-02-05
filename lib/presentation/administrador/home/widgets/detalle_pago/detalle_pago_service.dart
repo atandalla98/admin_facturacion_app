@@ -1,22 +1,19 @@
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../../domain/domain.dart';
-import '../../../productos/state/producto_impuesto/producto_impuesto_state.dart';
-import '../../../productos/state/producto_impuesto/sri_impuesto_state.dart';
 import '../../../../facturacion/state/detalle_factura_state.dart';
+import '../../models/producto_api_model.dart';
 import 'detalle_pago_modelo.dart';
 
-
-
 class DetallePagoService {
+  
+
   static Future<DetallePagoModelo> calcularTotales(
-      Ref ref, Producto producto, int cantidad) async {
+      Ref ref, ProductoApiModel producto, int cantidad) async {
     // Crear la instancia del modelo
     DetallePagoModelo detalle = DetallePagoModelo(
-      uid: producto.uid,
+      uid: producto.idProducto,
       nombre: producto.nombre,
-      precio: double.parse(producto.precio),
+      precio: double.parse(producto.preciosAgencias[0].precio),
       iva: 0.0,
       ice: 0.0,
       irbpnr: 0.0,
@@ -39,37 +36,35 @@ class DetallePagoService {
     List<ImpuestoModelo> impuestosModel = [];
 
     // Calcular impuestos
-    for (final impuestoId in producto.impuestosIds) {
-      final impuesto = await ref
-          .read(productoImpuestoDetailStateProvider(impuestoId).future);
-      final impuestoSRI = await ref
-          .read(sriImpuestoDetailStateProvider(impuesto.sriImpuestoId).future);
-
+    for (final impuesto in producto.impuestos) {
+      double porcentajeImpuesto =
+          double.tryParse(impuesto.valorImpuesto) ?? 0.0;
       double valorImpuesto = 0.0;
 
-      if (impuestoSRI.nombre == 'IVA' && double.parse(impuesto.valor) > 0) {
-        tieneIVA = true; // Producto con IVA
-        valorImpuesto = subtotalProducto * (double.parse(impuesto.valor) / 100);
-        impuestoIVA += subtotalProducto * (double.parse(impuesto.valor) / 100);
-      } else if (impuestoSRI.nombre == 'ICE') {
-        valorImpuesto = double.parse(impuesto.valor) * cantidad;
-        impuestoICE += double.parse(impuesto.valor) * cantidad;
-      } else if (impuestoSRI.nombre == 'IRBPNR') {
-        valorImpuesto = double.parse(impuesto.valor) * cantidad;
-        impuestoIRBPNR += double.parse(impuesto.valor) * cantidad;
+      // **🔹 Verificar tipo de impuesto**
+      if (impuesto.nombreImpuesto.contains("IVA") && porcentajeImpuesto > 0) {
+        tieneIVA = true;
+        valorImpuesto = subtotalProducto * (porcentajeImpuesto / 100);
+        impuestoIVA += valorImpuesto;
+      } else if (impuesto.nombreImpuesto.contains("ICE")) {
+        valorImpuesto = porcentajeImpuesto * cantidad;
+        impuestoICE += valorImpuesto;
+      } else if (impuesto.nombreImpuesto.contains("IRBPNR")) {
+        valorImpuesto = porcentajeImpuesto * cantidad;
+        impuestoIRBPNR += valorImpuesto;
       }
 
-         // Agregar detalles del impuesto
+      // Agregar detalles del impuesto
       detallesImpuestos.add(TotalImpuestoModelo(
-        sriCodigo: impuestoSRI.codigo,
+        sriCodigo: impuesto.sriCodigo,
         codigoPorcentaje: impuesto.sriCodigo,
         baseImponible: subtotalProducto,
         valor: valorImpuesto,
       ));
 
-       impuestosModel.add(ImpuestoModelo(
-        sriCodigo: impuestoSRI.codigo,
-        tarifa: impuesto.valor,
+      impuestosModel.add(ImpuestoModelo(
+        sriCodigo: impuesto.sriCodigo,
+        tarifa: impuesto.valorImpuesto,
         codigoPorcentaje: impuesto.sriCodigo,
         baseImponible: subtotalProducto,
         valor: valorImpuesto,
@@ -93,25 +88,27 @@ class DetallePagoService {
     double subtotalGlobal = subtotalConIVA + subtotalSinIVA;
 
     // Actualizar valores en el modelo
-    detalle.subtotalConIVA = subtotalConIVA.toStringAsFixed(2);
-    detalle.subtotalSinIVA = subtotalSinIVA.toStringAsFixed(2);
-    detalle.subtotal = subtotalGlobal.toStringAsFixed(2);
-    detalle.pvpReal = subtotalProducto.toStringAsFixed(2);
-    detalle.impuestoIVA = impuestoIVA.toStringAsFixed(2);
-    detalle.impuestoICE = impuestoICE.toStringAsFixed(2);
-    detalle.impuestoIRBPNR = impuestoIRBPNR.toStringAsFixed(2);
-    detalle.totalImpuestos = totalImpuestos.toStringAsFixed(2);
-    detalle.total = totalProducto.toStringAsFixed(2);
+    // **Asignar valores correctos a `detalle`**
+    detalle.subtotalConIVA = subtotalConIVA;
+    detalle.subtotalSinIVA = subtotalSinIVA;
+    detalle.subtotal = subtotalGlobal;
+    detalle.pvpReal = subtotalProducto;
+    detalle.impuestoIVA = impuestoIVA;
+    detalle.impuestoICE = impuestoICE;
+    detalle.impuestoIRBPNR = impuestoIRBPNR;
+    detalle.totalImpuestos = totalImpuestos;
+    detalle.total = totalProducto;
 
-     // Guardar los detalles de los impuestos en un Provider
-    ref.read(totalImpuestosProvider.notifier).state = detallesImpuestos;
-    ref.read(impuestosByProductoProvider.notifier).state = impuestosModel;
-    
+    detalle.total = totalProducto;
+    print("✅ Asignación Correcta: detalle.total = ${detalle.total}");
+
+    // Guardar los detalles de los impuestos en un Provider
+    // ref.read(totalImpuestosProvider.notifier).state = detallesImpuestos;
+    // ref.read(impuestosByProductoProvider.notifier).state = impuestosModel;
 
     return detalle;
   }
 }
-
 
 class TotalImpuestoModelo {
   final String sriCodigo;
@@ -126,7 +123,6 @@ class TotalImpuestoModelo {
     required this.valor,
   });
 }
-
 
 class ImpuestoModelo {
   final String sriCodigo;

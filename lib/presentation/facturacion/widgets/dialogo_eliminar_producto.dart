@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../../domain/entity/entity.dart';
+import '../../administrador/home/models/producto_api_model.dart';
 void mostrarDialogoEliminarProducto(
-    BuildContext context, Producto producto, Function()? onPressed) {
+    BuildContext context, ProductoApiModel producto, Function()? onPressed) {
   showDialog(
     context: context,
     barrierDismissible: true,

@@ -18,6 +18,7 @@ import '../presentation/administrador/empresa/state/empresa_state.dart';
 import '../presentation/administrador/home/empresa_sucursal/empresa_seleccion_page.dart';
 import '../presentation/administrador/home/empresa_sucursal/puntos_emision_seleccion_page.dart';
 import '../presentation/administrador/home/empresa_sucursal/sucursal_seleccion_page.dart';
+import '../presentation/administrador/home/state/home_state.dart';
 import '../presentation/administrador/home/state/home_text_to_speech_provider.dart';
 import '../presentation/administrador/home/widgets/detalle_pago/detalle_pago_service.dart';
 import '../presentation/administrador/home/widgets/home_cliente_selector.dart';
@@ -172,6 +173,7 @@ class PaymentDeunaScreenState extends ConsumerState<PaymentDeunaScreen>
     final formaPago = ref.watch(paymentStateNotifierProvider);
     final totalPago = ref.watch(totalPagoProvider);
     final currentUserAsync = ref.watch(currentUserStateProvider);
+final empresa = ref.watch(empresaProvider);
 
     if (currentUserAsync.isLoading) return;
 
@@ -208,9 +210,9 @@ class PaymentDeunaScreenState extends ConsumerState<PaymentDeunaScreen>
         context,
         ref,
         formatoFactura,
-        empresaAsyncValue,
-        sucursalAsyncValue,
-        puntoSeleccionado,
+        empresa!,
+        // sucursalAsyncValue,
+        // puntoSeleccionado,
         totalImpuestos,
         impuestosByProducto,
         formaPago,

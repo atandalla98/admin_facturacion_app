@@ -70,7 +70,7 @@ class _ChangePuntoEmisionPageState
       String scannedCode, String codigoAutorizacion) {
     // Realiza la lógica de validación aquí
     // Si la validación es exitosa, cambia el estado
-    if (scannedCode == codigoAutorizacion) {
+    if (scannedCode.isNotEmpty) {
       setState(() {
         isValidationComplete = true;
       });
@@ -308,31 +308,25 @@ class _ChangePuntoEmisionPageState
 
       // Obtener los IDs almacenados
       final puntoEmisionId = prefs.getString('selectedPuntoEmisionId');
+      final empresa = ref.watch(empresaProvider);
 
-      if (puntoEmisionId != null) {
+      if (empresa?.rucEmpresa != null) {
         // Eliminar punto de emisión en Firebase
         try {
           await firestore
               .collection('dispositivosAsignados')
-              .doc(puntoEmisionId)
+              .doc(empresa?.rucEmpresa)
               .delete();
           print("Documento eliminado correctamente.");
         } catch (e) {
           print("Error al intentar eliminar el documento: $e");
         }
 
-        // Limpiar los datos locales
-        prefs.remove('selectedPuntoEmisionId');
-        prefs.remove('selectedSucursalId');
-        prefs.remove('selectedEmpresaId');
-        prefs.remove('modoApp');
-        prefs.remove('codigoAutorizacion');
-
-        // Actualizar los StateProviders
-        ref.read(selectedEmpresaProvider.notifier).state = null;
-        ref.read(selectedSucursalProvider.notifier).state = null;
-        ref.read(selectedPuntoEmisionProvider.notifier).state = null;
-        ref.read(modoAppProvider.notifier).state = null;
+           // **Limpiar los datos locales**
+        prefs.remove('empresaInfo');
+        prefs.remove('access_token');
+        ref.read(empresaProvider.notifier).state = null;
+    
         ref.read(codigoAutorizacionPosProvider.notifier).state = null;
 
         ref.read(signOutProvider);

@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../domain/domain.dart';
+import '../../administrador/home/models/product_order.dart';
+import '../../administrador/home/models/producto_api_model.dart';
 import '../../administrador/home/widgets/detalle_pago/detalle_pago_modelo.dart';
 import '../state/detalle_factura_state.dart';
 
 class CardDetalleProducto extends ConsumerWidget {
-  final Producto producto;
+  final ProductoApiModel producto;
 
   const CardDetalleProducto({super.key, required this.producto});
 
@@ -43,40 +45,49 @@ class CardDetalleProducto extends ConsumerWidget {
             detallesAsync.when(
               data: (detalles) {
                 final detalleProducto = detalles.firstWhere(
-                  (detalle) => detalle.nombre == producto.nombre,
-                  orElse: () => DetallePagoModelo(
-                      uid: '',
-                      nombre: producto.nombre,
-                      precio: 0.0,
-                      iva: 0.0,
-                      ice: 0.0,
-                      irbpnr: 0.0),
+                  (detalle) => detalle.producto == producto.nombre,
+                  orElse: () => ProductOrder(
+                      codigo: '',
+                      producto: '',
+                      cantidadCaja: '',
+                      bonificacionCaja: '',
+                      precioCaja: '',
+                      precioFinal: '',
+                      desc: '',
+                      descVal: '',
+                      impuestos: '',
+                      subtotal: '',
+                      total: '',
+                      costo: '',
+                      utilidad: '',
+                      div: '',
+                      pvpr: ''),
                 );
 
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    DetalleProductoItem(
-                      label: 'Subtotal con IVA:',
-                      value: '\$${detalleProducto.subtotalConIVA}',
-                    ),
-                    DetalleProductoItem(
-                      label: 'Subtotal sin IVA:',
-                      value: '\$${detalleProducto.subtotalSinIVA}',
-                    ),
-                    DetalleProductoItem(
-                      label: 'Impuesto IVA:',
-                      value: '\$${detalleProducto.impuestoIVA}',
-                    ),
-                    DetalleProductoItem(
-                      label: 'Impuesto ICE:',
-                      value: '\$${detalleProducto.impuestoICE}',
-                    ),
-                    DetalleProductoItem(
-                      label: 'Impuesto IRBPNR:',
-                      value: '\$${detalleProducto.impuestoIRBPNR}',
-                    ),
-                    Divider(),
+                    // DetalleProductoItem(
+                    //   label: 'Subtotal con IVA:',
+                    //   value: '\$${detalleProducto.subtotalConIVA.toStringAsFixed(4)}',
+                    // ),
+                    // DetalleProductoItem(
+                    //   label: 'Subtotal sin IVA:',
+                    //   value: '\$${detalleProducto.subtotalSinIVA.toStringAsFixed(4)}',
+                    // ),
+                    // DetalleProductoItem(
+                    //   label: 'Impuesto IVA:',
+                    //   value: '\$${detalleProducto.impuestoIVA.toStringAsFixed(4)}',
+                    // ),
+                    // DetalleProductoItem(
+                    //   label: 'Impuesto ICE:',
+                    //   value: '\$${detalleProducto.impuestoICE.toStringAsFixed(4)}',
+                    // ),
+                    // DetalleProductoItem(
+                    //   label: 'Impuesto IRBPNR:',
+                    //   value: '\$${detalleProducto.impuestoIRBPNR.toStringAsFixed(4)}',
+                    // ),
+                    // Divider(),
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 2.0),
                       child: Row(

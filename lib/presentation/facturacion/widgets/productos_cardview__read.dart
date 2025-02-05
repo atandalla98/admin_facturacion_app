@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../domain/domain.dart';
+import '../../administrador/home/models/producto_api_model.dart';
 import '../state/detalle_factura_state.dart';
 
 class ProductosCardViewContainerRead extends ConsumerStatefulWidget {
@@ -45,7 +46,6 @@ class ProductosCardViewContainerReadState
                     ),
                     color: Colors.blueGrey[50],
                     border: Border(
-
                       bottom: BorderSide(
                         color: Colors.grey[300]!,
                         width: 1,
@@ -95,12 +95,9 @@ class ProductosCardViewContainerReadState
 
                     return calculoTotales.when(
                       data: (detalle) {
+                        final totalFormat = detalle?.total;
                         return _buildProductoRow(
-                          context,
-                          producto.nombre,
-                          cantidad,
-                          detalle.total,
-                        );
+                            context, producto.nombre, cantidad, totalFormat);
                       },
                       loading: () {
                         return _buildProductoRow(
@@ -128,6 +125,7 @@ class ProductosCardViewContainerReadState
   }
 
   // Widget para construir una fila de producto
+
   Widget _buildProductoRow(
     BuildContext context,
     String nombre,
@@ -168,15 +166,14 @@ class ProductosCardViewContainerReadState
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       fontWeight: FontWeight.bold,
-                      fontSize: MediaQuery.of(context).size.width * 0.023,
+                      fontSize: MediaQuery.of(context).size.width * 0.025,
                     ),
               ),
               Text(
-                total.toString(),
+               ' \$ ${total.toString()}',
                 textAlign: TextAlign.end,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      
-                      fontSize: MediaQuery.of(context).size.width * 0.02,
+                      fontSize: MediaQuery.of(context).size.width * 0.024,
                     ),
               ),
             ],
@@ -200,10 +197,12 @@ class ProductosCardViewContainerReadState
   }
 
   // Obtener stock seguro
-  int obtenerStockSeguro(Producto producto) {
-    if (producto.tipoProducto == 'Servicio') {
+  int obtenerStockSeguro(ProductoApiModel producto) {
+    if (producto.tipoProducto == 'SERVICIO') {
       return 1; // Los servicios siempre tienen un stock de 1.
     }
-    return int.tryParse(producto.stock) ?? 0;
+    return double.tryParse(producto.stockAgencias.first.stockDisponible)
+            ?.toInt() ??
+        0;
   }
 }

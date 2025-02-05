@@ -5,6 +5,7 @@ import '../../core/core.dart';
 import '../../deuna_api/payment_deuna_screen.dart';
 import '../../domain/domain.dart';
 
+import '../administrador/home/models/producto_api_model.dart';
 import '../administrador/settingsSRI/models/forma_pago.dart';
 import '../administrador/settingsSRI/providers/forma_pago_state.dart';
 import '../administrador/home/widgets/home_cliente_selector.dart';
@@ -525,31 +526,31 @@ class BuildTotal extends ConsumerWidget {
               if (double.parse(total.impuestoICE) > 0)
                 _buildDetailRow(context, 'ICE ', total.impuestoICE),
               _buildDetailRow(context, 'Total a Pagar', total.total),
-              const SizedBox(height: 8),
-              InkWell(
-                onTap: () {
-                  _showProductoDetailInfo(context, productosSeleccionados);
-                },
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.end, // Centra el Row
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Icon(
-                      Icons.info_outline_rounded,
-                      size: ScreenSize.height(context) * 0.02,
-                    ),
-                    const SizedBox(width: 3),
-                    Text(
-                      'Ver más detalles',
-                      textAlign: TextAlign.end,
-                      style: context.typography.headlineSmall?.copyWith(
-                        fontSize: ScreenSize.height(context) * 0.01,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+              // const SizedBox(height: 8),
+              // InkWell(
+              //   onTap: () {
+              //     _showProductoDetailInfo(context, productosSeleccionados);
+              //   },
+              //   child: Row(
+              //     mainAxisAlignment: MainAxisAlignment.end, // Centra el Row
+              //     crossAxisAlignment: CrossAxisAlignment.center,
+              //     children: [
+              //       Icon(
+              //         Icons.info_outline_rounded,
+              //         size: ScreenSize.height(context) * 0.02,
+              //       ),
+              //       const SizedBox(width: 3),
+              //       Text(
+              //         'Ver más detalles',
+              //         textAlign: TextAlign.end,
+              //         style: context.typography.headlineSmall?.copyWith(
+              //           fontSize: ScreenSize.height(context) * 0.01,
+              //           fontWeight: FontWeight.w600,
+              //         ),
+              //       ),
+              //     ],
+              //   ),
+              // ),
             ],
           ),
         ),
@@ -617,7 +618,7 @@ Widget _buildProductList(
 }
 
 void _showProductoDetailInfo(
-    BuildContext context, List<Producto> productosSeleccionados) {
+    BuildContext context, List<ProductoApiModel> productosSeleccionados) {
   showDialog(
     context: context,
     builder: (BuildContext context) {

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../data/data.dart';
 import '../../../domain/domain.dart';
+import '../../administrador/home/models/product_order.dart';
 import '../../administrador/home/widgets/detalle_pago/detalle_pago_modelo.dart';
 import '../xml/xml_factura.dart';
 
@@ -14,7 +15,7 @@ class Result {
 }
 
 final lastGeneratedFacturaProvider = StateProvider<FacturaDataModel?>((ref) => null);
-final lastGeneratedListaPagoProvider = StateProvider<List<DetallePagoModelo>>((ref) => []);
+final lastGeneratedListaPagoProvider = StateProvider<List<ProductOrder>>((ref) => []);
 final lastGeneratedSelectedIdClientProvider = StateProvider<Cliente?>((ref) => null);
 final lastGeneratedFacturaXMLProvider = StateProvider<FacturaXMLDataModel?>((ref) => null);
 

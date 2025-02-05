@@ -1,5 +1,4 @@
 export 'barcode_productos.dart';
-export 'buscar_producto_x_codigo.dart';
 export 'button_actions.dart';
 
 export 'confirm_payment_button.dart';

@@ -4,18 +4,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/core.dart';
 import '../../auth/state/login_state.dart';
 import '../../shared/shared.dart';
 
-import 'empresa_sucursal/empresa_seleccion_page.dart';
-import 'empresa_sucursal/puntos_emision_seleccion_page.dart';
-import 'empresa_sucursal/sucursal_seleccion_page.dart';
+import 'cache/empresa_shared_preferences.dart';
+import 'models/empresa_info_api.dart';
 import 'state/home_state.dart';
+import 'state/planes_comerciales_state.dart';
+import 'state/productos_state.dart';
 import 'widgets/home_card_empresa.dart';
 import 'widgets/home_container_precio.dart';
+import 'widgets/loading_carga_screen.dart';
 
 // final modoAppProviderPos = StateProvider<String?>((ref) => null);
 final codigoAutorizacionPosProvider = StateProvider<String?>((ref) => null);
@@ -95,7 +96,7 @@ class _HomePagePosState extends ConsumerState<HomePagePos> {
   }
 
   void _showErrorMessage(String message) {
-    showErrorMessage(context, message);
+    showErrorMessage(context, message); 
   }
 
   Future<void> _validarPuntoEmision(
@@ -103,35 +104,40 @@ class _HomePagePosState extends ConsumerState<HomePagePos> {
     ref.read(validationStateProvider.notifier).startValidation();
 
     try {
-      final validateResult =
+      // final validateResult =
+      //     await ref.read(validatePuntoEmisionStreamProvider(uid).future);
+
+      final EmpresaInfoApi? validateResult =
           await ref.read(validatePuntoEmisionStreamProvider(uid).future);
 
       if (validateResult != null) {
-        final saveToSharedPreferences =
-            ref.read(saveToSharedPreferencesProvider);
+        // final saveToSharedPreferences =
+        //     ref.read(saveToSharedPreferencesProvider);
+        await EmpresaSharedPreferences.saveEmpresa(validateResult);
+        ref.read(empresaProvider.notifier).state = validateResult;
 
-        // Guardar datos en SharedPreferences
-        await saveToSharedPreferences({
-          'selectedEmpresaId': validateResult['idEmpresa']!,
-          'selectedSucursalId': validateResult['idSucursal']!,
-          'selectedPuntoEmisionId': validateResult['idPuntoEmision']!,
-          'modoApp': validateResult['modoApp']!,
-          'codigoAutorizacion': validateResult['codigoAutorizacion']!,
-        });
+        //  // Guardar datos en SharedPreferences
+        //   await saveToSharedPreferences({
+        //     'selectedEmpresaId': validateResult.idEmpresa,
+        //     'selectedSucursalId': validateResult.idSucursal,
+        //     'selectedPuntoEmisionId': validateResult.idPuntoEmision,
+        //     'nombreEmpresa': validateResult.nombreComercial,
+        //     'rucEmpresa': validateResult.rucEmpresa,
+        //     'modoApp': validateResult.modoApp,
+        //     'codigoAutorizacion': validateResult.sriPunto, // Código de autorización ahora usa sriPunto
+        //   });
 
-        // Actualizar StateProviders
-        ref.read(selectedEmpresaProvider.notifier).state =
-            validateResult['idEmpresa'];
-        ref.read(selectedSucursalProvider.notifier).state =
-            validateResult['idSucursal'];
-        ref.read(selectedPuntoEmisionProvider.notifier).state =
-            validateResult['idPuntoEmision'];
-        ref.read(modoAppProvider.notifier).state = validateResult['modoApp'];
-        ref.read(codigoAutorizacionPosProvider.notifier).state =
-            validateResult['codigoAutorizacion'];
+        //     // Actualizar StateProviders
+        //     ref.read(selectedEmpresaProvider.notifier).state = validateResult.idEmpresa;
+        //     ref.read(selectedNombreEmpresaProvider.notifier).state = validateResult.nombreComercial;
+        //     ref.read(selectedRucEmpresaProvider.notifier).state = validateResult.rucEmpresa;
+        //     ref.read(selectedSucursalProvider.notifier).state = validateResult.idSucursal;
+        //     ref.read(selectedPuntoEmisionProvider.notifier).state = validateResult.idPuntoEmision;
+        //     ref.read(modoAppProvider.notifier).state = validateResult.modoApp;
+        //     ref.read(codigoAutorizacionPosProvider.notifier).state = validateResult.sriPunto;
 
-        //  final user = await ref.read(authRepositoryProvider).loginAnonymously();
-        // debugPrint('Usuario anónimo autenticado: ${user.uid}');
+        //     //  final user = await ref.read(authRepositoryProvider).loginAnonymously();
+        //     // debugPrint('Usuario anónimo autenticado: ${user.uid}');
 
         showSuccessMessage(context, 'Validación exitosa. Datos guardados.');
       }
@@ -144,14 +150,40 @@ class _HomePagePosState extends ConsumerState<HomePagePos> {
   }
 
   bool _isValidatingAuthorization = false;
+
   Future<void> _validarCodigoAutorizacion(BuildContext context, WidgetRef ref,
       String codigoEscaneado, String codigoAutorizacion) async {
     if (_isValidatingAuthorization) return; // Evita múltiples ejecuciones
     _isValidatingAuthorization = true;
 
     try {
-      if (codigoEscaneado == codigoAutorizacion) {
+      if (codigoEscaneado.isNotEmpty) {
+        // 1. Espera a que fetchAndSaveProductos se complete y verifica el resultado
+        final bool isProductosGuardados = await ref
+            .read(productoNotifierProvider.notifier)
+            .fetchAndSaveProductos();
+
+        final bool isPlanesGuardados = await ref
+            .read(planComercialNotifierProvider.notifier)
+            .fetchAndSavePlanesComerciales();
+
+        if (!isProductosGuardados) {
+          _showErrorMessage('Error al guardar Productos.');
+          ref.read(scannedCodeAuthorizationProvider.notifier).reset();
+          return;
+        }
+
+        if (!isPlanesGuardados) {
+          _showErrorMessage('Error al guardar Planes Comerciales.');
+          ref.read(scannedCodeAuthorizationProvider.notifier).reset();
+          return;
+        }
+
+
+        // **2. Iniciar sesión anónima**
+
         await ref.read(loginStateProvider.notifier).loginWithAnonymous();
+
         showSuccessMessage(context, 'Código de autorización validado.');
       } else {
         _showErrorMessage('Código de autorización incorrecto');
@@ -159,16 +191,44 @@ class _HomePagePosState extends ConsumerState<HomePagePos> {
       }
     } catch (e) {
       _showErrorMessage('Error durante la validación: $e');
+      ref.read(scannedCodeAuthorizationProvider.notifier).reset();
     } finally {
       _isValidatingAuthorization = false;
       ref.read(validationStateProvider.notifier).stopValidation();
     }
   }
 
+//  Future<void> _validarCodigoAutorizacion(
+//       BuildContext context, WidgetRef ref, String codigoEscaneado, String codigoAutorizacion) async {
+//    ref.read(validationStateProvider.notifier).startValidation();
+//     try {
+//       if (codigoEscaneado.isNotEmpty) {
+//         final String empresaId = ref.watch(empresaProvider.notifier).state?.idEmpresa ?? '';
+//         final String sucursalId = ref.watch(selectedSucursalProvider) ?? '';
+
+//         // **1. Sincronizar productos antes de iniciar sesión**
+//         await ref.read(guardarProductosApi(empresaId).future);
+
+//         // **2. Iniciar sesión anónima**
+//         await ref.read(loginStateProvider.notifier).loginWithAnonymous();
+
+//         showSuccessMessage(context, 'Código de autorización validado.');
+//       } else {
+//         _showErrorMessage('Código de autorización incorrecto');
+//         ref.read(scannedCodeAuthorizationProvider.notifier).reset();
+//       }
+//     } on Exception catch (e) {
+//       showErrorMessage(context, e.toString());
+//       ref.read(scannedCodeProvider.notifier).reset();
+//     } finally {
+//       ref.read(validationStateProvider.notifier).stopValidation();
+//     }
+//   }
   @override
   Widget build(BuildContext context) {
     // Verificar si los datos están inicializados
     final initializationStatus = ref.watch(initializeSelectionsProvider);
+    final empresa = ref.watch(empresaProvider);
 
     if (initializationStatus.isLoading) {
       return const Scaffold(
@@ -176,25 +236,22 @@ class _HomePagePosState extends ConsumerState<HomePagePos> {
       );
     }
 
-    // Leer estados actuales
-    final selectedEmpresaId = ref.watch(selectedEmpresaProvider);
-    final selectedSucursalId = ref.watch(selectedSucursalProvider);
-    final selectedPuntoEmisionId = ref.watch(selectedPuntoEmisionProvider);
-    final modoApp = ref.watch(modoAppProvider);
     final codigoAutorizacion = ref.watch(codigoAutorizacionPosProvider);
 
     // Si faltan datos, mostrar validación
-    if (selectedEmpresaId == null ||
-        selectedSucursalId == null ||
-        selectedPuntoEmisionId == null ||
-        modoApp == null) {
+    if (empresa?.idEmpresa == null ||
+        empresa?.idSucursal == null ||
+        empresa?.idPuntoEmision == null ||
+        empresa?.modoApp == null) {
       return _buildValidationScreen(context, ref);
     }
 
     // Validar el código de autorización
 
     return _buildAuthorizationScreen(
-        context, codigoAutorizacion, selectedEmpresaId, selectedSucursalId);
+      context,
+      codigoAutorizacion,
+    );
   }
 
   Widget _buildValidationScreen(BuildContext context, WidgetRef ref) {
@@ -203,7 +260,7 @@ class _HomePagePosState extends ConsumerState<HomePagePos> {
 
     // Disparar la validación automáticamente si el código es válido
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (scannedState.isValid && !isValidating) {
+      if (scannedState.isValid && !_isValidatingAuthorization) {
         _validarPuntoEmision(context, ref, scannedState.code);
       }
     });
@@ -367,204 +424,183 @@ class _HomePagePosState extends ConsumerState<HomePagePos> {
   }
 
   Widget _buildAuthorizationScreen(
-      BuildContext context,
-      String? codigoAutorizacion,
-      String selectedEmpresaId,
-      String selectedSucursalId) {
+    BuildContext context,
+    String? codigoAutorizacion,
+  ) {
     final scannedState = ref.watch(scannedCodeAuthorizationProvider);
     final isValidating = ref.watch(validationStateProvider);
 
     // Disparar la validación automáticamente si el código es válido
     // Disparar la validación automáticamente si el código es válido
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (scannedState.isValid &&
-          !isValidating &&
-          !_isValidatingAuthorization) {
+      if (scannedState.isValid && !isValidating) {
         _validarCodigoAutorizacion(
             context, ref, scannedState.code, codigoAutorizacion ?? '');
       }
     });
-    return KeyboardListener(
-      focusNode: keyboardListenerFocusNode,
-      onKeyEvent: (event) => _onKeyPressedAuthorization(event, ref),
-      child: GestureDetector(
-        onTap: () {
-          FocusScope.of(context).requestFocus(keyboardListenerFocusNode);
-        },
-        child: CommonPageScaffold(
-          automaticallyImplyLeading: false,
-          withPadding: false,
-          title: 'Autorización de acceso',
-          child: Stack(
-            children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.center,
+
+    return Stack(
+      children: [
+        KeyboardListener(
+          focusNode: keyboardListenerFocusNode,
+          onKeyEvent: (event) => _onKeyPressedAuthorization(event, ref),
+          child: GestureDetector(
+            onTap: () {
+              FocusScope.of(context).requestFocus(keyboardListenerFocusNode);
+            },
+            child: CommonPageScaffold(
+              automaticallyImplyLeading: false,
+              withPadding: false,
+              title: 'Autorización de acceso',
+              child: Stack(
                 children: [
-                  Row(
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      Expanded(
-                        flex: 3,
-                        child: BounceInLeft(
-                          child: const HomeEmpresaCard(),
-                        ),
-                      ),
-                      Expanded(
-                        flex: 3,
-                        child: BounceInRight(
-                          child: const HomeContainerPrecio(),
-                        ),
+                      Row(
+                        children: [
+                          Expanded(
+                            flex: 3,
+                            child: BounceInLeft(
+                              child: const HomeEmpresaCard(),
+                            ),
+                          ),
+                          Expanded(
+                            flex: 3,
+                            child: BounceInRight(
+                              child: const HomeContainerPrecio(),
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                   ),
-                ],
-              ),
-              Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Padding(
-                      padding: EdgeInsets.symmetric(
-                          horizontal: 24.0, vertical: 16.0),
-                      child: Text(
-                        'Necesitas autorización para poder continuar con el sistema.',
-                        style: TextStyle(
-                          fontSize: ScreenSize.height(context) * 0.02,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.black87,
-                        ),
-                        textAlign: TextAlign.center,
-                      ),
-                    ),
-                    AnimatedContainer(
-                      duration: const Duration(milliseconds: 500),
-                      curve: Curves.easeInOut,
-                      height: ScreenSize.height(context) * 0.2,
-                      width: ScreenSize.height(context) * 0.2,
-                      decoration: BoxDecoration(
-                        color: scannedState.isValid
-                            ? Colors.green
-                            : Colors.grey[300],
-                        borderRadius: BorderRadius.circular(20),
-                        boxShadow: scannedState.isValid
-                            ? [
-                                BoxShadow(
-                                  color: Colors.green.withOpacity(0.5),
-                                  blurRadius: 20,
-                                  spreadRadius: 5,
-                                ),
-                              ]
-                            : [],
-                      ),
-                      child: Center(
-                        child: scannedState.isValid
-                            ? Icon(Icons.check_circle,
-                                size: ScreenSize.height(context) * 0.12,
-                                color: Colors.white)
-                            : Icon(Icons.assignment_ind_rounded,
-                                size: ScreenSize.height(context) * 0.12,
-                                color: Colors.grey[700]),
-                      ),
-                    ),
-
-                    if (scannedState.isValid) ...[
-                      const SizedBox(height: 10),
-                      Text(
-                        scannedState.code,
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.black,
-                        ),
-                        textAlign: TextAlign.center,
-                      ),
-                    ],
-
-                    // ElevatedButton(
-                    //     onPressed: () async {
-                    //       final prefs =
-                    //           await SharedPreferences.getInstance();
-
-                    //       await prefs.remove('selectedPuntoEmisionId');
-                    //       await prefs.remove('selectedSucursalId');
-                    //       await prefs.remove('selectedEmpresaId');
-                    //       await prefs.remove('modoApp');
-                    //       await prefs.remove('codigoAutorizacion');
-
-                    //       ref.read(selectedEmpresaProvider.notifier).state =
-                    //           null;
-                    //       ref
-                    //           .read(selectedSucursalProvider.notifier)
-                    //           .state = null;
-                    //       ref
-                    //           .read(selectedPuntoEmisionProvider.notifier)
-                    //           .state = null;
-                    //       ref.read(modoAppProvider.notifier).state = null;
-                    //     },
-                    //     child: const Text('borrar')),
-                  ],
-                ),
-              ),
-              Positioned(
-                bottom: 0,
-                right: 0,
-                child: Container(
-                  decoration: BoxDecoration(
-                      color: const Color.fromARGB(255, 98, 208, 113),
-                      // Color.fromARGB(255, 66, 66, 66),
-                      borderRadius: BorderRadius.only(
-                        topLeft: Radius.circular(15),
-                      )),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 35, vertical: 30),
+                  Center(
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
-                        Text(
-                          'Escanea aquí',
-                          style: TextStyle(
-                            fontSize: ScreenSize.height(context) * 0.02,
-                            fontWeight: FontWeight.bold,
-                            color: context.theme.colorScheme.surface,
+                        Padding(
+                          padding: EdgeInsets.symmetric(
+                              horizontal: 24.0, vertical: 16.0),
+                          child: Text(
+                            'Necesitas autorización para poder continuar con el sistema.',
+                            style: TextStyle(
+                              fontSize: ScreenSize.height(context) * 0.02,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.black87,
+                            ),
+                            textAlign: TextAlign.center,
                           ),
                         ),
-                        const SizedBox(height: 10),
-                        // Animación de rebote para la flecha
-                        TweenAnimationBuilder(
-                          tween: Tween<double>(begin: 0, end: 1),
-                          duration: const Duration(seconds: 1),
+                        AnimatedContainer(
+                          duration: const Duration(milliseconds: 500),
                           curve: Curves.easeInOut,
-                          builder: (context, value, child) {
-                            return Transform.translate(
-                              offset: Offset(0, -10 * (1 - value)),
-                              child: child,
-                            );
-                          },
-                          onEnd: () {
-                            // Hacer que la animación sea cíclica
-                            Future.delayed(const Duration(milliseconds: 500),
-                                () {
-                              if (context.mounted) {
-                                (context as Element).markNeedsBuild();
-                              }
-                            });
-                          },
-                          child: Icon(
-                            Icons.arrow_downward,
-                            size: ScreenSize.height(context) * 0.05,
-                            color: context.theme.colorScheme.surface,
+                          height: ScreenSize.height(context) * 0.2,
+                          width: ScreenSize.height(context) * 0.2,
+                          decoration: BoxDecoration(
+                            color: scannedState.isValid
+                                ? Colors.green
+                                : Colors.grey[300],
+                            borderRadius: BorderRadius.circular(20),
+                            boxShadow: scannedState.isValid
+                                ? [
+                                    BoxShadow(
+                                      color: Colors.green.withOpacity(0.5),
+                                      blurRadius: 20,
+                                      spreadRadius: 5,
+                                    ),
+                                  ]
+                                : [],
+                          ),
+                          child: Center(
+                            child: scannedState.isValid
+                                ? Icon(Icons.check_circle,
+                                    size: ScreenSize.height(context) * 0.12,
+                                    color: Colors.white)
+                                : Icon(Icons.assignment_ind_rounded,
+                                    size: ScreenSize.height(context) * 0.12,
+                                    color: Colors.grey[700]),
                           ),
                         ),
+                        if (scannedState.isValid) ...[
+                          const SizedBox(height: 10),
+                          Text(
+                            scannedState.code,
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.black,
+                            ),
+                            textAlign: TextAlign.center,
+                          ),
+                        ],
                       ],
                     ),
                   ),
-                ),
+                  Positioned(
+                    bottom: 0,
+                    right: 0,
+                    child: Container(
+                      decoration: BoxDecoration(
+                          color: const Color.fromARGB(255, 98, 208, 113),
+                          // Color.fromARGB(255, 66, 66, 66),
+                          borderRadius: BorderRadius.only(
+                            topLeft: Radius.circular(15),
+                          )),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 35, vertical: 30),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            Text(
+                              'Escanea aquí',
+                              style: TextStyle(
+                                fontSize: ScreenSize.height(context) * 0.02,
+                                fontWeight: FontWeight.bold,
+                                color: context.theme.colorScheme.surface,
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            // Animación de rebote para la flecha
+                            TweenAnimationBuilder(
+                              tween: Tween<double>(begin: 0, end: 1),
+                              duration: const Duration(seconds: 1),
+                              curve: Curves.easeInOut,
+                              builder: (context, value, child) {
+                                return Transform.translate(
+                                  offset: Offset(0, -10 * (1 - value)),
+                                  child: child,
+                                );
+                              },
+                              onEnd: () {
+                                // Hacer que la animación sea cíclica
+                                Future.delayed(
+                                    const Duration(milliseconds: 500), () {
+                                  if (context.mounted) {
+                                    (context as Element).markNeedsBuild();
+                                  }
+                                });
+                              },
+                              child: Icon(
+                                Icons.arrow_downward,
+                                size: ScreenSize.height(context) * 0.05,
+                                color: context.theme.colorScheme.surface,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
-      ),
+        if (isValidating) const LoadingCargaScreen(),
+      ],
     );
   }
 }

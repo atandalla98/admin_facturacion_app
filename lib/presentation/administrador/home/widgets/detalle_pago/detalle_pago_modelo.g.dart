@@ -15,16 +15,16 @@ DetallePagoModelo _$DetallePagoModeloFromJson(Map<String, dynamic> json) =>
       ice: (json['ice'] as num).toDouble(),
       irbpnr: (json['irbpnr'] as num).toDouble(),
       cantidad: (json['cantidad'] as num?)?.toInt() ?? 1,
-    )
-      ..subtotalConIVA = json['subtotalConIVA'] as String
-      ..subtotalSinIVA = json['subtotalSinIVA'] as String
-      ..subtotal = json['subtotal'] as String
-      ..pvpReal = json['pvpReal'] as String
-      ..impuestoIVA = json['impuestoIVA'] as String
-      ..impuestoICE = json['impuestoICE'] as String
-      ..impuestoIRBPNR = json['impuestoIRBPNR'] as String
-      ..totalImpuestos = json['totalImpuestos'] as String
-      ..total = json['total'] as String;
+      subtotalConIVA: (json['subtotalConIVA'] as num?)?.toDouble() ?? 0.0,
+      subtotalSinIVA: (json['subtotalSinIVA'] as num?)?.toDouble() ?? 0.0,
+      subtotal: (json['subtotal'] as num?)?.toDouble() ?? 0.0,
+      pvpReal: (json['pvpReal'] as num?)?.toDouble() ?? 0.0,
+      impuestoIVA: (json['impuestoIVA'] as num?)?.toDouble() ?? 0.0,
+      impuestoICE: (json['impuestoICE'] as num?)?.toDouble() ?? 0.0,
+      impuestoIRBPNR: (json['impuestoIRBPNR'] as num?)?.toDouble() ?? 0.0,
+      totalImpuestos: (json['totalImpuestos'] as num?)?.toDouble() ?? 0.0,
+      total: (json['total'] as num?)?.toDouble() ?? 0.0,
+    );
 
 Map<String, dynamic> _$DetallePagoModeloToJson(DetallePagoModelo instance) =>
     <String, dynamic>{

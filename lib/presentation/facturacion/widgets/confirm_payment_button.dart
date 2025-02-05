@@ -1,5 +1,6 @@
 import 'package:admin_facturacion_app/core/core.dart';
 import 'package:admin_facturacion_app/core/routing/router.dart';
+import 'package:admin_facturacion_app/presentation/administrador/home/models/empresa_info_api.dart';
 import 'package:admin_facturacion_app/presentation/administrador/settings/widgets/tipo_emision_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -13,6 +14,8 @@ import '../../../data/models/factura/producto_factura.dart';
 import '../../../domain/domain.dart';
 import '../../../print_screen.dart';
 import '../../administrador/empresa/state/empresa_state.dart';
+import '../../administrador/home/models/product_order.dart';
+import '../../administrador/home/models/producto_api_model.dart';
 import '../../administrador/home/state/home_text_to_speech_provider.dart';
 import '../../administrador/home/widgets/detalle_pago/detalle_pago_modelo.dart';
 import '../../administrador/home/widgets/home_input_buscar_producto.dart';
@@ -40,8 +43,8 @@ import '../xml/xml_factura.dart';
 
 class ConfirmPaymentButton extends ConsumerStatefulWidget {
   final Cliente? selectedClient;
-  final List<Producto> productosSeleccionados;
-  final Map<Producto, int> cantidades;
+  final List<ProductoApiModel> productosSeleccionados;
+  final Map<ProductoApiModel, int> cantidades;
   final bool isButtonEnabled;
 
   const ConfirmPaymentButton({
@@ -57,60 +60,58 @@ class ConfirmPaymentButton extends ConsumerStatefulWidget {
 }
 
 class ConfirmPaymentButtonState extends ConsumerState<ConfirmPaymentButton> {
-
   OverlayEntry? _loadingOverlay;
   void _showLoadingOverlay(BuildContext context) {
-  final overlay = Overlay.of(context);
-  _loadingOverlay = OverlayEntry(
-    builder: (context) => Positioned.fill(
-      child: Scaffold(
-        backgroundColor: Colors.black.withOpacity(0.8),
-        body: Container(
-          color: Colors.black.withOpacity(0.5),
-          child: Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Lottie.asset(
-                  'assets/animations/loading-lottie.json',
-                  width: 200,
-                  height: 200,
-                  repeat: true,
-                ),
-                const SizedBox(height: 10),
-                Text(
-                  'Cargando, por favor espera...',
-                  style: context.typography.headlineMedium?.copyWith(
-                    color: Colors.white,
-                    fontSize: 16,
+    final overlay = Overlay.of(context);
+    _loadingOverlay = OverlayEntry(
+      builder: (context) => Positioned.fill(
+        child: Scaffold(
+          backgroundColor: Colors.black.withOpacity(0.8),
+          body: Container(
+            color: Colors.black.withOpacity(0.5),
+            child: Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Lottie.asset(
+                    'assets/animations/loading-lottie.json',
+                    width: 200,
+                    height: 200,
+                    repeat: true,
                   ),
-                ),
-              ],
+                  const SizedBox(height: 10),
+                  Text(
+                    'Cargando, por favor espera...',
+                    style: context.typography.headlineMedium?.copyWith(
+                      color: Colors.white,
+                      fontSize: 16,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
       ),
-    ),
-  );
+    );
 
-  overlay.insert(_loadingOverlay!);
-}
-
-void _hideLoadingOverlay() {
-  if (_loadingOverlay != null) {
-    _loadingOverlay!.remove();
-    _loadingOverlay = null;
+    overlay.insert(_loadingOverlay!);
   }
-}
 
+  void _hideLoadingOverlay() {
+    if (_loadingOverlay != null) {
+      _loadingOverlay!.remove();
+      _loadingOverlay = null;
+    }
+  }
 
-void confirmPayment(
+  Future<bool> confirmPayment(
       BuildContext context,
       WidgetRef ref,
       String secuencialFactura,
-      Empresa empresa,
-      Sucursal sucursal,
-      PuntosEmision puntoSeleccionado,
+      EmpresaInfoApi empresa,
+      // Sucursal sucursal,
+      // PuntosEmision puntoSeleccionado,
       List<TotalImpuestoModelo> totalImpuestos,
       List<ImpuestoModelo> impuestosByProducto,
       PaymentState formaPago,
@@ -134,12 +135,13 @@ void confirmPayment(
       final numeroComprobante = partes[2];
 
       final totales = ref.watch(totalPagoProvider);
-      final subtotalSinImpuestos = totales.pvpReal;
+      final subtotalSinImpuestos = totales.pvpr;
       final puntoEmisionId = ref.watch(selectedPuntoEmisionProvider);
       final selectedEmpresaId = ref.watch(selectedEmpresaProvider);
       final String fechaFormateada = obtenerFechaFormatoDDMMAAAA();
 
-      final isContribuyenteEspecial = empresa.obligadoLlevarContabilidad == true ? 'SI' : 'NO';
+      final isContribuyenteEspecial =
+          empresa.llevarContabilidad == true ? 'SI' : 'NO';
 
       final selectedClient = ref.watch(selectedClientProvider);
 
@@ -172,9 +174,9 @@ void confirmPayment(
           widget.productosSeleccionados.map((producto) {
         final cantidad = widget.cantidades[producto] ?? 1;
         return ProductoFacturaDataModel(
-          productoId: producto.uid,
-          codigo: producto.codigo,
-          precioUnitario: double.parse(producto.precio),
+          productoId: producto.idProducto,
+          codigo: producto.codigoFranquicia,
+          precioUnitario: double.parse(producto.preciosAgencias.first.precio),
           nombre: producto.nombre,
           cantidad: cantidad,
         );
@@ -207,7 +209,7 @@ void confirmPayment(
       final claveAccesoFinal = comprobanteFinal.generarClaveAcceso();
 
       final detallesAsyncValue = ref.watch(detallesPagoProvider);
-      List<DetallePagoModelo> detallesPago = [];
+      List<ProductOrder> detallesPago = [];
       detallesAsyncValue.when(
         data: (detallesList) {
           detallesPago = detallesList;
@@ -251,19 +253,19 @@ void confirmPayment(
           infoTributaria: InfoTributaria(
               ambiente: tipoAmbiente?.codigo ?? '',
               tipoEmision: tipoEmision?.codigo ?? '',
-              razonSocial: empresa.razonSocial,
+              razonSocial: empresa.nombreComercial,
               nombreComercial: empresa.nombreComercial,
-              ruc: empresa.ruc,
+              ruc: empresa.rucEmpresa,
               claveAcceso: claveAccesoFinal,
               codDoc: tipoComprobante ?? 'Desconocido',
               estab: establecimiento,
               ptoEmi: puntoEmision,
               secuencial: numeroComprobante,
-              dirMatriz: empresa.direccion),
+              dirMatriz: 'No hay direccion'),
           infoFactura: InfoFactura(
               fechaEmision: obtenerFechaFormatoNormal(),
-              dirEstablecimiento: sucursal.direccion,
-              contribuyenteEspecial: empresa.contribuyenteEspecial ?? '',
+              dirEstablecimiento: 'No hay direccion',
+              contribuyenteEspecial: '',
               obligadoContabilidad: isContribuyenteEspecial,
               tipoIdentificacionComprador:
                   selectedClient?.tipoIdentificacion ?? '',
@@ -327,16 +329,17 @@ void confirmPayment(
 
       final nueva = facturaXML;
 
-      final facturaResult = await ref.read(createFacturaStateProvider(factura).future);
+      final facturaResult =
+          await ref.read(createFacturaStateProvider(factura).future);
 
       if (facturaResult != null && facturaResult.uid.isNotEmpty) {
-        await Future.wait(listaProductosConCantidad.map((producto) =>
-            ref.read(productosUseCaseProvider).updateStockProducto(
-                  idProducto: producto.productoId,
-                  stock: producto.cantidad.toString(),
-                )));
+        // await Future.wait(listaProductosConCantidad.map((producto) =>
+        //     ref.read(productosUseCaseProvider).updateStockProducto(
+        //           idProducto: producto.productoId,
+        //           stock: producto.cantidad.toString(),
+        //         )));
 
-        ref.read(incrementarSecuencialProvider(puntoEmisionId ?? ''));
+        // ref.read(incrementarSecuencialProvider(puntoEmisionId ?? ''));
 
         detallesAsyncValue.when(
           data: (detallesList) {
@@ -352,7 +355,7 @@ void confirmPayment(
         );
 
         // await ref.read(ttsProvider.notifier).speak("Espera un momento, se está imprimiendo la factura");
-        
+
         bytes += await generateInvoiceContent(
             generator, facturaResult, selectedClient!, empresa);
         bytes += generator.cut();
@@ -369,48 +372,48 @@ void confirmPayment(
           longData: true,
         );
 
-         // Llamar a la función para enviar la notificación
-      await sendPaymentConfirmationNotification(
-        facturaId: facturaResult.numeroFactura,
-        empresaId: selectedEmpresaId ?? '',
-        pagoTotal: double.parse(totalPago.total),
-      );
-
-        resetProviders(ref);
-        ref.read(showNoResultsProvider.notifier).state = false;
-        ref.read(productosResultadosProvider.notifier).state = [];
-        ref.read(selectedClientIdProvider.notifier).state = null;
-        ref.read(selectedClientProvider.notifier).state = null;
+        // Llamar a la función para enviar la notificación
+        await sendPaymentConfirmationNotification(
+          facturaId: facturaResult.numeroFactura,
+          empresaId: selectedEmpresaId ?? '',
+          pagoTotal: double.parse(totalPago.total),
+        );
 
         ref.read(lastGeneratedFacturaProvider.notifier).state = facturaResult;
-        ref.read(lastGeneratedSelectedIdClientProvider.notifier).state = selectedClient;
+        ref.read(lastGeneratedSelectedIdClientProvider.notifier).state =
+            selectedClient;
         ref.read(lastGeneratedFacturaXMLProvider.notifier).state = facturaXML;
-        ref.read(facturaProcesadaExito.notifier).state = true;
-        ref.read(paymentStateNotifierProvider.notifier).state = PaymentState();
-        ref.read(splashScreenStateProvider.notifier).state = true;
-        
-        AppRouter.go(context, RouterNames.facturacionSuccess);
-        await ref.read(ttsProvider.notifier).speak("Porfavor, Pase a la caja 10 con tus productos.");
-        
+
+        await ref
+            .read(ttsProvider.notifier)
+            .speak("Porfavor, Pase a la caja 10 con tus productos.");
+
+        _hideLoadingOverlay();
+
+        return true; // ✅ Éxito
       } else {
-        throw Exception('Error al crear la factura.');
+        debugPrint("❌ Error al generar la factura");
+        return false;
       }
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error: ${e.toString()}')),
-      );
-    } finally {
-      _hideLoadingOverlay();
-      AppRouter.go(context, RouterNames.facturacionSuccess);
-        await ref.read(ttsProvider.notifier).speak("Porfavor, Pasa a la caja 10 con tus productos.");
+      debugPrint("❌ Error en confirmPayment: $e");
 
-      // Navigator.of(context).pop();
+      return false;
+      // } finally {
+      //   _hideLoadingOverlay();
+      //   AppRouter.go(context, RouterNames.facturacionSuccess);
+      //   await ref
+      //       .read(ttsProvider.notifier)
+      //       .speak("Porfavor, Pasa a la caja 10 con tus productos.");
+
+      //   // Navigator.of(context).pop();
+      // }
     }
   }
 
-
   @override
   Widget build(BuildContext context) {
+    final empresa = ref.watch(empresaProvider);
     final puntoEmisionId = ref.watch(selectedPuntoEmisionProvider);
     final selectedSucursalId = ref.watch(selectedSucursalProvider);
     final selectedEmpresaId = ref.watch(selectedEmpresaProvider);
@@ -420,7 +423,7 @@ void confirmPayment(
     final totalPago = ref.watch(totalPagoProvider);
     final currentUserAsync = ref.watch(currentUserStateProvider);
 
-     if (currentUserAsync.isLoading ) {
+    if (currentUserAsync.isLoading) {
       return const CommonPageScaffold(
         title: 'Cargando...',
         child: FullLoaderScreen(),
@@ -436,208 +439,180 @@ void confirmPayment(
       return const Text('Por favor, selecciona los datos necesarios.');
     }
 
-    // Providers para obtener los detalles de empresa, sucursal, punto de emisión y secuencial
-    final empresaAsyncValue =
-        ref.watch(empresaDetailStateProvider(selectedEmpresaId));
-    final sucursalAsyncValue =
-        ref.watch(sucursalDetailStateProvider(selectedSucursalId));
-    final puntosEmisionAsync =
-        ref.watch(puntosEmisionBySucursalProvider(selectedSucursalId));
-    final secuencialAsyncValue =
-        ref.watch(secuencialFacturaProvider(puntoEmisionId));
-
     // Mostrar el botón con la información completa
-    return empresaAsyncValue.when(
-      data: (empresa) {
-        return sucursalAsyncValue.when(
-          data: (sucursal) {
-            return puntosEmisionAsync.when(
-              data: (puntosEmision) {
-                // Buscar el punto de emisión seleccionado
-                final puntoSeleccionado = puntosEmision.firstWhere(
-                  (punto) => punto.uid == puntoEmisionId,
-                  orElse: () => puntosEmision.first,
-                );
-
-                return secuencialAsyncValue.when(
-                  data: (secuencial) {
-                    // Formato completo de establecimiento-numero-secuencial
-                    final formatoFactura =
-                        '${sucursal.establecimiento}-${puntoSeleccionado.numero}-${secuencial.toString().padLeft(9, '0')}';
-
-                    // Enviar toda la información necesaria a _confirmPayment
-                    return GestureDetector(
-                      onTap: widget.isButtonEnabled
-                          ? () => confirmPayment(
-                              context,
-                              ref,
-                              formatoFactura,
-                              empresa,
-                              sucursal,
-                              puntoSeleccionado,
-                              totalImpuestos,
-                              impuestosByProducto,
-                              formaPago,
-                              totalPago,
-                              currentUser.id)
-                          : null,
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 300),
-                        curve: Curves.easeInOut,
-                        width: double.infinity,
-                        padding: const EdgeInsets.symmetric(vertical: 30),
-                        decoration: BoxDecoration(
-                          gradient: widget.isButtonEnabled
-                              ? const LinearGradient(
-                                  colors: [
-                                    Color(0xFF6A1B9A),
-                                    Color(0xFF8E24AA)
-                                  ],
-                                  begin: Alignment.topLeft,
-                                  end: Alignment.bottomRight,
-                                )
-                              : LinearGradient(
-                                  colors: [
-                                    Colors.grey.shade900,
-                                    Colors.grey.shade900
-                                  ],
-                                  begin: Alignment.topLeft,
-                                  end: Alignment.bottomRight,
-                                ),
-                          borderRadius: BorderRadius.circular(30),
-                          boxShadow: widget.isButtonEnabled
-                              ? [
-                                  BoxShadow(
-                                    color:
-                                        Colors.purple.shade700.withOpacity(0.4),
-                                    blurRadius: 10,
-                                    spreadRadius: 2,
-                                    offset: const Offset(0, 5),
-                                  ),
-                                ]
-                              : [],
-                        ),
-                        child: Center(
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              widget.isButtonEnabled
-                                  ? const Icon(Icons.payment,
-                                      color: Colors.white)
-                                  : const Icon(Icons.lock_rounded,
-                                      color: Colors.white),
-                              const SizedBox(width: 8),
-                              Text(
-                                'Confirmar Pago',
-                                style:
-                                    context.typography.headlineMedium?.copyWith(
-                                  fontSize: ScreenSize.width(context) * 0.020,
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    );
-                  },
-                  loading: () => const CircularProgressIndicator(),
-                  error: (error, stack) =>
-                      Text('Error al obtener secuencial: $error'),
-                );
-              },
-              loading: () => const CircularProgressIndicator(),
-              error: (error, stack) =>
-                  Text('Error al obtener puntos de emisión: $error'),
-            );
-          },
-          loading: () => const CircularProgressIndicator(),
-          error: (error, stack) => Text('Error al obtener sucursal: $error'),
-        );
-      },
-      loading: () => const CircularProgressIndicator(),
-      error: (error, stack) => Text('Error al obtener empresa: $error'),
-    );
-  }
-
-
-  /// Método público para disparar el pago
-  Future<void> triggerPayment() async {
-    if (!widget.isButtonEnabled) return;
-
-    // Obtenemos los valores de los streams
-    final puntoEmisionId = ref.read(selectedPuntoEmisionProvider);
-    final selectedSucursalId = ref.read(selectedSucursalProvider);
-    final selectedEmpresaId = ref.read(selectedEmpresaProvider);
-    final totalImpuestos = ref.read(totalImpuestosProvider);
-    final impuestosByProducto = ref.read(impuestosByProductoProvider);
-    final formaPago = ref.read(paymentStateNotifierProvider);
-    final totalPago = ref.read(totalPagoProvider);
-    final currentUserAsync = ref.read(currentUserStateProvider);
-
-    if (currentUserAsync.isLoading) return; // Aseguramos que el usuario esté cargado
-
-    final currentUser = currentUserAsync.value;
-
-    if (puntoEmisionId == null ||
-        selectedSucursalId == null ||
-        selectedEmpresaId == null ||
-        currentUser == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Faltan datos para completar el pago')),
-      );
-      return;
-    }
-
-    final empresaAsyncValue =
-        await ref.read(empresaDetailStateProvider(selectedEmpresaId).future);
-    final sucursalAsyncValue =
-        await ref.read(sucursalDetailStateProvider(selectedSucursalId).future);
-    final puntosEmisionAsync =
-        await ref.read(puntosEmisionBySucursalProvider(selectedSucursalId).future);
-    final secuencialAsyncValue =
-        await ref.read(secuencialFacturaProvider(puntoEmisionId).future);
-
-    final puntoSeleccionado = puntosEmisionAsync.firstWhere(
-      (punto) => punto.uid == puntoEmisionId,
-      orElse: () => puntosEmisionAsync.first,
-    );
-
+    // Formato completo de establecimiento-numero-secuencial
     final formatoFactura =
-        '${sucursalAsyncValue.establecimiento}-${puntoSeleccionado.numero}-${secuencialAsyncValue.toString().padLeft(9, '0')}';
+        '${empresa?.establecimientoSri}-${empresa?.sriPunto}-${empresa?.secuencialFactura.toString().padLeft(9, '0')}';
 
-    try {
-      _showLoadingOverlay(context);
+    // Enviar toda la información necesaria a _confirmPayment
+    return GestureDetector(
+      onTap: widget.isButtonEnabled
+          ? () async {
+              bool isSuccess = await confirmPayment(
+                context,
+                ref,
+                formatoFactura,
+                empresa!,
+                totalImpuestos,
+                impuestosByProducto,
+                formaPago,
+                totalPago,
+                currentUser.id,
+              );
 
-      // Lógica del pago
-      confirmPayment(
-        context,
-        ref,
-        formatoFactura,
-        empresaAsyncValue,
-        sucursalAsyncValue,
-        puntoSeleccionado,
-        totalImpuestos,
-        impuestosByProducto,
-        formaPago,
-        totalPago,
-        currentUser.id,
-      );
+              if (isSuccess) {
+                debugPrint("✅ Pago exitoso, redirigiendo...");
 
-      // Acción exitosa
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Pago confirmado exitosamente')),
-      );
-    } catch (e) {
-      // Manejo de errores
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error al confirmar el pago: $e')),
-      );
-    } finally {
-      _hideLoadingOverlay();
-    }
+                resetProviders(ref);
+                ref.read(showNoResultsProvider.notifier).state = false;
+                ref.read(productosResultadosProvider.notifier).state = [];
+                ref.read(selectedClientIdProvider.notifier).state = null;
+                ref.read(selectedClientProvider.notifier).state = null;
+
+                ref.read(facturaProcesadaExito.notifier).state = true;
+                ref.read(paymentStateNotifierProvider.notifier).state =
+                    PaymentState();
+                ref.read(splashScreenStateProvider.notifier).state = true;
+
+                AppRouter.go(context, RouterNames.facturacionSuccess);
+              } else {
+                debugPrint("❌ Pago fallido, mostrando error.");
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Error al procesar el pago.')),
+                  );
+                }
+              }
+            }
+          : null,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeInOut,
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(vertical: 30),
+        decoration: BoxDecoration(
+          gradient: widget.isButtonEnabled
+              ? const LinearGradient(
+                  colors: [Color(0xFF6A1B9A), Color(0xFF8E24AA)],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                )
+              : LinearGradient(
+                  colors: [Colors.grey.shade900, Colors.grey.shade900],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+          borderRadius: BorderRadius.circular(30),
+          boxShadow: widget.isButtonEnabled
+              ? [
+                  BoxShadow(
+                    color: Colors.purple.shade700.withOpacity(0.4),
+                    blurRadius: 10,
+                    spreadRadius: 2,
+                    offset: const Offset(0, 5),
+                  ),
+                ]
+              : [],
+        ),
+        child: Center(
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              widget.isButtonEnabled
+                  ? const Icon(Icons.payment, color: Colors.white)
+                  : const Icon(Icons.lock_rounded, color: Colors.white),
+              const SizedBox(width: 8),
+              Text(
+                'Confirmar Pago',
+                style: context.typography.headlineMedium?.copyWith(
+                  fontSize: ScreenSize.width(context) * 0.020,
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }
+//   /// Método público para disparar el pago
+//   Future<void> triggerPayment() async {
+//     if (!widget.isButtonEnabled) return;
+
+//     // Obtenemos los valores de los streams
+//     final puntoEmisionId = ref.read(selectedPuntoEmisionProvider);
+//     final selectedSucursalId = ref.read(selectedSucursalProvider);
+//     final selectedEmpresaId = ref.read(selectedEmpresaProvider);
+//     final totalImpuestos = ref.read(totalImpuestosProvider);
+//     final impuestosByProducto = ref.read(impuestosByProductoProvider);
+//     final formaPago = ref.read(paymentStateNotifierProvider);
+//     final totalPago = ref.read(totalPagoProvider);
+//     final currentUserAsync = ref.read(currentUserStateProvider);
+
+//     if (currentUserAsync.isLoading) return; // Aseguramos que el usuario esté cargado
+
+//     final currentUser = currentUserAsync.value;
+
+//     if (puntoEmisionId == null ||
+//         selectedSucursalId == null ||
+//         selectedEmpresaId == null ||
+//         currentUser == null) {
+//       ScaffoldMessenger.of(context).showSnackBar(
+//         const SnackBar(content: Text('Faltan datos para completar el pago')),
+//       );
+//       return;
+//     }
+
+//     final empresaAsyncValue =
+//         await ref.read(empresaDetailStateProvider(selectedEmpresaId).future);
+//     final sucursalAsyncValue =
+//         await ref.read(sucursalDetailStateProvider(selectedSucursalId).future);
+//     final puntosEmisionAsync =
+//         await ref.read(puntosEmisionBySucursalProvider(selectedSucursalId).future);
+//     final secuencialAsyncValue =
+//         await ref.read(secuencialFacturaProvider(puntoEmisionId).future);
+
+//     final puntoSeleccionado = puntosEmisionAsync.firstWhere(
+//       (punto) => punto.uid == puntoEmisionId,
+//       orElse: () => puntosEmisionAsync.first,
+//     );
+
+//     final formatoFactura =
+//         '${sucursalAsyncValue.establecimiento}-${puntoSeleccionado.numero}-${secuencialAsyncValue.toString().padLeft(9, '0')}';
+
+//     try {
+//       _showLoadingOverlay(context);
+
+//       // Lógica del pago
+//       confirmPayment(
+//         context,
+//         ref,
+//         formatoFactura,
+//         empresaAsyncValue,
+//         sucursalAsyncValue,
+//         puntoSeleccionado,
+//         totalImpuestos,
+//         impuestosByProducto,
+//         formaPago,
+//         totalPago,
+//         currentUser.id,
+//       );
+
+//       // Acción exitosa
+//       ScaffoldMessenger.of(context).showSnackBar(
+//         const SnackBar(content: Text('Pago confirmado exitosamente')),
+//       );
+//     } catch (e) {
+//       // Manejo de errores
+//       ScaffoldMessenger.of(context).showSnackBar(
+//         SnackBar(content: Text('Error al confirmar el pago: $e')),
+//       );
+//     } finally {
+//       _hideLoadingOverlay();
+//     }
+//   }
+// }
 
 

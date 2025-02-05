@@ -3,6 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../data/data.dart';
 import '../../../../domain/domain.dart';
 import '../../home/empresa_sucursal/empresa_seleccion_page.dart';
+import '../../home/models/producto_api_model.dart';
+import '../../home/repository/producto_repository.dart';
+import '../../home/state/productos_state.dart';
 import '../../profile/state/profile_state.dart';
 
 
@@ -63,23 +66,36 @@ final deleteImageProductoStateProvider =
   },
 );
 
+/// 🔥 StreamProvider para escuchar en tiempo real la colección de productos en Firestore.
+final productosStreamProvider = StreamProvider<List<ProductoApiModel>>((ref) {
+  return ref.read(productoApiRepositoryProvider).productosStream();
+});
+
+
 final searchProductoQueryProvider = StateProvider.autoDispose<String>((ref) => '');
 
-final filteredProductoProvider = Provider.autoDispose<List<Producto>>((ref) {
-  final query = ref.watch(searchProductoQueryProvider); // Usar el estado directamente
-  final selectedEmpresaId = ref.watch(selectedEmpresaProvider);
-  final productosAsyncValue = ref.watch(productosStateProvider(selectedEmpresaId ?? ''));
+final filteredProductoProvider = Provider.autoDispose<List<ProductoApiModel>>((ref) {
+  final query = ref.watch(searchProductoQueryProvider);
+  final productosAsync = ref.watch(productosStreamProvider);
 
-  return productosAsyncValue.when(
+  // Si los productos están aún cargando o en error, devolvemos una lista vacía.
+  return productosAsync.when(
     data: (productos) {
-      if (query.isEmpty) return []; // Devuelve una lista vacía si no hay búsqueda
-      return productos.where((producto) {
-        final nombreMatch = producto.nombre.toLowerCase().contains(query.toLowerCase());
-        final codigoMatch = producto.codigo.toLowerCase().contains(query.toLowerCase());
-        return nombreMatch || codigoMatch;
-      }).toList();
+      if (query.isEmpty) return []; // Devuelve los primeros 5 productos si no hay búsqueda
+
+      final queryLower = query.toLowerCase();
+
+      return productos
+          .where((producto) =>
+              producto.nombre.toLowerCase().contains(queryLower) ||
+              producto.codigoFranquicia.toLowerCase().contains(queryLower))
+          .take(5) // Obtiene solo los primeros 5 resultados
+          .toList();
     },
-    loading: () => [],
-    error: (_, __) => [],
+    loading: () => [], // Mientras carga, retorna una lista vacía
+    error: (error, stack) {
+      print("❌ Error filtrando productos: $error");
+      return []; // En caso de error, devuelve una lista vacía para evitar fallos en la UI.
+    },
   );
 });

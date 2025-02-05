@@ -10,6 +10,7 @@ import 'package:flutter_thermal_printer/utils/printer.dart';
 
 import 'data/data.dart';
 import 'domain/entity/entity.dart';
+import 'presentation/administrador/home/models/empresa_info_api.dart';
 import 'presentation/facturacion/utils/obtener_fecha_formato.dart';
 
 void main() {
@@ -135,11 +136,10 @@ class _MyAppState extends State<MyApp> {
 }
 
 Future<List<int>> generateInvoiceContent(
-  Generator generator,
-  FacturaDataModel data,
-  Cliente selectedClient,
-  Empresa empresa
-) async {
+    Generator generator,
+    FacturaDataModel data,
+    Cliente selectedClient,
+    EmpresaInfoApi empresa) async {
   List<int> bytes = [];
 
   // Encabezado de la Factura
@@ -149,66 +149,133 @@ Future<List<int>> generateInvoiceContent(
         align: PosAlign.center, bold: true, height: PosTextSize.size2),
   );
   bytes += generator.text(
-    '${empresa.direccion}',
-    styles: PosStyles(align: PosAlign.center),
+    'RUC: ${empresa.rucEmpresa}',
+    styles: PosStyles(
+        align: PosAlign.center, bold: true, height: PosTextSize.size1),
   );
-  bytes += generator.text(
-    'RUC: ${empresa.ruc}',
-    styles: PosStyles(align: PosAlign.center),
-  );
-  bytes += generator.text(
-    'Clave de Acceso: ${data.claveAcceso}',
-    styles: PosStyles(align: PosAlign.center),
-  );
-  bytes += generator.emptyLines(1);
 
-  bytes += generator.row([
-    PosColumn(width: 6, text: 'RECIBO N: ${data.numeroFactura}'),
-    PosColumn(
-        width: 6,
-        text: 'FECHA: ${obtenerFechaFormatoCompleto(data.timestamp)}',
-        styles: PosStyles(align: PosAlign.right)),
-  ]);
+
+  // bytes += generator.text(
+  //   'Clave de Acceso: ${data.claveAcceso}',
+  //   styles: PosStyles(),
+  // );
+
+  bytes += generator.text(
+    'FECHA:  ${obtenerFechaFormatoCompleto(data.timestamp)}',
+    styles: PosStyles(),
+  );
+
+  bytes += generator.text(
+    'N. Comprobante: ${data.numeroFactura}',
+    styles: PosStyles(),
+  );
+
+  // bytes += generator.row([
+  //   PosColumn(width: 6, text: 'N Comprobante: ${data.numeroFactura}'),
+  //   PosColumn(
+  //       width: 6,
+  //       text: 'FECHA: ${obtenerFechaFormatoCompleto(data.timestamp)}',
+  //       styles: PosStyles(align: PosAlign.right)),
+  // ]);
 
   bytes += generator.emptyLines(1);
 
   // Información del Cliente
-  bytes += generator.text('Cliente: ${selectedClient.nombre} ${selectedClient.apellido}',
+  bytes += generator.text(
+      'Cliente: ${selectedClient.nombre} ${selectedClient.apellido}',
       styles: PosStyles(bold: true));
-  bytes += generator.text('ID: ${selectedClient.identificacion}');
-  bytes += generator.text('Teléfono: ${selectedClient.celular}');
-  bytes += generator.text('Dirección: ${selectedClient.direccion}');
-  bytes += generator.text('Correo: ${selectedClient.correo}');
-
+  bytes += generator.text('RUC/ID: ${selectedClient.identificacion}');
+  bytes += generator.text('Forma de Pago: ${data.formaPago}');
+  // bytes += generator.text('Telefono: ${selectedClient.celular}');
+  // bytes += generator.text('Dirección: ${selectedClient.direccion}');
   bytes += generator.emptyLines(1);
 
   // Encabezados de los Productos
   bytes += generator.row([
-    PosColumn(width: 4, text: 'Producto', styles: PosStyles(bold: true)),
-    PosColumn(width: 2, text: 'Cant.', styles: PosStyles(bold: true)),
-    PosColumn(width: 3, text: 'Valor Unit.', styles: PosStyles(bold: true)),
-    PosColumn(width: 3, text: 'Valor Total', styles: PosStyles(bold: true)),
+    PosColumn(
+        width: 2,
+        text: 'Cant.',
+        styles: PosStyles(bold: true, align: PosAlign.center)),
+    PosColumn(
+        width: 4,
+        text: 'Descripcion',
+        styles: PosStyles(bold: true, align: PosAlign.left)),
+    PosColumn(
+        width: 3,
+        text: 'P. Unit.',
+        styles: PosStyles(bold: true, align: PosAlign.right)),
+    PosColumn(
+        width: 3,
+        text: 'Valor',
+        styles: PosStyles(bold: true, align: PosAlign.right)),
   ]);
 
   // Iterar sobre la lista de productos
   for (final product in data.detallesPago) {
     bytes += generator.row([
-      PosColumn(width: 4, text: product.nombre),
-      PosColumn(width: 2, text: product.cantidad.toStringAsFixed(2)),
-      PosColumn(width: 3, text: product.precio.toStringAsFixed(2)),
-      PosColumn(width: 3, text: product.total),
+      PosColumn(
+          width: 2,
+          text: product.cantidad.toString(),
+          styles: PosStyles(align: PosAlign.center)),
+      PosColumn(
+          width: 5,
+          text: product.nombre,
+          styles: PosStyles(align: PosAlign.left)),
+      PosColumn(
+          width: 2,
+          text: product.precio.toStringAsFixed(4),
+          styles: PosStyles(align: PosAlign.right)),
+      PosColumn(
+          width: 3,
+          text: product.total.toStringAsFixed(4),
+          styles: PosStyles(align: PosAlign.right)),
     ]);
   }
 
   bytes += generator.emptyLines(1);
 
-  // Totales
+  // Totales alineados a la derecha
+  bytes += generator.row([
+    PosColumn(
+        width: 9,
+        text: 'Subtotal:',
+        styles: PosStyles(align: PosAlign.right, bold: true)),
+    PosColumn(
+        width: 3,
+        text: '${data.subtotalConIVA}',
+        styles: PosStyles(align: PosAlign.right)),
+  ]);
+  bytes += generator.row([
+    PosColumn(
+        width: 9,
+        text: 'IVA 15%:',
+        styles: PosStyles(align: PosAlign.right, bold: true)),
+    PosColumn(
+        width: 3,
+        text: '${data.impuestoIVA}',
+        styles: PosStyles(align: PosAlign.right)),
+  ]);
+  bytes += generator.row([
+    PosColumn(
+        width: 9,
+        text: 'Descuento:',
+        styles: PosStyles(align: PosAlign.right, bold: true)),
+    PosColumn(width: 3, text: '0.00', styles: PosStyles(align: PosAlign.right)),
+  ]);
+  bytes += generator.row([
+    PosColumn(
+        width: 9,
+        text: 'Total:',
+        styles: PosStyles(
+            align: PosAlign.right, bold: true, height: PosTextSize.size1)),
+    PosColumn(
+        width: 3,
+        text: '${data.total}',
+        styles: PosStyles(
+            align: PosAlign.right, bold: true, height: PosTextSize.size1)),
+  ]);
+
   bytes += generator.text('Forma de Pago: ${data.formaPago}');
-  bytes += generator.text('Subtotal: ${data.subtotalConIVA}');
-  bytes += generator.text('IVA 15%: ${data.impuestoIVA}');
-  bytes += generator.text('Descuento: 0.00');
-  bytes += generator.text('Total: ${data.total}',
-      styles: PosStyles(bold: true));
 
   bytes += generator.emptyLines(2);
 
@@ -227,13 +294,115 @@ Future<List<int>> generateInvoiceContent(
   );
 
   // Código QR (pequeño)
-  bytes += generator.qrcode('${data.claveAcceso}', size: QRSize.size4, align: PosAlign.center,);
+  // bytes += generator.qrcode(
+  //   '${data.claveAcceso}',
+  //   size: QRSize.size4,
+  //   align: PosAlign.center,
+  // );
 
   bytes += generator.emptyLines(1);
 
   return bytes;
 }
 
+// Future<List<int>> generateInvoiceContent(
+//   Generator generator,
+//   FacturaDataModel data,
+//   Cliente selectedClient,
+//   EmpresaInfoApi empresa
+// ) async {
+//   List<int> bytes = [];
+
+//   // Encabezado de la Factura
+//   bytes += generator.text(
+//     '${empresa.nombreComercial}',
+//     styles: PosStyles(
+//         align: PosAlign.center, bold: true, height: PosTextSize.size2),
+//   );
+//   // bytes += generator.text(
+//   //   '${empresa.direccion}',
+//   //   styles: PosStyles(align: PosAlign.center),
+//   // );
+//   bytes += generator.text(
+//     'RUC: ${empresa.rucEmpresa}',
+//     styles: PosStyles(align: PosAlign.center),
+//   );
+//   bytes += generator.text(
+//     'Clave de Acceso: ${data.claveAcceso}',
+//     styles: PosStyles(align: PosAlign.center),
+//   );
+//   bytes += generator.emptyLines(1);
+
+//   bytes += generator.row([
+//     PosColumn(width: 6, text: 'N Comprobante: ${data.numeroFactura}'),
+//     PosColumn(
+//         width: 6,
+//         text: 'FECHA: ${obtenerFechaFormatoCompleto(data.timestamp)}',
+//         styles: PosStyles(align: PosAlign.right)),
+//   ]);
+
+//   bytes += generator.emptyLines(1);
+
+//   // Información del Cliente
+//   bytes += generator.text('Cliente: ${selectedClient.nombre} ${selectedClient.apellido}',
+//       styles: PosStyles(bold: true));
+//   bytes += generator.text('RUC/ID: ${selectedClient.identificacion}');
+//   // bytes += generator.text('Telefono: ${selectedClient.celular}');
+//   // bytes += generator.text('Dirección: ${selectedClient.direccion}');
+
+//   bytes += generator.emptyLines(1);
+
+//   // Encabezados de los Productos
+//   bytes += generator.row([
+//     PosColumn(width: 2, text: 'Cant.', styles: PosStyles(bold: true)),
+//     PosColumn(width: 4, text: 'Descriçion', styles: PosStyles(bold: true)),
+//     PosColumn(width: 3, text: 'P. Unit.', styles: PosStyles(bold: true)),
+//     PosColumn(width: 3, text: 'Valor', styles: PosStyles(bold: true)),
+//   ]);
+
+//   // Iterar sobre la lista de productos
+//   for (final product in data.detallesPago) {
+//     bytes += generator.row([
+//       PosColumn(width: 2, text: product.cantidad.toStringAsFixed(2)),
+//       PosColumn(width: 4, text: product.nombre),
+//       PosColumn(width: 3, text: product.precio.toStringAsFixed(2)),
+//       PosColumn(width: 3, text: product.total.toStringAsFixed(2)),
+//     ]);
+//   }
+
+//   bytes += generator.emptyLines(1);
+
+//   // Totales
+//   bytes += generator.text('Forma de Pago: ${data.formaPago}');
+//   bytes += generator.text('Subtotal: ${data.subtotalConIVA}');
+//   bytes += generator.text('IVA 15%: ${data.impuestoIVA}');
+//   bytes += generator.text('Descuento: 0.00');
+//   bytes += generator.text('Total: ${data.total}',
+//       styles: PosStyles(bold: true));
+
+//   bytes += generator.emptyLines(2);
+
+//   // Mensaje de agradecimiento
+//   bytes += generator.text(
+//     '¡Muchas gracias por su compra!',
+//     styles: PosStyles(align: PosAlign.center, bold: true),
+//   );
+//   bytes += generator.text(
+//     'Cambios presentando este detalle de compra.',
+//     styles: PosStyles(align: PosAlign.center),
+//   );
+//   bytes += generator.text(
+//     'Su factura electrónica puede encontrarla aquí:',
+//     styles: PosStyles(align: PosAlign.center),
+//   );
+
+//   // Código QR (pequeño)
+//   bytes += generator.qrcode('${data.claveAcceso}', size: QRSize.size4, align: PosAlign.center,);
+
+//   bytes += generator.emptyLines(1);
+
+//   return bytes;
+// }
 
 class InvoiceModel {
   final String invoiceNumber;

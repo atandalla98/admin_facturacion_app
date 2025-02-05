@@ -1,4 +1,5 @@
 import 'package:admin_facturacion_app/core/core.dart';
+import 'package:admin_facturacion_app/presentation/administrador/home/state/home_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -33,29 +34,34 @@ class PaymentSuccessPageState extends ConsumerState<PaymentSuccessPage> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final empresa = ref.read(empresaProvider);
+      final modoApp = empresa?.modoApp;
+      debugPrint("✅ Modo de aplicación: $modoApp");
 
-    final modoApp = ref.read(modoAppProvider);
-
-    if (modoApp == 'POS') {
-      // Redirigir automáticamente al home después de 3 segundos
-      Future.delayed(const Duration(seconds: 3), () {
-        if (mounted) {
-          AppRouter.go(context, RouterNames.facturacionPage);
-          // context.go('/facturacion'); // Asegúrate de que '/' es la ruta de tu HomePage
-        }
-      });
-      
-    }
+      if (modoApp == 'POS') {
+        Future.delayed(const Duration(seconds: 3), () {
+          if (mounted) {
+            debugPrint("🚀 Redirigiendo a facturacionPage...");
+            AppRouter.go(context, RouterNames.facturacionPage);
+            // GoRouter.of(context).go(RouterNames.facturacionPage.name);
+          } else {
+            debugPrint("❌ No se pudo redirigir: Widget desmontado.");
+          }
+        });
+      }
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     // TestPrintOrder testPrint = TestPrintOrder();
 
-    final modoApp = ref.watch(modoAppProvider);
+    final empresa = ref.watch(empresaProvider);
+    final modoApp = empresa?.modoApp;
     final factura = ref.watch(lastGeneratedFacturaProvider.notifier).state;
     final detalleUsuario = ref.watch(detalleUsuarioProvider);
-    
+
     final clienteId = factura?.idCliente;
     final selectedEmpresaId = ref.watch(selectedEmpresaProvider);
     final selectedSucursalId = ref.watch(selectedSucursalProvider);
@@ -127,178 +133,177 @@ class PaymentSuccessPageState extends ConsumerState<PaymentSuccessPage> {
                     ),
                   ),
                   const SizedBox(height: 20),
-                 if (modoApp != 'POS')
-                  empresaAsyncValue.when(
-                      loading: () => const CircularProgressIndicator(),
-                      error: (error, stack) => const Text(
-                            'Error al cargar los datos de la empresa.',
-                            style: TextStyle(color: Colors.red),
-                          ),
-                      data: (empresa) {
-                        return clienteAsyncValue.when(
-                          loading: () => const CircularProgressIndicator(),
-                          error: (error, stack) => const Text(
-                            'Error al cargar los datos del cliente.',
-                            style: TextStyle(color: Colors.red),
-                          ),
-                          data: (cliente) {
-                            return sucursalAsyncValue.when(
-                              loading: () => const CircularProgressIndicator(),
-                              error: (error, stack) => const Text(
-                                'Error al cargar los datos de la sucursal.',
-                                style: TextStyle(color: Colors.red),
-                              ),
-                              data: (sucursal) {
-                                return puntosEmisionAsync.when(
-                                  loading: () =>
-                                      const CircularProgressIndicator(),
-                                  error: (error, stack) => const Text(
-                                    'Error al cargar los puntos de emisión.',
-                                    style: TextStyle(color: Colors.red),
-                                  ),
-                                  data: (puntosEmision) {
-                                    return detalleUsuario.when(
-                                      loading: () =>
-                                          const CircularProgressIndicator(),
-                                      error: (error, stack) => const Text(
-                                        'Error al cargar detalles del usuario.',
-                                        style: TextStyle(color: Colors.red),
-                                      ),
-                                      data: (usuario) {
-                                        final userImage = usuario.photoUrl ??
-                                            'assets/images/deuna_logo.jpg';
-                                        return ElevatedButton(
-                                          onPressed: (factura != null &&
-                                                  !isProcessing)
-                                              ? () async {
-                                                  setState(() {
-                                                    isProcessing = true;
-                                                  });
-                                                  showDialog(
-                                                    context: context,
-                                                    barrierDismissible: false,
-                                                    builder: (context) =>
-                                                        AlertDialog(
-                                                      content: Row(
-                                                        children: [
-                                                          CircularProgressIndicator(
-                                                            color: context
-                                                                .theme
-                                                                .colorScheme
-                                                                .primary,
-                                                            strokeWidth: 2.5,
-                                                          ),
-                                                          const SizedBox(
-                                                              width: 20),
-                                                          Text(
-                                                            'Generando documento...',
-                                                            style: context
-                                                                .typography
-                                                                .headlineSmall,
-                                                          ),
-                                                        ],
-                                                      ),
-                                                    ),
-                                                  );
-                                                  try {
-                                                    await generatePdf(
-                                                      factura,
-                                                      empresa,
-                                                      cliente,
-                                                      sucursal,
-                                                      puntosEmision,
-                                                      selectedPuntoEmisionId!,
-                                                      detallesPago,
-                                                      userImage, // Imagen del usuario
-                                                    );
-                                                    await sharePdf();
-                                                  } finally {
-                                                    setState(() {
-                                                      isProcessing = false;
-                                                    });
-                                                    Navigator.pop(context);
-                                                  }
-                                                }
-                                              : null,
-                                          style: ElevatedButton.styleFrom(
-                                            backgroundColor: Colors.green
-                                                .withOpacity(0.8),
-                                            padding: const EdgeInsets.symmetric(
-                                                vertical: 12,
-                                                horizontal: 24),
-                                            textStyle: const TextStyle(
-                                                fontSize: 18),
-                                          ),
-                                          child: Text(
-                                            isProcessing
-                                                ? 'Procesando...'
-                                                : 'Compartir Documento',
-                                            style: Theme.of(context)
-                                                .textTheme
-                                                .headlineMedium
-                                                ?.copyWith(
-                                                  fontWeight: FontWeight.bold,
-                                                  fontSize: 14,
-                                                  color: Theme.of(context)
-                                                      .colorScheme
-                                                      .onSurface,
-                                                ),
-                                          ),
-                                        );
-                                      },
-                                    );
-                                  },
-                                );
-                              },
-                            );
-                          },
-                        );
-                      }),
-                  
-                  
-                  
-                  const SizedBox(height: 5),
                   if (modoApp != 'POS')
-                  empresaAsyncValue.when(
-                    data: (empresa) => ElevatedButton(
-                      onPressed: () async {
-                        
-                        AppRouter.go(
-                          context,
-                          RouterNames.impresoraSettingPage,
-                          pathParameters: {
-                            'idFactura': factura?.uid ?? '',
-                          },
-                        );
+                    // empresaAsyncValue.when(
+                    //     loading: () => const CircularProgressIndicator(),
+                    //     error: (error, stack) => const Text(
+                    //           'Error al cargar los datos de la empresa.',
+                    //           style: TextStyle(color: Colors.red),
+                    //         ),
+                    //     data: (empresa) {
+                    //       return clienteAsyncValue.when(
+                    //         loading: () => const CircularProgressIndicator(),
+                    //         error: (error, stack) => const Text(
+                    //           'Error al cargar los datos del cliente.',
+                    //           style: TextStyle(color: Colors.red),
+                    //         ),
+                    //         data: (cliente) {
+                    //           return sucursalAsyncValue.when(
+                    //             loading: () => const CircularProgressIndicator(),
+                    //             error: (error, stack) => const Text(
+                    //               'Error al cargar los datos de la sucursal.',
+                    //               style: TextStyle(color: Colors.red),
+                    //             ),
+                    //             data: (sucursal) {
+                    //               return puntosEmisionAsync.when(
+                    //                 loading: () =>
+                    //                     const CircularProgressIndicator(),
+                    //                 error: (error, stack) => const Text(
+                    //                   'Error al cargar los puntos de emisión.',
+                    //                   style: TextStyle(color: Colors.red),
+                    //                 ),
+                    //                 data: (puntosEmision) {
+                    //                   return detalleUsuario.when(
+                    //                     loading: () =>
+                    //                         const CircularProgressIndicator(),
+                    //                     error: (error, stack) => const Text(
+                    //                       'Error al cargar detalles del usuario.',
+                    //                       style: TextStyle(color: Colors.red),
+                    //                     ),
+                    //                     data: (usuario) {
+                    //                       final userImage = usuario.photoUrl ??
+                    //                           'assets/images/deuna_logo.jpg';
+                    //                       return ElevatedButton(
+                    //                         onPressed: (factura != null &&
+                    //                                 !isProcessing)
+                    //                             ? () async {
+                    //                                 setState(() {
+                    //                                   isProcessing = true;
+                    //                                 });
+                    //                                 showDialog(
+                    //                                   context: context,
+                    //                                   barrierDismissible: false,
+                    //                                   builder: (context) =>
+                    //                                       AlertDialog(
+                    //                                     content: Row(
+                    //                                       children: [
+                    //                                         CircularProgressIndicator(
+                    //                                           color: context
+                    //                                               .theme
+                    //                                               .colorScheme
+                    //                                               .primary,
+                    //                                           strokeWidth: 2.5,
+                    //                                         ),
+                    //                                         const SizedBox(
+                    //                                             width: 20),
+                    //                                         Text(
+                    //                                           'Generando documento...',
+                    //                                           style: context
+                    //                                               .typography
+                    //                                               .headlineSmall,
+                    //                                         ),
+                    //                                       ],
+                    //                                     ),
+                    //                                   ),
+                    //                                 );
+                    //                                 try {
+                    //                                   await generatePdf(
+                    //                                     factura,
+                    //                                     empresa,
+                    //                                     cliente,
+                    //                                     sucursal,
+                    //                                     puntosEmision,
+                    //                                     selectedPuntoEmisionId!,
+                    //                                     detallesPago,
+                    //                                     userImage, // Imagen del usuario
+                    //                                   );
+                    //                                   await sharePdf();
+                    //                                 } finally {
+                    //                                   setState(() {
+                    //                                     isProcessing = false;
+                    //                                   });
+                    //                                   Navigator.pop(context);
+                    //                                 }
+                    //                               }
+                    //                             : null,
+                    //                         style: ElevatedButton.styleFrom(
+                    //                           backgroundColor: Colors.green
+                    //                               .withOpacity(0.8),
+                    //                           padding: const EdgeInsets.symmetric(
+                    //                               vertical: 12,
+                    //                               horizontal: 24),
+                    //                           textStyle: const TextStyle(
+                    //                               fontSize: 18),
+                    //                         ),
+                    //                         child: Text(
+                    //                           isProcessing
+                    //                               ? 'Procesando...'
+                    //                               : 'Compartir Documento',
+                    //                           style: Theme.of(context)
+                    //                               .textTheme
+                    //                               .headlineMedium
+                    //                               ?.copyWith(
+                    //                                 fontWeight: FontWeight.bold,
+                    //                                 fontSize: 14,
+                    //                                 color: Theme.of(context)
+                    //                                     .colorScheme
+                    //                                     .onSurface,
+                    //                               ),
+                    //                         ),
+                    //                       );
+                    //                     },
+                    //                   );
+                    //                 },
+                    //               );
+                    //             },
+                    //           );
+                    //         },
+                    //       );
+                    //     }),
 
-                        // Factura facturaTransformada =
-                        //     Factura.fromDataModel(factura!);
-                        // ref.read(isPrintingProvider.notifier).state = true;
-                        // await testPrint.printFactura(
-                        //     facturaTransformada, empresa);
-                        // ref.read(isPrintingProvider.notifier).state = false;
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color.fromARGB(255, 44, 111, 165).withOpacity(0.8),
-                        padding: const EdgeInsets.symmetric(
-                            vertical: 12, horizontal: 24),
-                        textStyle: const TextStyle(fontSize: 18),
+                    const SizedBox(height: 5),
+                  if (modoApp != 'POS')
+                    empresaAsyncValue.when(
+                      data: (empresa) => ElevatedButton(
+                        onPressed: () async {
+                          AppRouter.go(
+                            context,
+                            RouterNames.impresoraSettingPage,
+                            pathParameters: {
+                              'idFactura': factura?.uid ?? '',
+                            },
+                          );
+
+                          // Factura facturaTransformada =
+                          //     Factura.fromDataModel(factura!);
+                          // ref.read(isPrintingProvider.notifier).state = true;
+                          // await testPrint.printFactura(
+                          //     facturaTransformada, empresa);
+                          // ref.read(isPrintingProvider.notifier).state = false;
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor:
+                              const Color.fromARGB(255, 44, 111, 165)
+                                  .withOpacity(0.8),
+                          padding: const EdgeInsets.symmetric(
+                              vertical: 12, horizontal: 24),
+                          textStyle: const TextStyle(fontSize: 18),
+                        ),
+                        child: Text(
+                          'Imprimir Recibo',
+                          style: Theme.of(context)
+                              .textTheme
+                              .headlineMedium
+                              ?.copyWith(fontSize: 14),
+                        ),
                       ),
-                      child: Text(
-                        'Imprimir Recibo',
-                        style: Theme.of(context)
-                            .textTheme
-                            .headlineMedium
-                            ?.copyWith(fontSize: 14),
+                      loading: () => const Center(
+                        child: CircularProgressIndicator(),
+                      ),
+                      error: (error, _) => Center(
+                        child: Text("Error cargando factura: $error"),
                       ),
                     ),
-                    loading: () => const Center(
-                      child: CircularProgressIndicator(),
-                    ),
-                    error: (error, _) => Center(
-                      child: Text("Error cargando factura: $error"),
-                    ),
-                  ),
                   const SizedBox(height: 5),
                   if (modoApp != 'POS')
                     ElevatedButton(

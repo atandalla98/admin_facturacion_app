@@ -1,42 +1,61 @@
-
-  // Función para buscar un producto por código ingresado manualmente
-  import 'package:flutter/material.dart';
+// Función para buscar un producto por código ingresado manualmente
+import 'package:firebase_database/firebase_database.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../data/data.dart';
-import '../../../domain/domain.dart';
+import '../../administrador/home/data/productos_datasource.dart';
+import '../../administrador/home/models/producto_api_model.dart';
+import '../../administrador/home/service/producto_service.dart';
+import '../../administrador/home/state/home_state.dart';
 import '../state/detalle_factura_state.dart';
 
-Future<void> buscarProductoPorCodigo(String codigoProducto, WidgetRef ref, BuildContext context) async {
+Future<void> buscarProductoPorCodigo(
+    String codigoProducto, WidgetRef ref, BuildContext context) async {
   try {
-    final productoStream = ref
-        .read(productoRepositoryProvider)
-        .getProductoByCodigo(codigoProducto);
+    // 📡 Obtener empresaId y sucursalId desde el provider
+    final empresa = ref.read(empresaProvider);
+    final String empresaId = empresa?.idEmpresa ?? '';
+    final String sucursalId = empresa?.idSucursal ?? '';
 
-    productoStream.listen((productoDataModel) {
-      final producto = Producto.fromDataModel(productoDataModel);
+    if (empresaId.isEmpty || sucursalId.isEmpty) {
+      throw Exception("⚠️ No se encontró información de la empresa.");
+    }
 
-      // Verificamos si el producto tiene stock mayor a 0 antes de agregarlo
-      if (int.parse(producto.stock) > 0) {
-        ref.read(productosSeleccionadosProvider.notifier).addProducto(producto);
-        ref.read(cantidadesProvider.notifier).setCantidad(producto, 1); // Asignar cantidad inicial de 1
-      } else {
-        // Solo mostrar el SnackBar si el widget está montado y el contexto es válido
-        if (ScaffoldMessenger.maybeOf(context) != null) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('El producto ${producto.nombre} no tiene stock disponible')),
-          );
-        }
-      }
-    }, onError: (error) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Producto no encontrado')),
-      );
-    });
+    // 🔍 Buscar producto en Firebase (usando Future)
+    final productoDataModel = await ref
+        .read(productoApiDataSourceProvider)
+        .getProductoByCodigo(codigoProducto, empresaId, sucursalId);
+
+    if (productoDataModel == null) {
+      mostrarMensaje(context, '⚠️ Producto no encontrado');
+      return;
+    }
+
+    // 🎯 Convertir el resultado a `ProductoInfoApi`
+    final producto = ProductoApiModel.fromJson(productoDataModel);
+
+    // ✅ Verificar stock antes de agregar
+    final int stockProducto = producto.stockAgencias.isNotEmpty
+        ? int.tryParse(producto.stockAgencias[0].stockDisponible) ?? 0
+        : 0;
+
+    if (stockProducto > 0) {
+      ref.read(productosSeleccionadosProvider.notifier).addProducto(producto);
+      ref.read(cantidadesProvider.notifier).setCantidad(producto, 1);
+      mostrarMensaje(context, '✅ Producto agregado: ${producto.nombre}');
+    } else {
+      mostrarMensaje(context,
+          '⚠️ El producto ${producto.nombre} no tiene stock disponible');
+    }
   } catch (e) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Error al buscar el producto')),
-    );
+    mostrarMensaje(context, '❌ Error al buscar el producto: $e');
   }
 }
 
+/// **🔹 Función para mostrar mensajes SnackBar**
+void mostrarMensaje(BuildContext context, String mensaje) {
+  if (ScaffoldMessenger.maybeOf(context) != null) {
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(mensaje)));
+  }
+}

@@ -20,6 +20,7 @@ import '../settingsSRI/providers/tipo_ambiente_state.dart';
 import '../settingsSRI/providers/tipo_codigo_numerico_state.dart';
 import '../settingsSRI/providers/tipo_emision_state.dart';
 import '../sucursal/state/sucursal_state.dart';
+import 'cache/empresa_shared_preferences.dart';
 import 'empresa_sucursal/empresa_seleccion_page.dart';
 import 'empresa_sucursal/puntos_emision_seleccion_page.dart';
 import 'empresa_sucursal/sucursal_seleccion_page.dart';
@@ -27,6 +28,8 @@ import 'home_error_user.dart';
 import 'home_page_pos.dart';
 import 'splash_screen.dart';
 import 'splash_screen_success.dart';
+import 'state/home_state.dart';
+import 'state/productos_state.dart';
 import 'widgets/home_welcome_card.dart';
 
 class HomePage extends ConsumerStatefulWidget {
@@ -120,28 +123,34 @@ class _HomePageState extends ConsumerState<HomePage> {
 
   Future<void> _initializeSelections() async {
     final prefs = await SharedPreferences.getInstance();
+    
 
-    final empresaId = prefs.getString('selectedEmpresaId');
-    final sucursalId = prefs.getString('selectedSucursalId');
-    final puntoEmisionId = prefs.getString('selectedPuntoEmisionId');
-    final modoApp = prefs.getString('modoApp');
+    final empresa = await EmpresaSharedPreferences.loadEmpresa();
+    if (empresa != null) {
+      ref.read(empresaProvider.notifier).state = empresa;
+    }
+
+    // final empresaId = prefs.getString('selectedEmpresaId');
+    // final sucursalId = prefs.getString('selectedSucursalId');
+    // final puntoEmisionId = prefs.getString('selectedPuntoEmisionId');
+    // final modoApp = prefs.getString('modoApp');
     // final codigoAutorizacion = prefs.getString('codigoAutorizacion');
 
-    ref.read(modoAppProvider.notifier).state = modoApp;
+    // ref.read(modoAppProvider.notifier).state = empresa?.modoApp ?? '';
     // ref.read(codigoAutorizacionPosProvider.notifier).state = codigoAutorizacion;
 
-    if (empresaId != null) {
-      ref.read(selectedEmpresaProvider.notifier).state = empresaId;
-      if (sucursalId != null) {
-        ref.read(selectedSucursalProvider.notifier).state = sucursalId;
-        if (puntoEmisionId != null) {
+    if (empresa?.idEmpresa != null) {
+      ref.read(selectedEmpresaProvider.notifier).state = empresa?.idEmpresa;
+      if (empresa?.idSucursal != null) {
+        ref.read(selectedSucursalProvider.notifier).state = empresa?.idSucursal;
+        if (empresa?.idPuntoEmision != null) {
           ref.read(selectedPuntoEmisionProvider.notifier).state =
-              puntoEmisionId;
+              empresa?.idPuntoEmision;
         } else {
-          await _checkAndSelectPuntoEmision(sucursalId);
+          await _checkAndSelectPuntoEmision(empresa?.idSucursal ?? '');
         }
       } else {
-        await _checkAndSelectSucursal(empresaId);
+        await _checkAndSelectSucursal(empresa?.idEmpresa ?? '');
       }
     } else {
       await _checkAndSelectEmpresa();
@@ -167,6 +176,15 @@ class _HomePageState extends ConsumerState<HomePage> {
     }
 
     // Verificar el estado combinado de los providers
+    final empresaInfo = ref.watch(empresaProvider);
+    // **Si aún no se ha cargado la información de la empresa, mostrar pantalla de carga**
+  if (empresaInfo == null) {
+    return const CommonPageScaffold(
+      title: 'Cargando...',
+      child: SplashScreen(),
+    );
+  }
+
     final tipoAmbienteState = ref.watch(tipoAmbienteProvider);
     final tipoEmisionState = ref.watch(tipoEmisionProvider);
     final selectedCodigoNumerico = ref.watch(selectedCodigoNumericoProvider);
@@ -209,17 +227,18 @@ class _HomePageState extends ConsumerState<HomePage> {
     // Muestra la pantalla de admin si el rol es 'Admin'
 
     final currentUserAsync = ref.watch(currentUserStateProvider);
-    final selectedEmpresaId = ref.watch(selectedEmpresaProvider);
-    final selectedSucursalId = ref.watch(selectedSucursalProvider);
-    final selectedPuntoEmisionId = ref.watch(selectedPuntoEmisionProvider);
+    // final selectedEmpresaId = ref.watch(selectedEmpresaProvider);
+    // final selectedSucursalId = ref.watch(selectedSucursalProvider);
+    // final selectedPuntoEmisionId = ref.watch(selectedPuntoEmisionProvider);
 
-    final clientes = ref.watch(clientesStateProvider(selectedEmpresaId ?? ''));
+    final clientes = ref.watch(clientesStateProvider(empresaInfo.idEmpresa ?? ''));
     final isProfileComplete = ref.watch(profileCompletionProvider);
 
     final splashDelay = ref.watch(splashDelayProvider);
 
+    final productos = ref.watch(productoNotifierProvider);
     // Si todavía está cargando o el retraso artificial está activo
-    if (currentUserAsync.isLoading || clientes.isLoading || splashDelay) {
+    if (currentUserAsync.isLoading || clientes.isLoading || splashDelay || productos.isLoading) {
       // Configurar un retraso para ocultar el SplashScreen después de 2 segundos
       Future.delayed(const Duration(seconds: 2), () {
         if (!currentUserAsync.isLoading && !clientes.isLoading) {
@@ -261,13 +280,13 @@ class _HomePageState extends ConsumerState<HomePage> {
     }
 
     // Verificar y redirigir correctamente según los valores actuales
-    if (selectedEmpresaId == null) {
+    if (empresaInfo.idEmpresa == null) {
       return EmpresaSelectionPage(onEmpresaSelected: _setSelectedEmpresa);
     }
 
-    if (selectedSucursalId == null) {
+    if (empresaInfo.idSucursal == null) {
       final sucursales = ref
-          .watch(sucursalesByEmpresaStateProvider(selectedEmpresaId))
+          .watch(sucursalesByEmpresaStateProvider(empresaInfo.idEmpresa ))
           .maybeWhen(
             data: (sucursales) => sucursales,
             orElse: () => [],
@@ -277,7 +296,7 @@ class _HomePageState extends ConsumerState<HomePage> {
       if (sucursales.isNotEmpty) {
         return SucursalSelectionPage(
           onSucursalSelected: _setSelectedSucursal,
-          empresaId: selectedEmpresaId,
+          empresaId: empresaInfo.idEmpresa,
         );
       } else {
         // Si no hay sucursales, muestra EmpresaSelectionPage
@@ -285,10 +304,10 @@ class _HomePageState extends ConsumerState<HomePage> {
       }
     }
 
-    if (selectedPuntoEmisionId == null) {
+    if (empresaInfo.idPuntoEmision == null) {
       return PuntoEmisionSelectionPage(
         onPuntoEmisionSelected: _setSelectedPuntoEmision,
-        sucursalId: selectedSucursalId,
+        sucursalId: empresaInfo.idEmpresa,
       );
     }
 

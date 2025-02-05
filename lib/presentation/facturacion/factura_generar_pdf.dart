@@ -256,7 +256,7 @@ Future<File> facturaGeneratePdf(
                         '${producto.precioUnitario.toStringAsFixed(4)}',
                         alignRight: true),
                     _buildTableCell('0.0000', alignRight: true),
-                    _buildTableCell('${double.parse(detalle.total).toStringAsFixed(4)}', alignRight: true),
+                    _buildTableCell('${(detalle.total).toStringAsFixed(4)}', alignRight: true),
                   ],
                 );
               }).toList(),

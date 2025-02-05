@@ -2,8 +2,9 @@
 import 'package:flutter/material.dart';
 
 import '../../../../domain/entity/entity.dart';
+import '../models/producto_api_model.dart';
 
-void homePosStockAlerta(BuildContext context, Producto producto) {
+void homePosStockAlerta(BuildContext context, ProductoApiModel producto) {
   showDialog(
     context: context,
     barrierDismissible: false,

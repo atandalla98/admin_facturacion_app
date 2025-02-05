@@ -50,14 +50,14 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    ref.read( appStateProvider.notifier ).state = state;
+    ref.read( appStateProvider.notifier ).state = state; 
     if ( state == AppLifecycleState.resumed ) {
       ref.read( permissionsProvider.notifier ).checkPermissions();
     }
     super.didChangeAppLifecycleState(state);
   }
   
-  @override
+  @override 
   Widget build(
     BuildContext context,
   ) {
