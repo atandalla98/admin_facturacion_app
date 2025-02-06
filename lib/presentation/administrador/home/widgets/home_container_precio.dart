@@ -8,6 +8,7 @@ import '../../../../core/core.dart';
 import '../../../facturacion/facturacion_detail_page.dart';
 import '../../../facturacion/state/comprobante_state.dart';
 import '../../../facturacion/state/detalle_factura_state.dart';
+import '../../../facturacion/state/detalle_product_order_state.dart';
 import '../state/animation_state.dart';
 
 class HomeContainerPrecio extends ConsumerStatefulWidget {
@@ -49,7 +50,7 @@ class HomeContainerPrecioState extends ConsumerState<HomeContainerPrecio>
     final textColor = isDarkMode ? Colors.white : Colors.black87;
 
     final productosSeleccionados = ref.watch(productosSeleccionadosProvider);
-    final totalGeneral = ref.watch(totalPagoProvider);
+    final totalGeneral = ref.watch(totalProductOrderProvider);
 
     // Escuchar el estado de animationTriggerProvider para activar o detener la animación
     final isAnimating = ref.watch(animationTriggerProvider);
@@ -137,7 +138,7 @@ class HomeContainerPrecioState extends ConsumerState<HomeContainerPrecio>
                               ),
                               const SizedBox(height: 3),
                               Text(
-                                "\$${totalGeneral.total}",
+                                "\$${totalGeneral.toStringAsFixed(2)}",
                                 style: Theme.of(context)
                                     .textTheme
                                     .headlineMedium

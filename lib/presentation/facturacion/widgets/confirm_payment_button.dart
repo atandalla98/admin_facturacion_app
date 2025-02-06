@@ -34,6 +34,7 @@ import '../../shared/shared.dart';
 import '../facturacion_success.dart';
 import '../state/comprobante_state.dart';
 import '../state/detalle_factura_state.dart';
+import '../state/detalle_product_order_state.dart';
 import '../state/factura_state.dart';
 import '../state/payment_state.dart';
 import '../utils/calcular_digito_verificador.dart';
@@ -115,7 +116,7 @@ class ConfirmPaymentButtonState extends ConsumerState<ConfirmPaymentButton> {
       List<TotalImpuestoModelo> totalImpuestos,
       List<ImpuestoModelo> impuestosByProducto,
       PaymentState formaPago,
-      DetallePagoTotal totalPago,
+      String totalPago,
       String user) async {
     try {
       final flutterThermalPrinterPlugin = FlutterThermalPrinter.instance;
@@ -135,7 +136,7 @@ class ConfirmPaymentButtonState extends ConsumerState<ConfirmPaymentButton> {
       final numeroComprobante = partes[2];
 
       final totales = ref.watch(totalPagoProvider);
-      final subtotalSinImpuestos = totales.pvpr;
+      final subtotalSinImpuestos = totales.pvpReal;
       final puntoEmisionId = ref.watch(selectedPuntoEmisionProvider);
       final selectedEmpresaId = ref.watch(selectedEmpresaProvider);
       final String fechaFormateada = obtenerFechaFormatoDDMMAAAA();
@@ -208,19 +209,11 @@ class ConfirmPaymentButtonState extends ConsumerState<ConfirmPaymentButton> {
 
       final claveAccesoFinal = comprobanteFinal.generarClaveAcceso();
 
-      final detallesAsyncValue = ref.watch(detallesPagoProvider);
-      List<ProductOrder> detallesPago = [];
-      detallesAsyncValue.when(
-        data: (detallesList) {
-          detallesPago = detallesList;
-        },
-        loading: () {
-          print('Cargando detalles...');
-        },
-        error: (error, stackTrace) {
-          print('Error al cargar detalles: $error');
-        },
-      );
+      final detallesAsyncValue = ref.watch(productOrderListProvider);
+      List<ProductOrder> detallesPago = detallesAsyncValue;
+
+      ref.read(lastGeneratedListaPagoProvider.notifier).state =
+          detallesAsyncValue;
 
       final FacturaDataModel factura = FacturaDataModel(
         uid: '',
@@ -234,167 +227,60 @@ class ConfirmPaymentButtonState extends ConsumerState<ConfirmPaymentButton> {
         idUsuario: user,
         idCliente: selectedClient?.uid ?? '',
         listaProductosConCantidad: listaProductosConCantidad,
-        subtotalConIVA: totales.subtotalConIVA,
-        subtotalSinIVA: totales.subtotalSinIVA,
-        impuestoICE: totales.impuestoICE,
-        impuestoIRBPNR: totales.impuestoIRBPNR,
-        impuestoIVA: totales.impuestoIVA,
-        pvpReal: totales.pvpReal,
-        totalImpuestos: totales.totalImpuestos,
+        subtotalConIVA: 'totales.costo',
+        subtotalSinIVA: 'totales.costo',
+        impuestoICE: 'totales.costo',
+        impuestoIRBPNR: 'totales.costo',
+        impuestoIVA: 'totales.costo',
+        pvpReal: 'totales.pvpr',
+        totalImpuestos: 'totales.impuestos',
         total: totales.total,
-        detallesPago: detallesPago,
+        detallesPago: [],
         isEnabled: true,
         timestamp: DateTime.now(),
       );
 
-      final facturaXML = FacturaXMLDataModel(
-          uid: '',
-          idEmpresa: selectedEmpresaId ?? '',
-          infoTributaria: InfoTributaria(
-              ambiente: tipoAmbiente?.codigo ?? '',
-              tipoEmision: tipoEmision?.codigo ?? '',
-              razonSocial: empresa.nombreComercial,
-              nombreComercial: empresa.nombreComercial,
-              ruc: empresa.rucEmpresa,
-              claveAcceso: claveAccesoFinal,
-              codDoc: tipoComprobante ?? 'Desconocido',
-              estab: establecimiento,
-              ptoEmi: puntoEmision,
-              secuencial: numeroComprobante,
-              dirMatriz: 'No hay direccion'),
-          infoFactura: InfoFactura(
-              fechaEmision: obtenerFechaFormatoNormal(),
-              dirEstablecimiento: 'No hay direccion',
-              contribuyenteEspecial: '',
-              obligadoContabilidad: isContribuyenteEspecial,
-              tipoIdentificacionComprador:
-                  selectedClient?.tipoIdentificacion ?? '',
-              guiaRemision: secuencialFactura,
-              razonSocialComprador:
-                  '${selectedClient?.nombre} ${selectedClient?.apellido}',
-              identificacionComprador: selectedClient?.identificacion ?? '',
-              direccionComprador: selectedClient?.direccion ?? '',
-              totalSinImpuestos: subtotalSinImpuestos,
-              totalDescuento: '0.00',
-              totalConImpuestos: listaImpuestos.map(
-                (impuesto) {
-                  return TotalImpuesto(
-                      codigo: impuesto.sriCodigo,
-                      codigoPorcentaje: impuesto.codigoPorcentaje,
-                      baseImponible: impuesto.baseImponible.toStringAsFixed(2),
-                      valor: impuesto.valor.toStringAsFixed(2));
-                },
-              ).toList(),
-              propina: '',
-              importeTotal: totalPago.total,
-              moneda: 'DOLAR',
-              pagos: [
-                Pago(
-                    formaPago: formaPago.codigo ?? '',
-                    total: totalPago.total,
-                    plazo: '1',
-                    unidadTiempo: '30'),
-              ],
-              valorRetIva: '',
-              valorRetRenta: ''),
-          detalles: listaProductosConCantidad.map(
-            (productoFactura) {
-              return Detalle(
-                  codigoPrincipal: productoFactura.codigo,
-                  codigoAuxiliar: productoFactura.codigo,
-                  descripcion: productoFactura.nombre,
-                  cantidad: productoFactura.cantidad.toStringAsFixed(2),
-                  precioUnitario:
-                      productoFactura.precioUnitario.toStringAsFixed(2),
-                  descuento: '0.00',
-                  precioTotalSinImpuesto: (productoFactura.cantidad *
-                          productoFactura.precioUnitario)
-                      .toStringAsFixed(2),
-                  detallesAdicionales: [],
-                  impuestos: listaImpuestosByProducto.map(
-                    (impuesto) {
-                      return Impuesto(
-                          codigo: impuesto.sriCodigo,
-                          codigoPorcentaje: impuesto.codigoPorcentaje,
-                          tarifa: impuesto.tarifa,
-                          baseImponible:
-                              impuesto.baseImponible.toStringAsFixed(2),
-                          valor: impuesto.valor.toStringAsFixed(2));
-                    },
-                  ).toList());
-            },
-          ).toList(),
-          infoAdicional: [],
-          timestamp: '');
+      // await Future.wait(listaProductosConCantidad.map((producto) =>
+      //     ref.read(productosUseCaseProvider).updateStockProducto(
+      //           idProducto: producto.productoId,
+      //           stock: producto.cantidad.toString(),
+      //         )));
 
-      final nueva = facturaXML;
+      // await ref.read(ttsProvider.notifier).speak("Espera un momento, se está imprimiendo la factura");
 
-      final facturaResult =
-          await ref.read(createFacturaStateProvider(factura).future);
+      bytes += await generateInvoiceContent(
+          generator, factura, selectedClient!, empresa);
+      bytes += generator.cut();
+      await flutterThermalPrinterPlugin.printData(
+        Printer(
+          address: "1155",
+          connectionType: ConnectionType.USB,
+          isConnected: true,
+          name: "ICOD_Thermal_Printer",
+          productId: "30016",
+          vendorId: "1155",
+        ),
+        bytes,
+        longData: true,
+      );
 
-      if (facturaResult != null && facturaResult.uid.isNotEmpty) {
-        // await Future.wait(listaProductosConCantidad.map((producto) =>
-        //     ref.read(productosUseCaseProvider).updateStockProducto(
-        //           idProducto: producto.productoId,
-        //           stock: producto.cantidad.toString(),
-        //         )));
+      // Llamar a la función para enviar la notificación
+      await sendPaymentConfirmationNotification(
+        facturaId: '123',
+        empresaId: selectedEmpresaId ?? '',
+        pagoTotal: double.parse(totalPago),
+      );
 
-        // ref.read(incrementarSecuencialProvider(puntoEmisionId ?? ''));
+      ref.read(lastGeneratedSelectedIdClientProvider.notifier).state =
+          selectedClient;
 
-        detallesAsyncValue.when(
-          data: (detallesList) {
-            ref.read(lastGeneratedListaPagoProvider.notifier).state =
-                detallesList;
-          },
-          loading: () {
-            print('Cargando detalles...');
-          },
-          error: (error, stackTrace) {
-            print('Error al cargar detalles: $error');
-          },
-        );
+      await ref
+          .read(ttsProvider.notifier)
+          .speak("Porfavor, Pase a la caja 10 con tus productos.");
 
-        // await ref.read(ttsProvider.notifier).speak("Espera un momento, se está imprimiendo la factura");
+      _hideLoadingOverlay();
 
-        bytes += await generateInvoiceContent(
-            generator, facturaResult, selectedClient!, empresa);
-        bytes += generator.cut();
-        await flutterThermalPrinterPlugin.printData(
-          Printer(
-            address: "1155",
-            connectionType: ConnectionType.USB,
-            isConnected: true,
-            name: "ICOD_Thermal_Printer",
-            productId: "30016",
-            vendorId: "1155",
-          ),
-          bytes,
-          longData: true,
-        );
-
-        // Llamar a la función para enviar la notificación
-        await sendPaymentConfirmationNotification(
-          facturaId: facturaResult.numeroFactura,
-          empresaId: selectedEmpresaId ?? '',
-          pagoTotal: double.parse(totalPago.total),
-        );
-
-        ref.read(lastGeneratedFacturaProvider.notifier).state = facturaResult;
-        ref.read(lastGeneratedSelectedIdClientProvider.notifier).state =
-            selectedClient;
-        ref.read(lastGeneratedFacturaXMLProvider.notifier).state = facturaXML;
-
-        await ref
-            .read(ttsProvider.notifier)
-            .speak("Porfavor, Pase a la caja 10 con tus productos.");
-
-        _hideLoadingOverlay();
-
-        return true; // ✅ Éxito
-      } else {
-        debugPrint("❌ Error al generar la factura");
-        return false;
-      }
+      return true; // ✅ Éxito
     } catch (e) {
       debugPrint("❌ Error en confirmPayment: $e");
 
@@ -420,7 +306,7 @@ class ConfirmPaymentButtonState extends ConsumerState<ConfirmPaymentButton> {
     final totalImpuestos = ref.watch(totalImpuestosProvider);
     final impuestosByProducto = ref.watch(impuestosByProductoProvider);
     final formaPago = ref.watch(paymentStateNotifierProvider);
-    final totalPago = ref.watch(totalPagoProvider);
+    final totalPago = ref.watch(totalProductOrderProvider);
     final currentUserAsync = ref.watch(currentUserStateProvider);
 
     if (currentUserAsync.isLoading) {
@@ -456,7 +342,7 @@ class ConfirmPaymentButtonState extends ConsumerState<ConfirmPaymentButton> {
                 totalImpuestos,
                 impuestosByProducto,
                 formaPago,
-                totalPago,
+                totalPago.toString(),
                 currentUser.id,
               );
 

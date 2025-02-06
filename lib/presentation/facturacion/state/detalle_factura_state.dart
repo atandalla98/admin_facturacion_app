@@ -5,10 +5,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../domain/domain.dart';
-import '../../administrador/home/models/product_order.dart';
 import '../../administrador/home/models/producto_api_model.dart';
-import '../../administrador/home/service/plan_comercial_service.dart';
-import '../../administrador/home/utils/calcular_planes_productos.dart';
 import '../../administrador/home/widgets/detalle_pago/detalle_pago_modelo.dart';
 import '../../administrador/home/widgets/detalle_pago/detalle_pago_service.dart';
 
@@ -60,53 +57,26 @@ class CantidadesNotifier extends StateNotifier<Map<ProductoApiModel, int>> {
 }
 
 // Calculo totales por producto
-final calculoTotalesProvider =
-    FutureProvider.family<ProductOrder?, ProductoApiModel>(
-        (ref, producto) async {
-  final cantidad = ref.read(cantidadesProvider)[producto] ?? 1;
-  final productosYPlanes = ref.watch(productosFiltradosNotifierProvider);
+final calculoTotalesProvider = FutureProvider.family<DetallePagoModelo, ProductoApiModel>((ref, producto) async {
+  final cantidades = ref.watch(cantidadesProvider);
+  final cantidad = cantidades[producto] ?? 1;
 
-  // Verificamos si el estado está cargando o tiene error
-  if (productosYPlanes.isLoading || productosYPlanes.hasError) {
-    return null; // Puedes manejar esto mejor dependiendo de la UI
-  }
-
-  final List<PlanInfo> planInfos =
-      productosYPlanes.value?.planInfoMap[producto.idProducto] ?? [];
-
-  if (planInfos.isNotEmpty) {
-    return calcularPlanesProductos(
-        cantidad: cantidad, producto: producto, planInfos: planInfos);
-  }
-
-  return null; // Evita devolver un objeto vacío innecesario
+  return DetallePagoService.calcularTotales(ref, producto, cantidad);
 });
 
 
 // Detalles Pago
-final detallesPagoProvider = FutureProvider<List<ProductOrder>>((ref) async {
+final detallesPagoProvider = FutureProvider<List<DetallePagoModelo>>((ref) async {
   final productos = ref.watch(productosSeleccionadosProvider);
   final cantidades = ref.watch(cantidadesProvider);
 
-  final productosYPlanes = ref.watch(productosFiltradosNotifierProvider);
-
-
-
-  List<ProductOrder> detallesTotales = [];
+  List<DetallePagoModelo> detallesTotales = [];
 
   for (var producto in productos) {
     final cantidad = cantidades[producto] ?? 1;
 
-  final List<PlanInfo> planInfos =
-      productosYPlanes.value?.planInfoMap[producto.idProducto] ?? [];
     // Calcula los detalles usando el modelo DetallePagoModelo
-    // final detalleProducto = await DetallePagoService.calcularTotales(ref, producto, cantidad);
-    final detalleProducto = calcularPlanesProductos(
-          cantidad: cantidad,
-          planInfos: planInfos,
-          producto: producto,
-        );
-
+    final detalleProducto = await DetallePagoService.calcularTotales(ref, producto, cantidad);
     detallesTotales.add(detalleProducto);
   }
 
@@ -121,7 +91,7 @@ final impuestosByProductoProvider = StateProvider<List<ImpuestoModelo>>((ref) =>
 
 // Provider detalle total
 
-final totalPagoProvider = Provider<ProductOrder>((ref) {
+final totalPagoProvider = Provider<DetallePagoTotal>((ref) {
   final detalles = ref.watch(detallesPagoProvider).asData?.value ?? [];
 
   double subtotal = 0.0;
@@ -135,26 +105,26 @@ final totalPagoProvider = Provider<ProductOrder>((ref) {
   double total = 0.0;
 
   for (var detalle in detalles) {
-    subtotal += double.parse(detalle.subtotal ?? '0.0');
-    subtotalConIVA += double.parse(detalle.impuestos);
-    total += double.parse(detalle.total);
+    subtotal += detalle.subtotal;
+    subtotalConIVA += detalle.subtotalConIVA;
+    subtotalSinIVA += detalle.subtotalSinIVA;
+    pvpReal += detalle.pvpReal;
+    impuestoIVA += detalle.impuestoIVA;
+    impuestoICE += detalle.impuestoICE;
+    impuestoIRBPNR += detalle.impuestoIRBPNR;
+    totalImpuestos += detalle.totalImpuestos;
+
+    total += detalle.total;
   }
 
-  return ProductOrder(
-    bonificacionCaja: '0.0',
-    
-    cantidadCaja:   '0',
-    codigo: '',
-    costo: '0.0',
-    desc:   '0.0',
-    descVal: '0.0',
-    div:    '0.0',
-    impuestos: '0.0',
-    precioCaja: '0.0',
-    precioFinal: '0.0',
-    producto: '',
-    pvpr:   '0.0',
-    utilidad: '0.0',
+  return DetallePagoTotal(
+    subtotalConIVA: subtotalConIVA.toStringAsFixed(2),
+    subtotalSinIVA: subtotalSinIVA.toStringAsFixed(2),
+    pvpReal: pvpReal.toStringAsFixed(2),
+    impuestoIVA: impuestoIVA.toStringAsFixed(2),
+    impuestoICE: impuestoICE.toStringAsFixed(2),
+    impuestoIRBPNR: impuestoIRBPNR.toStringAsFixed(2),
+    totalImpuestos: totalImpuestos.toStringAsFixed(2),
     subtotal: subtotal.toStringAsFixed(2),
     total: total.toStringAsFixed(2),
   );

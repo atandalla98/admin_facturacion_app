@@ -236,9 +236,10 @@ class _HomePageState extends ConsumerState<HomePage> {
 
     final splashDelay = ref.watch(splashDelayProvider);
 
-    final productos = ref.watch(productoNotifierProvider);
+    // final productos = ref.watch(productoNotifierProvider);
+    final productos = ref.watch(productosApiProvider);
     // Si todavía está cargando o el retraso artificial está activo
-    if (currentUserAsync.isLoading || clientes.isLoading || splashDelay || productos.isLoading) {
+    if (currentUserAsync.isLoading || clientes.isLoading || splashDelay || productos.isNotEmpty) {
       // Configurar un retraso para ocultar el SplashScreen después de 2 segundos
       Future.delayed(const Duration(seconds: 2), () {
         if (!currentUserAsync.isLoading && !clientes.isLoading) {

@@ -179,7 +179,6 @@ class _HomePagePosState extends ConsumerState<HomePagePos> {
           return;
         }
 
-
         // **2. Iniciar sesión anónima**
 
         await ref.read(loginStateProvider.notifier).loginWithAnonymous();
@@ -430,7 +429,6 @@ class _HomePagePosState extends ConsumerState<HomePagePos> {
     final scannedState = ref.watch(scannedCodeAuthorizationProvider);
     final isValidating = ref.watch(validationStateProvider);
 
-    // Disparar la validación automáticamente si el código es válido
     // Disparar la validación automáticamente si el código es válido
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (scannedState.isValid && !isValidating) {

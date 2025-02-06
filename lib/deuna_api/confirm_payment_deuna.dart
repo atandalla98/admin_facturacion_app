@@ -1,4 +1,5 @@
 import 'package:admin_facturacion_app/presentation/administrador/home/models/empresa_info_api.dart';
+import 'package:admin_facturacion_app/presentation/administrador/home/models/product_order.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_thermal_printer/flutter_thermal_printer.dart';
@@ -24,6 +25,7 @@ import '../presentation/administrador/sucursal/state/sucursal_state.dart';
 import '../presentation/facturacion/facturacion_success.dart';
 import '../presentation/facturacion/state/comprobante_state.dart';
 import '../presentation/facturacion/state/detalle_factura_state.dart';
+import '../presentation/facturacion/state/detalle_product_order_state.dart';
 import '../presentation/facturacion/state/factura_state.dart';
 import '../presentation/facturacion/state/payment_state.dart';
 import '../presentation/facturacion/utils/calcular_digito_verificador.dart';
@@ -42,7 +44,7 @@ Future<void> confirmPaymentDeUna(
     List<TotalImpuestoModelo> totalImpuestos,
     List<ImpuestoModelo> impuestosByProducto,
     PaymentState formaPago,
-    DetallePagoTotal totalPago,
+    String  totalPago,
     String user) async {
   try {
     final flutterThermalPrinterPlugin = FlutterThermalPrinter.instance;
@@ -134,19 +136,8 @@ Future<void> confirmPaymentDeUna(
 
     final claveAccesoFinal = comprobanteFinal.generarClaveAcceso();
 
-    final detallesAsyncValue = ref.watch(detallesPagoProvider);
-    List<DetallePagoModelo> detallesPago = [];
-    detallesAsyncValue.when(
-      data: (detallesList) {
-        detallesPago = detallesList;
-      },
-      loading: () {
-        print('Cargando detalles...');
-      },
-      error: (error, stackTrace) {
-        print('Error al cargar detalles: $error');
-      },
-    );
+    final detallesAsyncValue = ref.watch(productOrderListProvider);
+    List<ProductOrder> detallesPago = detallesAsyncValue;
 
     final FacturaDataModel factura = FacturaDataModel(
       uid: '',
@@ -160,15 +151,15 @@ Future<void> confirmPaymentDeUna(
       idUsuario: user,
       idCliente: selectedClient?.uid ?? '',
       listaProductosConCantidad: listaProductosConCantidad,
-      subtotalConIVA: totales.subtotalConIVA,
-      subtotalSinIVA: totales.subtotalSinIVA,
-      impuestoICE: totales.impuestoICE,
-      impuestoIRBPNR: totales.impuestoIRBPNR,
-      impuestoIVA: totales.impuestoIVA,
-      pvpReal: totales.pvpReal,
-      totalImpuestos: totales.totalImpuestos,
+      subtotalConIVA: 'totales.subtotalConIVA',
+      subtotalSinIVA: 'totales.subtotalSinIVA',
+      impuestoICE: 'totales.impuestoICE',
+      impuestoIRBPNR: 'totales.impuestoIRBPNR',
+      impuestoIVA: 'totales.impuestoIVA',
+      pvpReal: 'totales.pvpReal',
+      totalImpuestos: 'totales.totalImpuestos',
       total: totales.total,
-      detallesPago: detallesPago,
+      detallesPago: [],
       isEnabled: true,
       timestamp: DateTime.now(),
     );
@@ -212,12 +203,12 @@ Future<void> confirmPaymentDeUna(
               },
             ).toList(),
             propina: '',
-            importeTotal: totalPago.total,
+            importeTotal: totalPago,
             moneda: 'DOLAR',
             pagos: [
               Pago(
                   formaPago: formaPago.codigo ?? '',
-                  total: totalPago.total,
+                  total: totalPago,
                   plazo: '1',
                   unidadTiempo: '30'),
             ],
@@ -267,18 +258,8 @@ Future<void> confirmPaymentDeUna(
 
       ref.read(incrementarSecuencialProvider(puntoEmisionId ?? ''));
 
-      detallesAsyncValue.when(
-        data: (detallesList) {
           ref.read(lastGeneratedListaPagoProvider.notifier).state =
-              detallesList;
-        },
-        loading: () {
-          print('Cargando detalles...');
-        },
-        error: (error, stackTrace) {
-          print('Error al cargar detalles: $error');
-        },
-      );
+              detallesAsyncValue;
 
       bytes += await generateInvoiceContent(
           generator, facturaResult, selectedClient!, empresa);
@@ -299,7 +280,7 @@ Future<void> confirmPaymentDeUna(
       await sendPaymentConfirmationNotification(
         facturaId: facturaResult.numeroFactura,
         empresaId: selectedEmpresaId ?? '',
-        pagoTotal: double.parse(totalPago.total),
+        pagoTotal: double.parse(totalPago),
       );
 
       resetProviders(ref);

@@ -10,6 +10,7 @@ import '../administrador/settingsSRI/models/forma_pago.dart';
 import '../administrador/settingsSRI/providers/forma_pago_state.dart';
 import '../administrador/home/widgets/home_cliente_selector.dart';
 import 'state/detalle_factura_state.dart';
+import 'state/detalle_product_order_state.dart';
 import 'state/payment_state.dart';
 import 'widgets/card_detalle_by_producto.dart';
 import 'widgets/confirm_payment_button.dart';
@@ -495,7 +496,7 @@ class BuildTotal extends ConsumerWidget {
   @override
   Widget build(BuildContext context, ref) {
     final productosSeleccionados = ref.watch(productosSeleccionadosProvider);
-    final total = ref.watch(totalPagoProvider);
+    final total = ref.watch(totalProductOrderProvider);
 
     return SizedBox(
       height: ScreenSize.height(context) * 0.18,
@@ -521,11 +522,11 @@ class BuildTotal extends ConsumerWidget {
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 8), // Espaciado entre elementos
-              _buildDetailRow(context, 'Subtotal', total.subtotal),
-              _buildDetailRow(context, 'IVA', total.impuestoIVA),
-              if (double.parse(total.impuestoICE) > 0)
-                _buildDetailRow(context, 'ICE ', total.impuestoICE),
-              _buildDetailRow(context, 'Total a Pagar', total.total),
+              _buildDetailRow(context, 'Subtotal', total.toString()),
+              _buildDetailRow(context, 'IVA', total.toString()),
+              // if (double.parse(total.impuestoICE) > 0)
+              //   _buildDetailRow(context, 'ICE ', total.impuestoICE),
+              _buildDetailRow(context, 'Total a Pagar', total.toString()),
               // const SizedBox(height: 8),
               // InkWell(
               //   onTap: () {

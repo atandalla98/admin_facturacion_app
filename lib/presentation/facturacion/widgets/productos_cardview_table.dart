@@ -6,11 +6,9 @@ import 'package:lottie/lottie.dart';
 
 import '../../../core/design/screens.dart';
 import '../../../domain/domain.dart';
-import '../../administrador/home/models/product_order.dart';
-import '../../administrador/home/service/plan_comercial_service.dart';
-import '../../administrador/home/utils/calcular_planes_productos.dart';
 import '../../administrador/home/widgets/home_pos_stock_alerta.dart';
 import '../state/detalle_factura_state.dart';
+import '../state/detalle_product_order_state.dart';
 import 'dialogo_eliminar_producto.dart';
 
 int obtenerStockSeguro(ProductoApiModel producto) {
@@ -39,116 +37,83 @@ class ProductosCardViewTableState
     extends ConsumerState<ProductosCardViewTable> {
   @override
   Widget build(BuildContext context) {
-// Provider que trae TODOS los productos y planes (con su mapa)
-    final productosYPlanesState = ref.watch(productosFiltradosNotifierProvider);
     final productosSeleccionados = ref.watch(productosSeleccionadosProvider);
     final cantidades = ref.watch(cantidadesProvider);
+    final productOrders = ref.watch(productOrderListProvider);
 
     final productosConStock = productosSeleccionados
         .where((producto) => obtenerStockSeguro(producto) > 0)
         .toList();
 
-    return productosYPlanesState.when(
-      data: (data) {
-        return productosConStock.isNotEmpty
-            ? SingleChildScrollView(
-                scrollDirection: Axis.vertical,
-                child: Column(
-                  children: [
-                    Container(
-                      decoration: BoxDecoration(
-                        color: const Color.fromARGB(255, 255, 255, 255)
-                            .withOpacity(0.1),
-                      ),
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(10),
-                      child: Center(
-                        child: Text(
-                          'Tus Productos',
-                          style: context.typography.headlineMedium?.copyWith(
-                            fontWeight: FontWeight.bold,
-                            fontSize: ScreenSize.isMobile(context)
-                                ? MediaQuery.of(context).size.width * 0.01
-                                : ScreenSize.isTablet(context)
-                                    ? MediaQuery.of(context).size.width * 0.025
-                                    : MediaQuery.of(context).size.width * 0.025,
-                          ),
-                        ),
+    return productosConStock.isNotEmpty
+        ? SingleChildScrollView(
+            scrollDirection: Axis.vertical,
+            child: Column(
+              children: [
+                Container(
+                  decoration: BoxDecoration(
+                    color: const Color.fromARGB(255, 255, 255, 255)
+                        .withOpacity(0.1),
+                  ),
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(10),
+                  child: Center(
+                    child: Text(
+                      'Tus Productos',
+                      style: context.typography.headlineMedium?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        fontSize: ScreenSize.isMobile(context)
+                            ? MediaQuery.of(context).size.width * 0.01
+                            : ScreenSize.isTablet(context)
+                                ? MediaQuery.of(context).size.width * 0.025
+                                : MediaQuery.of(context).size.width * 0.025,
                       ),
                     ),
-                    SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: SizedBox(
-                        width: MediaQuery.of(context).size.width *
-                            (ScreenSize.isMobile(context)
-                                ? 1.2
-                                : ScreenSize.isTablet(context)
-                                    ? 1.0
-                                    : 0.8),
-                        child: Column(
+                  ),
+                ),
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: SizedBox(
+                    width: MediaQuery.of(context).size.width *
+                        (ScreenSize.isMobile(context)
+                            ? 1.2
+                            : ScreenSize.isTablet(context)
+                                ? 1.0
+                                : 0.8),
+                    child: Column(
+                      children: [
+                        Table(
+                          defaultVerticalAlignment:
+                              TableCellVerticalAlignment.middle,
+                          columnWidths: _getColumnWidths(context),
                           children: [
-                            Table(
-                              defaultVerticalAlignment:
-                                  TableCellVerticalAlignment.middle,
-                              columnWidths: _getColumnWidths(context),
-                              children: [
-                                _buildTableHeader(context),
-                                // Para cada producto en stock se consulta si tiene plan.
-                                ...productosConStock.map((producto) {
-                                  // Determina si el producto tiene descuento (plan) usando el mapa.
-                                  final bool tienePlan = data
-                                          .planInfoMap[producto.idProducto]
-                                          ?.isNotEmpty ??
-                                      false;
-
-                                  final calculoTotales = ref
-                                      .watch(calculoTotalesProvider(producto));
-
-                                  return calculoTotales.when(
-                                    data: (detalle) {
-                                      return _buildTableRow(
-                                        context,
-                                        producto,
-                                        cantidades[producto] ?? 1,
-                                        detalle?.total ?? '0',
-                                        tienePlan,
-                                      );
-                                    },
-                                    loading: () {
-                                      return _buildTableRow(
-                                        context,
-                                        producto,
-                                        cantidades[producto] ?? 1,
-                                        'Cargando...',
-                                        tienePlan,
-                                      );
-                                    },
-                                    error: (error, stack) {
-                                      return _buildTableRow(
-                                        context,
-                                        producto,
-                                        cantidades[producto] ?? 1,
-                                        'Error',
-                                        tienePlan,
-                                      );
-                                    },
-                                  );
-                                }),
-                              ],
-                            ),
+                            _buildTableHeader(context),
+                            ...productosConStock.map((producto) {
+                              final index =
+                                  productosSeleccionados.indexOf(producto);
+                              // Verificamos si hay datos suficientes en `productOrders`
+                              final productOrder =
+                                  (index != -1 && index < productOrders.length)
+                                      ? productOrders[index]
+                                      : null;
+                              final total = double.parse(productOrder?.total.toString() ?? '0');
+                              return _buildTableRow(
+                                context,
+                                producto,
+                                cantidades[producto] ?? 1,
+                                total.toStringAsFixed(2) ?? '0' // Evita acceder a null
+                              );
+                            }),
                           ],
                         ),
-                      ),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
-              )
-            : _buildEmptyState(context);
-      },
-      loading: () => _buildEmptyState(context),
-      error: (error, stack) =>
-          Center(child: Text("Error al cargar productos: $error")),
-    );
+              ],
+            ),
+          )
+        : _buildEmptyState(context);
   }
 
   Map<int, TableColumnWidth> _getColumnWidths(BuildContext context) {
@@ -213,7 +178,7 @@ class ProductosCardViewTableState
   }
 
   TableRow _buildTableRow(BuildContext context, ProductoApiModel producto,
-      int cantidad, String total, bool tienePlan,) {
+      int cantidad, String total) {
     return TableRow(
       decoration: BoxDecoration(
         color: context.theme.colorScheme.onInverseSurface,
@@ -231,10 +196,10 @@ class ProductosCardViewTableState
             overflow: TextOverflow.ellipsis,
           ),
         ),
-        Center(child: _buildQuantitySelector(context, producto, cantidad, tienePlan)),
+        Center(child: _buildQuantitySelector(context, producto, cantidad)),
         Center(
           child: Text(
-            '\$${producto.preciosAgencias.first.precio}',
+            '\$${double.parse(producto.preciosAgencias.first.precio).toStringAsFixed(2)}',
             style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                   color: context.theme.colorScheme.onSurface,
                   fontSize: MediaQuery.of(context).size.width * 0.025,
@@ -242,16 +207,7 @@ class ProductosCardViewTableState
           ),
         ),
         Center(
-          child: total == 'Cargando...' || total == 'Error'
-              ? Text(
-                  total,
-                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: context.theme.colorScheme.onSurface,
-                        fontSize: MediaQuery.of(context).size.width * 0.025,
-                      ),
-                )
-              : Text(
+          child: Text(
                   '\$${total}',
                   style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                         fontWeight: FontWeight.bold,
@@ -260,13 +216,12 @@ class ProductosCardViewTableState
                       ),
                 ),
         ),
-        
-      ],
+      ], 
     );
   }
 
   Widget _buildQuantitySelector(
-      BuildContext context, ProductoApiModel producto, int cantidad, bool tienePlan) {
+      BuildContext context, ProductoApiModel producto, int cantidad) {
     final int stockProducto = obtenerStockSeguro(producto);
     final bool esServicio = producto.tipoProducto == "SERVICIO";
 
@@ -296,52 +251,6 @@ class ProductosCardViewTableState
               child: Center(
                 child: Icon(
                   Icons.delete_rounded,
-                  color: context.theme.colorScheme.surface,
-                  size: ScreenSize.height(context) * 0.018,
-                ),
-              ),
-            ),
-          ),
-
-          const SizedBox(width: 10),
-          // Botón para disminuir la cantidad
-          
-          if (tienePlan)
-          InkWell(
-           onTap: () {
-              // Usamos el provider de productos y planes para obtener el planInfoMap.
-              final productosYPlanes =
-                  ref.read(productosFiltradosNotifierProvider);
-              // Si el provider ya tiene data, procedemos.
-              productosYPlanes.whenData((data) {
-                final List<PlanInfo> planInfos =
-                    data.planInfoMap[producto.idProducto] ?? [];
-                if (planInfos.isNotEmpty) {
-                  final order = calcularPlanesProductos(
-                    cantidad: cantidad,
-                    planInfos: planInfos,
-                    producto: producto,
-                  );
-                  showOrderDialog(context, order);
-                  // _mostrarPlanesDialog(context, producto, planInfos);
-                } else {
-                  // Opcional: mostrar un mensaje si no hay planes
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text("Este producto no tiene planes asignados.")),
-                  );
-                }
-              });
-            },
-            child: Container(
-              width: ScreenSize.height(context) * 0.03,
-              height: ScreenSize.height(context) * 0.03,
-              decoration: BoxDecoration(
-                color: Colors.orange,
-                borderRadius: const BorderRadius.all(Radius.circular(8)),
-              ),
-              child: Center(
-                child: Icon(
-                  Icons.card_giftcard_rounded,
                   color: context.theme.colorScheme.surface,
                   size: ScreenSize.height(context) * 0.018,
                 ),
@@ -424,125 +333,6 @@ class ProductosCardViewTableState
       ),
     );
   }
-
-  // Función que muestra el diálogo con la información de la orden
-void showOrderDialog(BuildContext context, ProductOrder order) {
-  showDialog(
-    context: context,
-    builder: (BuildContext context) {
-      return Dialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8),
-        ),
-        child: Container(
-          padding: const EdgeInsets.all(16.0),
-          // Usamos SingleChildScrollView en caso de que la información sea extensa
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text("Código: ${order.codigo}",
-                    style: const TextStyle(fontWeight: FontWeight.bold)),
-                const SizedBox(height: 8),
-                Text("Producto: ${order.producto}"),
-                const SizedBox(height: 8),
-                Text("Cantidad por Caja: ${order.cantidadCaja}"),
-                const SizedBox(height: 8),
-                if (order.bonificacionCaja != null)
-                  Text("Bonificación Caja: ${order.bonificacionCaja}"),
-                const SizedBox(height: 8),
-                Text("Precio Caja: ${order.precioCaja}"),
-                const SizedBox(height: 8),
-                Text("Precio Final: ${order.precioFinal}"),
-                const SizedBox(height: 8),
-                Text("Descuento: ${order.desc}"),
-                const SizedBox(height: 8),
-                Text("Valor Descuento: ${order.descVal}"),
-                const SizedBox(height: 8),
-                Text("Impuestos: ${order.impuestos}"),
-                const SizedBox(height: 8),
-                Text("Subtotal: ${order.subtotal}"),
-                const SizedBox(height: 8),
-                Text("Total: ${order.total}"),
-                const SizedBox(height: 8),
-                Text("Costo: ${order.costo}"),
-                const SizedBox(height: 8),
-                Text("Utilidad: ${order.utilidad}"),
-                const SizedBox(height: 8),
-                Text("Divisa: ${order.div}"),
-                const SizedBox(height: 8),
-                Text("PVPR: ${order.pvpr}"),
-                const SizedBox(height: 16),
-                // Botón para cerrar el diálogo
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: TextButton(
-                    onPressed: () {
-                      Navigator.of(context).pop();
-                    },
-                    child: const Text("Cerrar"),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
-    },
-  );
-}
-
-   /// Función que muestra un diálogo con los planes asociados al producto.
-  void _mostrarPlanesDialog(BuildContext context, ProductoApiModel producto, List<PlanInfo> planInfos) {
-    showDialog(
-      context: context,
-      builder: (context) {
-        return AlertDialog(
-          title: Text("Planes para ${producto.nombre}"),
-          content: SingleChildScrollView(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: planInfos.map((planInfo) {
-                return Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 4.0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        "Cabecera: ${planInfo.cabeceraNombre}",
-                        style: const TextStyle(fontWeight: FontWeight.bold),
-                      ),
-                      const SizedBox(height: 4),
-                      ...planInfo.promociones.map((promo) {
-                        return Padding(
-                          padding: const EdgeInsets.only(left: 8.0, bottom: 4.0),
-                          child: Text(
-                            "Promoción: ${promo.tipoPromocionProducto} - Precio: ${promo.precioPromocionProducto}",
-                            style: const TextStyle(fontSize: 12),
-                          ),
-                        );
-                      }).toList(),
-                      const Divider(),
-                    ],
-                  ),
-                );
-              }).toList(),
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text("Cerrar"),
-            ),
-          ],
-        );
-      },
-    );
-  }
-
-
-  
 
   Widget _buildEmptyState(BuildContext context) {
     return Container(

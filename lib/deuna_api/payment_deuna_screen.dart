@@ -2,6 +2,7 @@
 import 'dart:convert';
 
 import 'package:admin_facturacion_app/core/common/common.dart';
+import 'package:admin_facturacion_app/presentation/facturacion/state/detalle_product_order_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_thermal_printer/flutter_thermal_printer.dart';
@@ -171,7 +172,7 @@ class PaymentDeunaScreenState extends ConsumerState<PaymentDeunaScreen>
     final totalImpuestos = ref.watch(totalImpuestosProvider);
     final impuestosByProducto = ref.watch(impuestosByProductoProvider);
     final formaPago = ref.watch(paymentStateNotifierProvider);
-    final totalPago = ref.watch(totalPagoProvider);
+    final totalPago = ref.watch(totalProductOrderProvider);
     final currentUserAsync = ref.watch(currentUserStateProvider);
 final empresa = ref.watch(empresaProvider);
 
@@ -216,7 +217,7 @@ final empresa = ref.watch(empresaProvider);
         totalImpuestos,
         impuestosByProducto,
         formaPago,
-        totalPago,
+        totalPago.toString(),
         currentUser.id,
       );
     } catch (e) {
