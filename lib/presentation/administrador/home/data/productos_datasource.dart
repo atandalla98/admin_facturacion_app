@@ -193,7 +193,9 @@ Map<String, dynamic> _obtenerCamposModificados(
 
 Future<List<ProductoApiModel>> getProductosFromRealtimeDB() async {
   try {
-    final databaseRef = FirebaseDatabase.instance.ref("productos/agencia37");
+
+    const idAgencia = '37';
+    final databaseRef = FirebaseDatabase.instance.ref("productos/agencia$idAgencia");
     final snapshot = await databaseRef.get();
 
     if (!snapshot.exists) {
