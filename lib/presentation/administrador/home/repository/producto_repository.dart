@@ -1,7 +1,8 @@
-import 'package:admin_facturacion_app/presentation/administrador/home/models/producto_api_model.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/productos_datasource.dart';
+import '../models/producto_api_model.dart';
 
 
 class ProductoRepository {
@@ -15,7 +16,7 @@ class ProductoRepository {
   }
 
   Future<List<ProductoApiModel>> getProductos() {
-    return dataSource.getProductosFromFirestore();
+    return dataSource.getProductosFromRealtimeDB();
   }
 
   Stream<List<ProductoApiModel>> productosStream() {

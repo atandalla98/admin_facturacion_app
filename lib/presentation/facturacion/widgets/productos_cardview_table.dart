@@ -1,11 +1,9 @@
 import 'package:admin_facturacion_app/core/core.dart';
-import 'package:admin_facturacion_app/presentation/administrador/home/models/producto_api_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lottie/lottie.dart';
 
-import '../../../core/design/screens.dart';
-import '../../../domain/domain.dart';
+import '../../administrador/home/models/producto_api_model.dart';
 import '../../administrador/home/widgets/home_pos_stock_alerta.dart';
 import '../state/detalle_factura_state.dart';
 import '../state/detalle_product_order_state.dart';
@@ -17,8 +15,8 @@ int obtenerStockSeguro(ProductoApiModel producto) {
   }
 
   // Verifica si hay datos en stockAgencias antes de acceder
-  if (producto.stockAgencias.isNotEmpty) {
-    return double.tryParse(producto.stockAgencias.first.stockDisponible)
+  if (producto.stockAgencias.stockDisponible.isNotEmpty) {
+    return double.tryParse(producto.stockAgencias.stockDisponible)
             ?.toInt() ??
         0;
   }
@@ -129,7 +127,7 @@ class ProductosCardViewTableState
         0: const FlexColumnWidth(2.2),
         1: const FlexColumnWidth(2),
         2: const FlexColumnWidth(1),
-        3: const FlexColumnWidth(1),
+        3: const FlexColumnWidth(1.2),
       };
     } else {
       return {
@@ -199,7 +197,7 @@ class ProductosCardViewTableState
         Center(child: _buildQuantitySelector(context, producto, cantidad)),
         Center(
           child: Text(
-            '\$${double.parse(producto.preciosAgencias.first.precio).toStringAsFixed(2)}',
+            '\$${double.parse(producto.preciosAgencias.precio).toStringAsFixed(2)}',
             style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                   color: context.theme.colorScheme.onSurface,
                   fontSize: MediaQuery.of(context).size.width * 0.025,

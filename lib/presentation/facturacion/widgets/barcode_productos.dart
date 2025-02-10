@@ -6,7 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../administrador/home/data/productos_datasource.dart';
 import '../../administrador/home/models/producto_api_model.dart';
-import '../../administrador/home/service/producto_service.dart';
+
 import '../../administrador/home/state/home_state.dart';
 import '../state/detalle_factura_state.dart';
 
@@ -38,8 +38,8 @@ Future<void> scanBarcodeProductos(WidgetRef ref, BuildContext context) async {
       final producto = ProductoApiModel.fromJson(productoDataModel);
 
       // ✅ Verificar stock antes de agregar
-      final int stockProducto = producto.stockAgencias.isNotEmpty
-          ? int.tryParse(producto.stockAgencias[0].stockDisponible) ?? 0
+      final int stockProducto = producto.stockAgencias.stockDisponible.isNotEmpty
+          ? int.tryParse(producto.stockAgencias.stockDisponible) ?? 0
           : 0;
 
       if (stockProducto > 0) {

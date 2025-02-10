@@ -6,18 +6,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_thermal_printer/flutter_thermal_printer.dart';
 import 'package:flutter_thermal_printer/utils/printer.dart';
-import 'package:go_router/go_router.dart';
 
 import 'package:lottie/lottie.dart';
 import '../../../data/data.dart';
 import '../../../data/models/factura/producto_factura.dart';
 import '../../../domain/domain.dart';
 import '../../../print_screen.dart';
-import '../../administrador/empresa/state/empresa_state.dart';
 import '../../administrador/home/models/product_order.dart';
 import '../../administrador/home/models/producto_api_model.dart';
 import '../../administrador/home/state/home_text_to_speech_provider.dart';
-import '../../administrador/home/widgets/detalle_pago/detalle_pago_modelo.dart';
 import '../../administrador/home/widgets/home_input_buscar_producto.dart';
 import '../../administrador/profile/state/profile_state.dart';
 import '../../administrador/settings/widgets/tipo_ambiente_selector.dart';
@@ -29,7 +26,6 @@ import '../../administrador/home/state/home_state.dart';
 import '../../administrador/home/widgets/detalle_pago/detalle_pago_service.dart';
 import '../../administrador/home/widgets/home_cliente_selector.dart';
 import '../../administrador/settingsSRI/models/comprobante_electronico.dart';
-import '../../administrador/sucursal/state/sucursal_state.dart';
 import '../../shared/shared.dart';
 import '../facturacion_success.dart';
 import '../state/comprobante_state.dart';
@@ -40,7 +36,6 @@ import '../state/payment_state.dart';
 import '../utils/calcular_digito_verificador.dart';
 import '../utils/obtener_fecha_formato.dart';
 import '../utils/send_payment_notification.dart';
-import '../xml/xml_factura.dart';
 
 class ConfirmPaymentButton extends ConsumerStatefulWidget {
   final Cliente? selectedClient;
@@ -131,40 +126,13 @@ class ConfirmPaymentButtonState extends ConsumerState<ConfirmPaymentButton> {
 
       final partes = secuencialFactura.split('-');
       final serie = '${partes[0]}${partes[1]}';
-      final establecimiento = serie.substring(0, 3);
-      final puntoEmision = serie.substring(3, 6);
       final numeroComprobante = partes[2];
 
-      final totales = ref.watch(totalPagoProvider);
-      final subtotalSinImpuestos = totales.pvpReal;
-      final puntoEmisionId = ref.watch(selectedPuntoEmisionProvider);
+      final totales = ref.watch(totalProductOrderProvider);
       final selectedEmpresaId = ref.watch(selectedEmpresaProvider);
       final String fechaFormateada = obtenerFechaFormatoDDMMAAAA();
 
-      final isContribuyenteEspecial =
-          empresa.llevarContabilidad == true ? 'SI' : 'NO';
-
       final selectedClient = ref.watch(selectedClientProvider);
-
-      // Convertir totalImpuestos y impuestosByProducto
-      final List<TotalImpuestoModelo> listaImpuestos = totalImpuestos
-          .map((impuesto) => TotalImpuestoModelo(
-                sriCodigo: impuesto.sriCodigo,
-                codigoPorcentaje: impuesto.codigoPorcentaje,
-                baseImponible: impuesto.baseImponible,
-                valor: impuesto.valor,
-              ))
-          .toList();
-
-      final List<ImpuestoModelo> listaImpuestosByProducto = impuestosByProducto
-          .map((impuesto) => ImpuestoModelo(
-                sriCodigo: impuesto.sriCodigo,
-                tarifa: impuesto.tarifa,
-                codigoPorcentaje: impuesto.codigoPorcentaje,
-                baseImponible: impuesto.baseImponible,
-                valor: impuesto.valor,
-              ))
-          .toList();
 
       final tipoComprobante = ref.watch(tipoComprobanteProvider);
       final codigoNumerico = ref.watch(selectedCodigoNumericoProvider);
@@ -177,7 +145,7 @@ class ConfirmPaymentButtonState extends ConsumerState<ConfirmPaymentButton> {
         return ProductoFacturaDataModel(
           productoId: producto.idProducto,
           codigo: producto.codigoFranquicia,
-          precioUnitario: double.parse(producto.preciosAgencias.first.precio),
+          precioUnitario: double.parse(producto.preciosAgencias.precio),
           nombre: producto.nombre,
           cantidad: cantidad,
         );
@@ -227,13 +195,13 @@ class ConfirmPaymentButtonState extends ConsumerState<ConfirmPaymentButton> {
         idUsuario: user,
         idCliente: selectedClient?.uid ?? '',
         listaProductosConCantidad: listaProductosConCantidad,
-        subtotalConIVA: 'totales.costo',
-        subtotalSinIVA: 'totales.costo',
-        impuestoICE: 'totales.costo',
-        impuestoIRBPNR: 'totales.costo',
-        impuestoIVA: 'totales.costo',
-        pvpReal: 'totales.pvpr',
-        totalImpuestos: 'totales.impuestos',
+        subtotalConIVA: totales.subtotal,
+        subtotalSinIVA: totales.subtotal,
+        impuestoICE: totales.impuestos,
+        impuestoIRBPNR: totales.impuestos,
+        impuestoIVA: totales.impuestos,
+        pvpReal: totales.pvpr,
+        totalImpuestos: totales.impuestos,
         total: totales.total,
         detallesPago: [],
         isEnabled: true,
@@ -285,15 +253,6 @@ class ConfirmPaymentButtonState extends ConsumerState<ConfirmPaymentButton> {
       debugPrint("❌ Error en confirmPayment: $e");
 
       return false;
-      // } finally {
-      //   _hideLoadingOverlay();
-      //   AppRouter.go(context, RouterNames.facturacionSuccess);
-      //   await ref
-      //       .read(ttsProvider.notifier)
-      //       .speak("Porfavor, Pasa a la caja 10 con tus productos.");
-
-      //   // Navigator.of(context).pop();
-      // }
     }
   }
 

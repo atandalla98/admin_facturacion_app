@@ -96,7 +96,7 @@ class _HomePagePosState extends ConsumerState<HomePagePos> {
   }
 
   void _showErrorMessage(String message) {
-    showErrorMessage(context, message); 
+    showErrorMessage(context, message);
   }
 
   Future<void> _validarPuntoEmision(
@@ -374,6 +374,32 @@ class _HomePagePosState extends ConsumerState<HomePagePos> {
                         mainAxisAlignment: MainAxisAlignment.center,
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
+                          IconButton(
+                              onPressed: () async {
+                                await ref
+                                    .read(
+                                        planComercialNotifierProvider.notifier)
+                                    .fetchAndSavePlanesComerciales();
+                              },
+                              icon: Icon(Icons.precision_manufacturing)),
+                          IconButton(
+                              onPressed: () async {
+                                await ref
+                                    .read(
+                                        planComercialNotifierProvider.notifier)
+                                    .fetchAndSavePlanesComerciales();
+                              },
+                              icon: Icon(Icons.abc)),
+                          IconButton(
+                              onPressed: () async {
+                                await ref
+                                    .read(productoNotifierProvider.notifier)
+                                    .fetchAndSaveProductos();
+                              },
+                              icon: Icon(
+                                Icons.production_quantity_limits_outlined,
+                                size: 30,
+                              )),
                           Text(
                             'Escanea aquí',
                             style: TextStyle(

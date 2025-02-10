@@ -336,7 +336,7 @@ class PromocionProducto {
     String precioPromocionProducto;
     dynamic cantidadPromocionProducto;
     String tipoPromocionProducto;
-    int cantidadBonificacionPromocionProducto;
+    dynamic cantidadBonificacionPromocionProducto;
     dynamic porcentajeDescuentoPromocionProducto;
     String utilidadPromocionProducto;
     dynamic precioUnitarioPromocionProducto;
@@ -363,7 +363,7 @@ class PromocionProducto {
         String? precioPromocionProducto,
         dynamic cantidadPromocionProducto,
         String? tipoPromocionProducto,
-        int? cantidadBonificacionPromocionProducto,
+        dynamic cantidadBonificacionPromocionProducto,
         dynamic porcentajeDescuentoPromocionProducto,
         String? utilidadPromocionProducto,
         dynamic precioUnitarioPromocionProducto,

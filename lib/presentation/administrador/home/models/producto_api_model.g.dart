@@ -13,15 +13,11 @@ ProductoApiModel _$ProductoApiModelFromJson(Map<String, dynamic> json) =>
       codigoFranquicia: json['codigoFranquicia'] as String,
       nombre: json['nombre'] as String,
       observacion: json['observacion'] as String,
-      preciosAgencias: (json['preciosAgencias'] as List<dynamic>)
-          .map((e) => ProductPriceAgency.fromJson(e as Map<String, dynamic>))
-          .toList(),
-      stockAgencias: (json['stockAgencias'] as List<dynamic>)
-          .map((e) => ProductStockAgency.fromJson(e as Map<String, dynamic>))
-          .toList(),
-      impuestos: (json['impuestos'] as List<dynamic>)
-          .map((e) => ProductTax.fromJson(e as Map<String, dynamic>))
-          .toList(),
+      preciosAgencias: ProductPriceAgency.fromJson(
+          json['preciosAgencias'] as Map<String, dynamic>),
+      stockAgencias: ProductStockAgency.fromJson(
+          json['stockAgencias'] as Map<String, dynamic>),
+      impuestos: ProductTax.fromJson(json['impuestos'] as Map<String, dynamic>),
       tipoProducto: json['tipoProducto'] as String,
       timestamp: TimestampConverter.fromJson(json['timestamp'] as Timestamp),
       cantidadDivisible: json['cantidadDivisible'] as String,
@@ -34,10 +30,9 @@ Map<String, dynamic> _$ProductoApiModelToJson(ProductoApiModel instance) =>
       'nombre': instance.nombre,
       'observacion': instance.observacion,
       'cantidadDivisible': instance.cantidadDivisible,
-      'preciosAgencias':
-          instance.preciosAgencias.map((e) => e.toJson()).toList(),
-      'stockAgencias': instance.stockAgencias.map((e) => e.toJson()).toList(),
-      'impuestos': instance.impuestos.map((e) => e.toJson()).toList(),
+      'preciosAgencias': instance.preciosAgencias.toJson(),
+      'stockAgencias': instance.stockAgencias.toJson(),
+      'impuestos': instance.impuestos.toJson(),
       'tipoProducto': instance.tipoProducto,
       'timestamp': TimestampConverter.toJson(instance.timestamp),
     };

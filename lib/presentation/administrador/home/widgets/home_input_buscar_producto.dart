@@ -1,16 +1,10 @@
 import 'package:admin_facturacion_app/core/core.dart';
-import 'package:admin_facturacion_app/core/design/context_helper.dart';
-import 'package:admin_facturacion_app/core/routing/router.dart';
-import 'package:barcode_scan2/barcode_scan2.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import '../../../../domain/entity/entity.dart';
 import '../../../facturacion/state/detalle_factura_state.dart';
-import '../../../facturacion/widgets/planes_comerciales_bottom_sheet.dart';
 import '../../../facturacion/widgets/productos_filtrados_bottom_sheet.dart';
-import '../../../facturacion/widgets/widgets.dart';
 import '../../productos/state/producto_state.dart';
 import '../models/producto_api_model.dart';
 import '../state/home_state.dart';
@@ -20,238 +14,6 @@ import 'home_productos_resultados.dart';
 
 final showNoResultsProvider = StateProvider<bool>((ref) => false);
 final showTextFieldProvider = StateProvider<bool>((ref) => false);
-
-// final showInputFieldProvider = StateProvider<bool>((ref) => false);
-
-// class HomeInputBuscarProducto extends ConsumerWidget {
-//   final TextEditingController codigoController = TextEditingController();
-//   final FocusNode textFieldFocusNode = FocusNode();
-//   final FocusNode rawKeyboardFocusNode = FocusNode();
-//   final StringBuffer inputBuffer = StringBuffer();
-
-//   HomeInputBuscarProducto({super.key});
-
-//   void clearTextField(WidgetRef ref) {
-//     codigoController.clear();
-//     ref.read(searchProductoQueryProvider.notifier).state = ''; // Limpiar consulta
-//     ref.read(showNoResultsProvider.notifier).state = false; // Ocultar "No hay resultados"
-//     ref.read(showProductosResultadosProvider.notifier).state = false; // Ocultar resultados
-//   }
-
-//   @override
-//   Widget build(BuildContext context, WidgetRef ref) {
-//     final showInputField = ref.watch(showInputFieldProvider);
-//     final query = ref.watch(searchProductoQueryProvider); // Consulta actual
-//     final filteredProductos = ref.watch(filteredProductoProvider); // Productos filtrados
-//     final showProductosResultados = ref.watch(showProductosResultadosProvider); // Mostrar resultados
-//     final showNoResults = query.isNotEmpty && filteredProductos.isEmpty;
-
-//      // Solicitar foco automático en modo escaneo
-//     if (!showInputField) {
-//       WidgetsBinding.instance.addPostFrameCallback((_) {
-//         if (!rawKeyboardFocusNode.hasFocus) {
-//           FocusScope.of(context).requestFocus(rawKeyboardFocusNode);
-//         }
-//       });
-//     }
-
-//     return Padding(
-//       padding: const EdgeInsets.all(6.0),
-//       child: Column(
-//         mainAxisAlignment: MainAxisAlignment.center,
-//         crossAxisAlignment: CrossAxisAlignment.stretch,
-//         children: [
-
-//           // const SizedBox(height: 10),
-//           if (showInputField)
-//             GestureDetector(
-//               // onTap: () {
-//               //   FocusScope.of(context).requestFocus(textFieldFocusNode);
-//               // },
-//               child: Container(
-//                 padding: const EdgeInsets.symmetric(horizontal: 6.0, vertical: 3.0),
-//                 decoration: BoxDecoration(
-//                   color: Colors.grey[200],
-//                   borderRadius: BorderRadius.circular(12),
-//                   boxShadow: const [
-//                     BoxShadow(
-//                       color: Colors.black26,
-//                       blurRadius: 8,
-//                       offset: Offset(2, 4),
-//                     ),
-//                   ],
-//                 ),
-//                 child: TextField(
-//                   focusNode: textFieldFocusNode,
-//                   textCapitalization: TextCapitalization.characters,
-//                   controller: codigoController,
-//                   cursorColor: Colors.amber,
-//                   cursorWidth: 2.0,
-//                   style: context.typography.headlineSmall?.copyWith(
-//                     color: Colors.black87,
-//                     fontWeight: FontWeight.w800,
-//                   ),
-//                   decoration: InputDecoration(
-//                     isDense: true, // Reduce el relleno interno
-//                     border: InputBorder.none,
-//                     hintText: 'Ingresa el nombre o código del producto',
-//                     hintStyle: context.typography.headlineSmall?.copyWith(
-//                       color: const Color.fromARGB(255, 70, 70, 70),
-//                       fontWeight: FontWeight.w400,
-//                     ),
-//                     contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14.0),
-//                     suffixIcon: IconButton(
-//                       padding: EdgeInsets.zero,
-//                       icon: Icon(Icons.clear, color: Colors.grey[600], size: 22),
-//                       onPressed: () => clearTextField(ref),
-//                     ),
-//                   ),
-//                   onChanged: (codigoProducto) {
-//                     ref.read(searchProductoQueryProvider.notifier).state =
-//                         codigoProducto.trim(); // Actualiza la consulta
-//                     ref.read(showProductosResultadosProvider.notifier).state =
-//                         true; // Mostrar resultados
-//                   },
-//                 ),
-//               ),
-//             )
-//           else
-//             RawKeyboardListener(
-//               focusNode: rawKeyboardFocusNode,
-//               onKey: (RawKeyEvent event) {
-//                 if (event is RawKeyDownEvent) {
-//                   final logicalKey = event.logicalKey;
-//                   if (logicalKey.keyLabel.isNotEmpty &&
-//                       logicalKey.keyLabel.length == 1) {
-//                     inputBuffer.write(logicalKey.keyLabel);
-//                   } else if (logicalKey == LogicalKeyboardKey.enter) {
-//                     final codigoProducto = inputBuffer.toString().trim();
-//                     inputBuffer.clear();
-
-//                     ref.read(searchProductoQueryProvider.notifier).state = codigoProducto;
-
-//                     final productos = ref.read(filteredProductoProvider);
-//                     final productoEncontrado = productos.firstWhere(
-//                       (producto) => producto.codigo == codigoProducto,
-//                       orElse: () => productos.first,
-//                     );
-
-//                     if (productoEncontrado != null) {
-//                       final cantidades = ref.read(cantidadesProvider);
-//                       final cantidadActual = cantidades[productoEncontrado] ?? 0;
-
-//                       if (cantidadActual > 0) {
-//                         ref.read(cantidadesProvider.notifier).setCantidad(
-//                               productoEncontrado,
-//                               cantidadActual + 1,
-//                             );
-//                       } else {
-//                         ref
-//                             .read(productosSeleccionadosProvider.notifier)
-//                             .addProducto(productoEncontrado);
-//                         ref
-//                             .read(cantidadesProvider.notifier)
-//                             .setCantidad(productoEncontrado, 1);
-//                       }
-//                     } else {
-//                       ref.read(showNoResultsProvider.notifier).state = true;
-//                     }
-//                     ref.read(showProductosResultadosProvider.notifier).state =
-//                         false;
-//                   } else if (logicalKey == LogicalKeyboardKey.backspace) {
-//                     if (inputBuffer.isNotEmpty) {
-//                       inputBuffer.write(inputBuffer
-//                           .toString()
-//                           .substring(0, inputBuffer.length - 1));
-//                     }
-//                   }
-//                 }
-//               },
-//               child: Container(
-//                 padding: const EdgeInsets.all(16.0),
-//                 decoration: BoxDecoration(
-//                   color: Colors.white,
-//                   borderRadius: BorderRadius.circular(16),
-//                   boxShadow: [
-//                     BoxShadow(
-//                       color: Colors.black26,
-//                       blurRadius: 10,
-//                       offset: Offset(2, 6),
-//                     ),
-//                   ],
-//                   gradient: LinearGradient(
-//                     colors: [
-//                       const Color.fromARGB(255, 131, 32, 116),
-//                       Colors.lightBlue
-//                     ],
-//                     begin: Alignment.topLeft,
-//                     end: Alignment.bottomRight,
-//                   ),
-//                 ),
-//                 child: Row(
-//                   mainAxisAlignment: MainAxisAlignment.center,
-//                   children: [
-//                     Icon(
-//                       Icons.qr_code_scanner,
-//                       color: Colors.white,
-//                       size: 36,
-//                     ),
-//                     const SizedBox(width: 12),
-//                     Flexible(
-//                       child: Text(
-//                         'Escanea el código del producto',
-//                         style: context.typography.headlineSmall?.copyWith(
-//                           color: Colors.white,
-//                           fontWeight: FontWeight.bold,
-//                           fontSize: MediaQuery.of(context).size.width * 0.02,
-//                         ),
-//                         textAlign: TextAlign.center,
-//                       ),
-//                     ),
-//                   ],
-//                 ),
-//               ),
-//             ),
-
-//           ElevatedButton(
-//             style: ElevatedButton.styleFrom(
-//               backgroundColor: const Color.fromARGB(255, 67, 66, 66),
-//               shape: RoundedRectangleBorder(
-//                 borderRadius: BorderRadius.circular(12),
-//               ),
-//             ),
-//             onPressed: () {
-//               ref.read(showInputFieldProvider.notifier).state = !showInputField;
-//             },
-//             child: Text(showInputField ? 'Escanear Productos' : 'Buscar Productos'),
-//           ),
-
-//           const SizedBox(height: 10),
-//           if (showProductosResultados && filteredProductos.isNotEmpty)
-//             HomeProductosResultados(productosResultados: filteredProductos)
-//           else if (showNoResults)
-//             Container(
-//               padding: const EdgeInsets.all(12),
-//               decoration: BoxDecoration(
-//                 color: const Color.fromARGB(255, 67, 66, 66).withOpacity(0.1),
-//                 borderRadius: BorderRadius.circular(8),
-//               ),
-//               child: Center(
-//                 child: Text(
-//                   'No existen resultados',
-//                   style: context.typography.headlineMedium?.copyWith(
-//                     color: Colors.redAccent,
-//                     fontSize: MediaQuery.of(context).size.width * 0.02,
-//                     fontWeight: FontWeight.bold,
-//                   ),
-//                 ),
-//               ),
-//             ),
-//         ],
-//       ),
-//     );
-//   }
-// }
 
 class HomeInputBuscarProducto extends ConsumerStatefulWidget {
   const HomeInputBuscarProducto({super.key});
@@ -319,7 +81,7 @@ class _HomeInputBuscarProductoState
         final cantidades = ref.read(cantidadesProvider);
         final cantidadActual = cantidades[productoEncontrado] ?? 0;
         final stockDisponible = double.tryParse(
-                    productoEncontrado.stockAgencias.first.stockDisponible)
+                    productoEncontrado.stockAgencias.stockDisponible)
                 ?.toInt() ??
             0;
 
@@ -342,7 +104,7 @@ class _HomeInputBuscarProductoState
     final cantidades = ref.read(cantidadesProvider);
     final cantidadActual = cantidades[producto] ?? 0;
     final stockDisponible =
-        double.tryParse(producto.stockAgencias.first.stockDisponible)
+        double.tryParse(producto.stockAgencias.stockDisponible)
                 ?.toInt() ??
             0;
 

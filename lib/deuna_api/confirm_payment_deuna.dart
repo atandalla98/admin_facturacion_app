@@ -104,7 +104,7 @@ Future<void> confirmPaymentDeUna(
       return ProductoFacturaDataModel(
         productoId: producto.idProducto,
         codigo: producto.codigoFranquicia,
-        precioUnitario: double.parse(producto.preciosAgencias.first.precio),
+        precioUnitario: double.parse(producto.preciosAgencias.precio),
         nombre: producto.nombre,
         cantidad: cantidad,
       );

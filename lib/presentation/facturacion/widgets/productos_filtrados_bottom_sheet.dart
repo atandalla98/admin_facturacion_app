@@ -26,96 +26,105 @@ class ProductosFiltradosScreen extends ConsumerWidget {
         ),
         Expanded(
           child: productosYPlanesState.when(
-            data: (data) {
-              // Se obtiene la lista completa de productos
-              final List<ProductoApiModel> productos = data.productos;
+              data: (data) {
+                // Se obtiene la lista completa de productos
+                final List<ProductoApiModel> productos = data.productos;
 
-              // Separamos los productos que tienen plan y los que no, usando el planInfoMap.
-              final List<ProductoApiModel> productosConPlan = productos.where(
-                (producto) =>
-                    (data.planInfoMap[producto.idProducto]?.isNotEmpty ?? false),
-              ).toList();
+                // Separamos los productos que tienen plan y los que no, usando el planInfoMap.
+                final List<ProductoApiModel> productosConPlan = productos
+                    .where(
+                      (producto) =>
+                          (data.planInfoMap[producto.idProducto]?.isNotEmpty ??
+                              false),
+                    )
+                    .toList();
 
-              final List<ProductoApiModel> productosSinPlan = productos.where(
-                (producto) =>
-                    (data.planInfoMap[producto.idProducto]?.isEmpty ?? true),
-              ).toList();
+                final List<ProductoApiModel> productosSinPlan = productos
+                    .where(
+                      (producto) =>
+                          (data.planInfoMap[producto.idProducto]?.isEmpty ??
+                              true),
+                    )
+                    .toList();
 
-              // Concatenamos, primero los que tienen plan y luego los que no.
-              final List<ProductoApiModel> productosOrdenados =
-                  [...productosConPlan, ...productosSinPlan];
+                // Concatenamos, primero los que tienen plan y luego los que no.
+                final List<ProductoApiModel> productosOrdenados = [
+                  ...productosConPlan,
+                  ...productosSinPlan
+                ];
 
-              if (productosOrdenados.isEmpty) {
-                return const Center(
-                  child: Text("No hay productos disponibles."),
-                );
-              }
-
-              return ListView.builder(
-                itemCount: productosOrdenados.length,
-                itemBuilder: (context, index) {
-                  final producto = productosOrdenados[index];
-                  // Verificar si el producto tiene plan
-                  final bool tienePlan =
-                      data.planInfoMap[producto.idProducto]?.isNotEmpty ?? false;
-
-                  return Card(
-                    margin:
-                        const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                    child: ListTile(
-                      title: Text(
-                        producto.nombre,
-                        style: const TextStyle(fontWeight: FontWeight.bold),
-                      ),
-                      subtitle: Text("Código: ${producto.idProducto}"),
-                      trailing: Column(
-                        mainAxisSize: MainAxisSize.min, // ¡Agregado para evitar overflow!
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          if (tienePlan)
-                            // Chip para indicar que tiene descuento/plan
-                            Chip(
-                              label: const Text(
-                                "Con Descuento",
-                                style: TextStyle(
-                                  fontSize: 10,
-                                  color: Colors.white,
-                                ),
-                              ),
-                              backgroundColor: Colors.green,
-                            ),
-                          Text(
-                            "Precio: ${producto.preciosAgencias.isNotEmpty ? producto.preciosAgencias.first.precio : 'N/A'}",
-                          ),
-                        ],
-                      ),
-                      onTap: () {
-                        _showProductDetails(context, producto, data);
-                      },
-                    ),
+                if (productosOrdenados.isEmpty) {
+                  return const Center(
+                    child: Text("No hay productos disponibles."),
                   );
-                },
-              );
-            },
-            loading: () => const Center(child: CircularProgressIndicator()),
-            error: (error, stack) =>Center(
-                        child: Column(
+                }
+
+                return ListView.builder(
+                  itemCount: productosOrdenados.length,
+                  itemBuilder: (context, index) {
+                    final producto = productosOrdenados[index];
+                    // Verificar si el producto tiene plan
+                    final bool tienePlan =
+                        data.planInfoMap[producto.idProducto]?.isNotEmpty ??
+                            false;
+
+                    return Card(
+                      margin: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 8),
+                      child: ListTile(
+                        title: Text(
+                          producto.nombre,
+                          style: const TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                        subtitle: Text("Código: ${producto.idProducto}"),
+                        trailing: Column(
+                          mainAxisSize: MainAxisSize
+                              .min, // ¡Agregado para evitar overflow!
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            const Text("No hay planes disponibles."),
-                            const SizedBox(height: 10),
-                            ElevatedButton(
-                              onPressed: () async {
-                                await ref
-                                    .read(planComercialNotifierProvider.notifier)
-                                    .fetchAndSavePlanesComerciales();
-                              },
-                              child: const Text("Cargar Planes"),
+                            if (tienePlan)
+                              // Chip para indicar que tiene descuento/plan
+                              Chip(
+                                label: const Text(
+                                  "Con Descuento",
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                                backgroundColor: Colors.green,
+                              ),
+                            Text(
+                              "Precio: ${producto.preciosAgencias.precio.isNotEmpty ? producto.preciosAgencias.precio : 'N/A'}",
                             ),
                           ],
                         ),
-                      )
-          ),
+                        onTap: () {
+                          _showProductDetails(context, producto, data);
+                        },
+                      ),
+                    );
+                  },
+                );
+              },
+              loading: () => const Center(child: CircularProgressIndicator()),
+              error: (error, stack) => Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Text("No hay planes disponibles."),
+                        const SizedBox(height: 10),
+                        ElevatedButton(
+                          onPressed: () async {
+                            await ref
+                                .read(planComercialNotifierProvider.notifier)
+                                .fetchAndSavePlanesComerciales();
+                          },
+                          child: const Text("Cargar Planes"),
+                        ),
+                      ],
+                    ),
+                  )),
         ),
       ],
     );
@@ -127,7 +136,8 @@ class ProductosFiltradosScreen extends ConsumerWidget {
     ProductosYPlanes data,
   ) {
     // Se obtiene la lista de planes para el producto; si no existe, se retorna lista vacía.
-    final List<PlanInfo> planInfos = data.planInfoMap[producto.idProducto] ?? [];
+    final List<PlanInfo> planInfos =
+        data.planInfoMap[producto.idProducto] ?? [];
 
     showDialog(
       context: context,
@@ -143,8 +153,8 @@ class ProductosFiltradosScreen extends ConsumerWidget {
                 Text("ID Producto: ${producto.idProducto}"),
                 Text("Código Franquicia: ${producto.codigoFranquicia}"),
                 Text("Observación: ${producto.observacion}"),
-                if (producto.preciosAgencias.isNotEmpty)
-                  Text("Precio: ${producto.preciosAgencias.first.precio}"),
+                if (producto.preciosAgencias.precio.isNotEmpty)
+                  Text("Precio: ${producto.preciosAgencias.precio}"),
                 const SizedBox(height: 16),
                 // Información de planes comerciales (si existen)
                 const Text(
@@ -153,27 +163,30 @@ class ProductosFiltradosScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 8),
                 if (planInfos.isEmpty)
-                  const Text("Este producto no tiene planes comerciales asignados.")
+                  const Text(
+                      "Este producto no tiene planes comerciales asignados.")
                 else
-                  ...planInfos.map(
-                    (planInfo) => Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text("Cabecera: ${planInfo.cabeceraNombre}"),
-                        const SizedBox(height: 4),
-                        ...planInfo.promociones.map(
-                          (promo) => Padding(
-                            padding: const EdgeInsets.only(left: 8.0),
-                            child: Text(
-                              "Promoción: ${promo.tipoPromocionProducto} - Precio: ${promo.precioPromocionProducto}",
-                              style: const TextStyle(fontSize: 12),
+                  ...planInfos
+                      .map(
+                        (planInfo) => Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text("Cabecera: ${planInfo.cabeceraNombre}"),
+                            const SizedBox(height: 4),
+                            ...planInfo.promociones.map(
+                              (promo) => Padding(
+                                padding: const EdgeInsets.only(left: 8.0),
+                                child: Text(
+                                  "Promoción: ${promo.tipoPromocionProducto} - Precio: ${promo.precioPromocionProducto}",
+                                  style: const TextStyle(fontSize: 12),
+                                ),
+                              ),
                             ),
-                          ),
+                            const Divider(),
+                          ],
                         ),
-                        const Divider(),
-                      ],
-                    ),
-                  ).toList(),
+                      )
+                      .toList(),
               ],
             ),
           ),

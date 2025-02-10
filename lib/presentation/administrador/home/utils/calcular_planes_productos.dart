@@ -12,19 +12,18 @@ ProductOrder calcularPlanesProductos(
       : 1.0); // Usar 1.0 como valor predeterminado si no hay datos
 
   // Verificar si productsPricesAgencies tiene elementos y controlar nulos en precioFarma
-  final precioFarma = (producto.preciosAgencias.isNotEmpty &&
-          _parsePrice(producto.preciosAgencias[0].precioFarma) > 0)
-      ? _parsePrice(producto.preciosAgencias[0].precioFarma) * cantidadDivisible
-      : 0.0; // Usar 0.0 si no hay precioFarma válido
+  final precio = (producto.preciosAgencias.precio.isNotEmpty &&
+          _parsePrice(producto.preciosAgencias.precio) > 0)
+      ? _parsePrice(producto.preciosAgencias.precio) * cantidadDivisible
+      : 0.0; // Usar 0.0 si no hay precioFarma válid
 
-  final precioFarmaFinal = precioFarma;
-  final precioPvp = producto.preciosAgencias.isNotEmpty
-      ? _parsePrice(producto.preciosAgencias[0].precioFarma)
+  final precioPvp = producto.preciosAgencias.precio.isNotEmpty
+      ? _parsePrice(producto.preciosAgencias.precio)
       : 0.0; // Usar 0.0 si no hay pvf válido
 
   double bonificacion = 0.0;
   double porcentajeDescuentoPromo = 0.0;
-  double precioPromocionProducto = precioFarmaFinal;
+  double precioPromocionProducto = precio;
 
   PromocionProductoModel? promocionSeleccionada;
 
@@ -66,9 +65,8 @@ ProductOrder calcularPlanesProductos(
         .floor();
 
     if (promocionSeleccionada.tipoPromocionProducto != "P") {
-      bonificacion = vecesPromocionAplica *
-          cantidadBonificacionPromocion *
-          precioFarmaFinal;
+      bonificacion =
+          vecesPromocionAplica * cantidadBonificacionPromocion * precio;
     }
 
     porcentajeDescuentoPromo = double.parse(
@@ -78,15 +76,14 @@ ProductOrder calcularPlanesProductos(
         promocionSeleccionada.precioPromocionProducto.toString() ?? '0');
   }
 
-  final pfinal =
-      precioFarmaFinal - (precioFarmaFinal * porcentajeDescuentoPromo) / 100;
-  final pvpReal = (precioFarma * cantidad).toString();
-  final totalProductos = precioFarmaFinal * cantidad;
+  final pfinal = precio - (precio * porcentajeDescuentoPromo) / 100;
+  final pvpReal = (precio * cantidad).toString();
+  final totalProductos = precio * cantidad;
   final descuento =
       (bonificacion + totalProductos) * (porcentajeDescuentoPromo / 100);
   final subtotal = (bonificacion + totalProductos) - descuento;
   final impuesto = subtotal *
-      (double.parse(producto.impuestos[0].valorImpuesto.toString() ?? '0') /
+      (double.parse(producto.impuestos.valorImpuesto.toString() ?? '0') /
           100);
   final total = subtotal + impuesto;
 
@@ -95,19 +92,19 @@ ProductOrder calcularPlanesProductos(
     codigo: producto.codigoFranquicia,
     producto: producto.nombre,
     cantidadCaja: cantidad.toString(),
-    bonificacionCaja: (bonificacion / precioFarmaFinal).toString(),
-    precioCaja: precioFarmaFinal.toString(),
+    bonificacionCaja: (bonificacion / precio).toString(),
+    precioCaja: precio.toString(),
     precioFinal: (pfinal).toString(),
     desc: porcentajeDescuentoPromo.toString(),
     descVal: descuento.toString(),
     impuestos: impuesto.toString(),
     subtotal: subtotal.toString(),
     total: total.toString(),
-    costo: producto.preciosAgencias.isNotEmpty
-        ? producto.preciosAgencias[0].costoCaja ?? ''
+    costo: producto.preciosAgencias.costoCaja.isNotEmpty
+        ? producto.preciosAgencias.costoCaja ?? ''
         : '',
-    utilidad: producto.preciosAgencias.isNotEmpty
-        ? producto.preciosAgencias[0].utilidad ?? ''
+    utilidad: producto.preciosAgencias.utilidad.isNotEmpty
+        ? producto.preciosAgencias.utilidad ?? ''
         : '',
     div: cantidadDivisible.toString(),
   );

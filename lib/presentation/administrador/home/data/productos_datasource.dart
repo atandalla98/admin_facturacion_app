@@ -1,5 +1,6 @@
-import 'package:admin_facturacion_app/presentation/administrador/home/models/producto_api_model.dart';
+
 import 'package:firebase_cloud_firestore/firebase_cloud_firestore.dart';
+import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'dart:convert';
@@ -8,6 +9,7 @@ import 'package:http/http.dart' as http;
 
 import '../cache/empresa_shared_preferences.dart';
 import '../mapper/producto_mapper.dart';
+import '../models/producto_api_model.dart';
 import '../models/producto_api_response.dart';
 
 class ProductoApiDataSource {
@@ -68,12 +70,12 @@ class ProductoApiDataSource {
 
   /// **Función para obtener productos de la API y guardarlos en Firestore**
 
+
 Future<bool> fetchAndSaveProductos() async {
   try {
     final token = await obtenerTokenGuardado();
-    final empresaData = await obtenerEmpresaYAgencia();
-    final empresaId = empresaData["empresaId"]!;
-    final idAgencia = empresaData["idAgencia"]!;
+    const empresaId = '2';
+    const idAgencia = '37';
 
     final url = Uri.parse(
       'http://192.168.100.5/cs-zero-sincroniza-back/public/api/empresa/$empresaId/agencia/$idAgencia/productos',
@@ -92,10 +94,7 @@ Future<bool> fetchAndSaveProductos() async {
       return false;
     }
 
-    // Convertimos la respuesta JSON en un objeto ProductosApiResponse
     final productosApiResponse = productosApiResponseFromJson(response.body);
-
-    // Mapeamos los datos a ProductoApiModel
     final List<ProductoApiModel> productos = productosApiResponse.data
         .map((datum) => ProductoMapper.fromDatum(datum))
         .toList();
@@ -107,15 +106,68 @@ Future<bool> fetchAndSaveProductos() async {
       return false;
     }
 
-    // Guardamos en Firestore usando batch
     final batch = firestore.batch();
+    final List<Map<String, dynamic>> productosParaReplicar = [];
+
     for (var producto in productos) {
       final docRef = firestore.collection('productos').doc(producto.idProducto);
-      batch.set(docRef, producto.toJson());
-    }
-    await batch.commit();
+      final docSnapshot = await docRef.get();
 
-    print("✅ ${productos.length} productos guardados exitosamente en Firestore.");
+      if (docSnapshot.exists) {
+        final existingData = docSnapshot.data() as Map<String, dynamic>;
+        final newData = producto.toJson();
+
+        // 🔹 Obtener solo los valores que han cambiado
+        final Map<String, dynamic> updatedFields = _obtenerCamposModificados(existingData, newData);
+
+        if (updatedFields.isNotEmpty) {
+          batch.set(docRef, updatedFields, SetOptions(merge: true));
+          productosParaReplicar.add({"idProducto": producto.idProducto});
+          // print("🔄 Producto actualizado en Firestore: ${producto.idProducto}");
+        } else {
+          // print("✅ Producto sin cambios: ${producto.idProducto}");
+        }
+      } else {
+        // 🔹 Si no existe, se crea el producto completo
+        batch.set(docRef, producto.toJson());
+        productosParaReplicar.add({"idProducto": producto.idProducto});
+        // print("✅ Nuevo producto agregado en Firestore: ${producto.idProducto}");
+      }
+    }
+
+    await batch.commit();
+    print("🚀 ${productosParaReplicar.length} productos actualizados o agregados en Firestore.");
+
+    if (productosParaReplicar.isNotEmpty) {
+      // 🔄 Notificar al backend solo los productos realmente modificados
+      final replicadoUrl = Uri.parse(
+        'http://192.168.100.5/cs-zero-sincroniza-back/public/api/producto/empresa/replicado',
+      );
+
+      final replicadoBody = jsonEncode({
+        "rucEmpresa": empresaId,
+        "establecimientoAgencia": idAgencia,
+        "informacion": productosParaReplicar,
+      });
+
+      // final replicadoResponse = await http.post(
+      //   replicadoUrl,
+      //   headers: {
+      //     'Authorization': 'Bearer $token',
+      //     'Accept': 'application/json',
+      //     'Content-Type': 'application/json',
+      //   },
+      //   body: replicadoBody,
+      // );
+
+      // if (replicadoResponse.statusCode == 200) {
+      //   print("✅ Productos replicados en el backend.");
+      // } else {
+      //   print("❌ Error al replicar productos: ${replicadoResponse.body}");
+      //   return false;
+      // }
+    }
+
     return true;
   } catch (e) {
     print("❌ Error en fetchAndSaveProductos: $e");
@@ -123,40 +175,57 @@ Future<bool> fetchAndSaveProductos() async {
   }
 }
 
+/// **Función para obtener solo los campos modificados entre dos documentos**
+Map<String, dynamic> _obtenerCamposModificados(
+    Map<String, dynamic> oldData, Map<String, dynamic> newData) {
+  Map<String, dynamic> modifiedFields = {};
 
-  /// **Función para obtener productos desde Firestore**
-  Future<List<ProductoApiModel>> getProductosFromFirestore() async {
-    try {
-      final snapshot = await firestore.collection('productos').get();
-
-      if (snapshot.docs.isEmpty) {
-        print("⚠️ No se encontraron productos en Firestore.");
-        return [];
-      }
-
-      print("📌 Productos encontrados en Firestore: ${snapshot.docs.length}");
-
-      return snapshot.docs
-          .map((doc) {
-            try {
-              final data = doc.data();
-              print("🔹 Documento obtenido: ${data}");
-              return ProductoApiModel.fromJson({
-                ...data,
-                'uid': doc.id, // Agregamos el ID del documento como `uid`
-              });
-            } catch (e) {
-              print("⚠️ Error al convertir producto Firestore: $e");
-              return null; // Evita que la función falle por un solo error
-            }
-          })
-          .whereType<ProductoApiModel>()
-          .toList(); // Filtra productos nulos
-    } catch (e) {
-      print("❌ Error al obtener productos desde Firestore: $e");
-      throw Exception('Error al obtener productos desde Firestore: $e');
+  newData.forEach((key, newValue) {
+    if (!oldData.containsKey(key) || oldData[key] != newValue) {
+      modifiedFields[key] = newValue;
     }
+  });
+
+  return modifiedFields;
+}
+  /// **Función para obtener productos desde Firestore**
+
+
+Future<List<ProductoApiModel>> getProductosFromRealtimeDB() async {
+  try {
+    final databaseRef = FirebaseDatabase.instance.ref("productos/agencia37");
+    final snapshot = await databaseRef.get();
+
+    if (!snapshot.exists) {
+      print("⚠️ No se encontraron productos en Realtime Database.");
+      return [];
+    }
+
+    final Map<String, dynamic> dataMap =
+        Map<String, dynamic>.from(snapshot.value as Map);
+
+    print("📌 Productos encontrados en Realtime Database: ${dataMap.length}");
+
+    return dataMap.entries.map((entry) {
+      try {
+        final productoData = Map<String, dynamic>.from(entry.value);
+
+        // Agregamos el 'uid' manualmente porque no existe en la base de datos
+        productoData['uid'] = entry.key;
+
+        // Convertimos el JSON directamente con fromJson()
+        return ProductoApiModel.fromJson(productoData);
+      } catch (e) {
+        print("⚠️ Error al convertir producto Realtime DB: $e");
+        return null; // Evita que la función falle por un solo error
+      }
+    }).whereType<ProductoApiModel>().toList(); // Filtra productos nulos
+  } catch (e) {
+    print("❌ Error al obtener productos desde Realtime Database: $e");
+    throw Exception('Error al obtener productos desde Realtime Database: $e');
   }
+}
+
 
   /// **🔍 Buscar un producto por código en Firestore**
   Future<Map<String, dynamic>?> getProductoByCodigo(

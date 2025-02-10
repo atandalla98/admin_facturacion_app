@@ -17,7 +17,6 @@ import '../administrador/home/change_punto_emision.dart';
 
 
 class HomeFacturacion extends ConsumerWidget {
-  // final AppUser currentUser;
 
   const HomeFacturacion({
     super.key,

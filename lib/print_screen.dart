@@ -252,7 +252,7 @@ Future<List<int>> generateInvoiceContent(
         styles: PosStyles(align: PosAlign.right, bold: true)),
     PosColumn(
         width: 3,
-        text: '${data.impuestoIVA}',
+        text: '${data.totalImpuestos}',
         styles: PosStyles(align: PosAlign.right)),
   ]);
   bytes += generator.row([

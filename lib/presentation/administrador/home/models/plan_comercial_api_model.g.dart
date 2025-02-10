@@ -117,7 +117,7 @@ PromocionProductoModel _$PromocionProductoModelFromJson(
       cantidadPromocionProducto: json['cantidadPromocionProducto'],
       tipoPromocionProducto: json['tipoPromocionProducto'] as String,
       cantidadBonificacionPromocionProducto:
-          (json['cantidadBonificacionPromocionProducto'] as num).toInt(),
+          json['cantidadBonificacionPromocionProducto'],
       porcentajeDescuentoPromocionProducto:
           json['porcentajeDescuentoPromocionProducto'],
       utilidadPromocionProducto: json['utilidadPromocionProducto'] as String,

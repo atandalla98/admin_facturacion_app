@@ -1,45 +1,10 @@
-import 'package:admin_facturacion_app/presentation/administrador/home/state/home_state.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/producto_api_model.dart';
 import '../repository/producto_repository.dart';
-import '../service/producto_service.dart';
-
-/// **FutureProvider para sincronizar productos antes de iniciar sesión**
-
-// final guardarProductosApi = FutureProvider<List<ProductoApiModel>?>((ref) async {
-//   final empresa = ref.watch(empresaProvider);
-//   final String empresaId = empresa?.idEmpresa ?? '';
-//   final String idAgencia = empresa?.idAgencia ?? '';
-
-//   if (empresaId.isEmpty || idAgencia.isEmpty) {
-//     throw Exception("Faltan datos para obtener los productos.");
-//   }
-
-//   try {
-//     // **Primero, guardar los productos en Firebase**
-//     // await guardarProductos(empresaId, idAgencia);
-//     final productos = await ref
-//         .read(productosServiceProvider)
-//         .guardarProductos(empresaId, idAgencia);
-
-//     // **Luego, obtener los productos guardados**
-//     // final List<ProductoInfoApi> productos = await obtenerDatosProductos(empresaId, idAgencia);
-
-//     if (productos.isNotEmpty) {
-//       return productos;
-//     } else {
-//       throw Exception("No se encontraron productos después de guardarlos.");
-//     }
-//   } catch (e) {
-//     throw Exception("Error en la sincronización de productos: $e");
-//   }
-// });
-
 
 
 final productosApiProvider = StateProvider<List<ProductoApiModel?>>((ref) => []);
-
 
 final productoNotifierProvider = StateNotifierProvider<ProductoNotifier, AsyncValue<List<ProductoApiModel>>>((ref) {
   return ProductoNotifier(ref.read(productoApiRepositoryProvider), ref);

@@ -56,14 +56,7 @@ class ProductosBottomSheet extends ConsumerWidget {
                           children: [
                             const Text("No hay productos disponibles."),
                             const SizedBox(height: 10),
-                            ElevatedButton(
-                              onPressed: () async {
-                                await ref
-                                    .read(productoNotifierProvider.notifier)
-                                    .fetchAndSaveProductos();
-                              },
-                              child: const Text("Cargar Productos"),
-                            ),
+
                           ],
                         ),
                       );
@@ -81,8 +74,9 @@ class ProductosBottomSheet extends ConsumerWidget {
 
                         final int stockProducto = (() {
                           try {
-                            final stockStr = producto.stockAgencias.isNotEmpty
-                                ? producto.stockAgencias.first.stockDisponible
+                            final stockStr = producto
+                                    .stockAgencias.stockDisponible.isNotEmpty
+                                ? producto.stockAgencias.stockDisponible
                                 : '0';
 
                             final double stockDouble =
@@ -177,7 +171,7 @@ class ProductosBottomSheet extends ConsumerWidget {
                                   ),
                                   const SizedBox(height: 4),
                                   Text(
-                                    'Precio: \$${producto.preciosAgencias.isNotEmpty ? producto.preciosAgencias.first.precio : 'N/A'}',
+                                    'Precio: \$${producto.preciosAgencias.precio.isNotEmpty ? producto.preciosAgencias.precio : 'N/A'}',
                                     style: Theme.of(context)
                                         .textTheme
                                         .bodyMedium
@@ -233,7 +227,7 @@ class ProductosBottomSheet extends ConsumerWidget {
                           onPressed: () async {
                             await ref
                                 .read(productoNotifierProvider.notifier)
-                                .fetchAndSaveProductos();
+                                .loadProductos();
                           },
                           child: const Text("Reintentar"),
                         ),

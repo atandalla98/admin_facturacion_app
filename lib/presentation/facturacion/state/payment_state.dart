@@ -55,7 +55,7 @@ class PaymentStateNotifier extends StateNotifier<PaymentState> {
 
     for (var producto in productosSeleccionados) {
       final cantidad = cantidades[producto] ?? 1;
-      final precio = double.parse(producto.preciosAgencias.first.precio);
+      final precio = double.parse(producto.preciosAgencias.precio);
       final iva = ivaquemado / 100;
 
       final subtotalProducto = precio * cantidad;

@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/plan_comercial_api_model.dart';
 import '../models/producto_api_model.dart';
 
-
 final planComercialProductoServiceProvider = Provider((ref) {
   return PlanComercialProductoService(firestore: FirebaseFirestore.instance);
 });

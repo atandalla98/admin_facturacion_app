@@ -1,11 +1,11 @@
 import 'package:admin_facturacion_app/core/core.dart';
-import 'package:admin_facturacion_app/presentation/administrador/home/models/producto_api_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../domain/domain.dart';
 import '../../../facturacion/state/detalle_factura_state.dart';
 import '../../productos/state/producto_state.dart';
+import '../models/producto_api_model.dart';
 import '../state/home_state.dart';
 import '../utils/stock_real_time_text.dart';
 
@@ -49,9 +49,7 @@ class HomeProductosResultadosState
     final cantidades = ref.read(cantidadesProvider);
     final cantidadActual = cantidades[producto] ?? 0;
     final stockDisponible =
-        double.tryParse(producto.stockAgencias.first.stockDisponible)
-                ?.toInt() ??
-            0;
+        double.tryParse(producto.stockAgencias.stockDisponible)?.toInt() ?? 0;
 
     if (cantidadActual < stockDisponible) {
       // Incrementar cantidad si no excede el stock
@@ -84,31 +82,24 @@ class HomeProductosResultadosState
         ),
         child: Column(
           children: widget.productosResultados.map((producto) {
+            final cantidad = ref.watch(cantidadesProvider)[producto] ?? 0;
             final isSelected = ref
                 .read(productosSeleccionadosProvider)
                 .any((p) => p.idProducto == producto.idProducto);
             // 🔹 Validación eficiente de `stockAgencias`
             final int stockProducto = producto.tipoProducto == 'SERVICIO'
                 ? 1
-                : (producto.stockAgencias.isNotEmpty
-                    ? double.tryParse(
-                                producto.stockAgencias.first.stockDisponible)
+                : (producto.stockAgencias.stockDisponible.isNotEmpty
+                    ? double.tryParse(producto.stockAgencias.stockDisponible)
                             ?.toInt() ??
                         0
                     : 0);
 
             // 🔹 Validación eficiente de `preciosAgencias`
-            final String precioProducto = producto.preciosAgencias.isNotEmpty
-                ? producto.preciosAgencias.first.precio
-                : 'N/A'; // Si no hay precios, mostrar "N/A"
-
-            // 🔹 Validación eficiente de `impuestos`
-            final String impuestosTexto = producto.impuestos.isNotEmpty
-                ? producto.impuestos
-                    .map((impuesto) =>
-                        '${impuesto.nombreImpuesto}: ${impuesto.valorImpuesto}%')
-                    .join(', ')
-                : 'Sin Impuestos';
+            final String precioProducto =
+                producto.preciosAgencias.precio.isNotEmpty
+                    ? producto.preciosAgencias.precio
+                    : 'N/A'; // Si no hay precios, mostrar "N/A"
 
             return GestureDetector(
               onTap: stockProducto > 0 ? () => _onItemTap(producto) : null,
@@ -159,7 +150,7 @@ class HomeProductosResultadosState
                           if (producto.tipoProducto !=
                               'SERVICIO') // Oculta el stock si es un servicio
                             Text(
-                              'Stock: ${producto.stockAgencias.isNotEmpty ? producto.stockAgencias.first.stockDisponible : "Sin Stock"}',
+                              'Stock: ${producto.stockAgencias.stockDisponible.isNotEmpty ? producto.stockAgencias.stockDisponible : "Sin Stock"}',
                               style: TextStyle(
                                 fontSize: ScreenSize.width(context) * 0.015,
                                 color: stockProducto > 0
@@ -176,14 +167,6 @@ class HomeProductosResultadosState
                     Column(
                       children: [
                         Text(
-                          'Cantidad: ${ref.watch(cantidadesProvider)[producto] ?? 0}',
-                          style: TextStyle(
-                            fontSize: ScreenSize.width(context) * 0.018,
-                            fontWeight: FontWeight.bold,
-                            color: context.theme.colorScheme.onSurface,
-                          ),
-                        ),
-                        Text(
                           '\$${precioProducto}',
                           style: TextStyle(
                             fontSize: ScreenSize.width(context) * 0.02,
@@ -191,13 +174,25 @@ class HomeProductosResultadosState
                             color: context.theme.colorScheme.onSurface,
                           ),
                         ),
+                        if (cantidad > 0)
+                          Text(
+                            'Agregado: ${ref.watch(cantidadesProvider)[producto] ?? 0}',
+                            style: TextStyle(
+                              fontSize: ScreenSize.width(context) * 0.014,
+                              fontWeight: FontWeight.bold,
+                              color: context.theme.colorScheme.onSurface,
+                            ),
+                          ),
                       ],
                     ),
                     const SizedBox(width: 10),
                     IconButton(
                       icon: Icon(
                         Icons.add_circle_outline,
-                        color: stockProducto > 0 ? Colors.green : Colors.grey,
+                        color: stockProducto > 0
+                            ? const Color.fromARGB(255, 91, 156, 94)
+                            : Colors.grey,
+                        size: 30,
                       ),
                       onPressed:
                           stockProducto > 0 ? () => _onItemTap(producto) : null,

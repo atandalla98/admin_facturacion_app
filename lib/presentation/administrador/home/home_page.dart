@@ -7,17 +7,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/core.dart';
 import '../../../domain/domain.dart';
-import '../../facturacion/facturacion_success.dart';
 import '../../facturacion/home_facturacion.dart';
 
 import '../../presentation.dart';
-import '../../shared/shared.dart';
-import '../clientes/state/cliente_state.dart';
 import '../empresa/state/empresa_state.dart';
 import '../profile/state/profile_state.dart';
 
 import '../settingsSRI/providers/tipo_ambiente_state.dart';
-import '../settingsSRI/providers/tipo_codigo_numerico_state.dart';
 import '../settingsSRI/providers/tipo_emision_state.dart';
 import '../sucursal/state/sucursal_state.dart';
 import 'cache/empresa_shared_preferences.dart';
@@ -25,9 +21,7 @@ import 'empresa_sucursal/empresa_seleccion_page.dart';
 import 'empresa_sucursal/puntos_emision_seleccion_page.dart';
 import 'empresa_sucursal/sucursal_seleccion_page.dart';
 import 'home_error_user.dart';
-import 'home_page_pos.dart';
 import 'splash_screen.dart';
-import 'splash_screen_success.dart';
 import 'state/home_state.dart';
 import 'state/productos_state.dart';
 import 'widgets/home_welcome_card.dart';
@@ -43,7 +37,6 @@ class HomePage extends ConsumerStatefulWidget {
 
 class _HomePageState extends ConsumerState<HomePage> {
   bool noEmpresasRegistradas = false; // Variable para controlar el estado
-  late PersistentTabController _controller;
 
   @override
   void initState() {
@@ -51,93 +44,16 @@ class _HomePageState extends ConsumerState<HomePage> {
     _initializeSelections(); // Nueva función para inicializar seleccionados
     _hideKeyboardOnInit();
 
-    _controller = PersistentTabController(
-        initialIndex: 2); // Elemento central por defecto
-  }
+    // Configuramos el splashDelay para desactivarlo después de 2 segundos
+    // (se verifica que currentUser ya no esté cargando).
 
-  List<Widget> _buildScreens(AppUser currentUser) {
-    return [
-      const HomeAdminScreenPage(),
-      const FacturasPage(),
-      const HomeFacturacion(),
-      const ProductosPage(),
-      const SettingsPage(),
-    ];
-  }
-
-  List<PersistentBottomNavBarItem> _navBarsItems() {
-    return [
-      PersistentBottomNavBarItem(
-        routeAndNavigatorSettings: const RouteAndNavigatorSettings(),
-        icon: const Icon(Icons.home),
-        textStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
-        title: ("Inicio"),
-        opacity: 0.9,
-        activeColorPrimary: const Color.fromARGB(255, 49, 123, 201),
-        inactiveColorPrimary: Colors.grey,
-      ),
-      PersistentBottomNavBarItem(
-        icon: const Icon(Icons.bar_chart),
-        title: ("Facturas"),
-        textStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
-        activeColorPrimary: const Color.fromARGB(255, 49, 123, 201),
-        inactiveColorPrimary: Colors.grey,
-      ),
-      PersistentBottomNavBarItem(
-        icon: const Icon(
-          Icons.receipt_long,
-        ),
-        title: ("POS"),
-        textStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
-        activeColorPrimary: const Color.fromARGB(255, 49, 123, 201),
-        inactiveColorPrimary: Colors.grey,
-        iconSize: 36, // Tamaño del icono más grande
-      ),
-      PersistentBottomNavBarItem(
-        icon: const Icon(Icons.shopping_cart),
-        title: ("Productos"),
-        activeColorPrimary: const Color.fromARGB(255, 49, 123, 201),
-        inactiveColorPrimary: Colors.grey,
-      ),
-      PersistentBottomNavBarItem(
-        icon: const Icon(Icons.settings),
-        title: ("Ajustes"),
-        activeColorPrimary: const Color.fromARGB(255, 49, 123, 201),
-        inactiveColorPrimary: Colors.grey,
-      ),
-    ];
-  }
-
-  void showWelcomeDrawer(BuildContext context, String userName) {
-    showDialog(
-      context: context,
-      barrierDismissible: true, // Permite cerrar el diálogo al presionar fuera
-      builder: (BuildContext context) {
-        return WelcomeDialog(
-          userName: userName,
-          icon: Icons.account_circle_rounded,
-        );
-      },
-    );
   }
 
   Future<void> _initializeSelections() async {
-    final prefs = await SharedPreferences.getInstance();
-    
-
     final empresa = await EmpresaSharedPreferences.loadEmpresa();
     if (empresa != null) {
       ref.read(empresaProvider.notifier).state = empresa;
     }
-
-    // final empresaId = prefs.getString('selectedEmpresaId');
-    // final sucursalId = prefs.getString('selectedSucursalId');
-    // final puntoEmisionId = prefs.getString('selectedPuntoEmisionId');
-    // final modoApp = prefs.getString('modoApp');
-    // final codigoAutorizacion = prefs.getString('codigoAutorizacion');
-
-    // ref.read(modoAppProvider.notifier).state = empresa?.modoApp ?? '';
-    // ref.read(codigoAutorizacionPosProvider.notifier).state = codigoAutorizacion;
 
     if (empresa?.idEmpresa != null) {
       ref.read(selectedEmpresaProvider.notifier).state = empresa?.idEmpresa;
@@ -164,178 +80,64 @@ class _HomePageState extends ConsumerState<HomePage> {
 
   @override
   Widget build(BuildContext context) {
-    final isNewSplashScreenVisible = ref.watch(splashScreenStateProvider);
-    // Mostrar el nuevo SplashScreen si está activado
-    if (isNewSplashScreenVisible) {
-      return SplashScreenSuccess(
-        onComplete: () {
-          ref.read(splashScreenStateProvider.notifier).state =
-              false; // Volver al estado inicial
-        },
-      );
-    }
-
-    // Verificar el estado combinado de los providers
+    // Se observan los providers necesarios
     final empresaInfo = ref.watch(empresaProvider);
-    // **Si aún no se ha cargado la información de la empresa, mostrar pantalla de carga**
-  if (empresaInfo == null) {
-    return const CommonPageScaffold(
-      title: 'Cargando...',
-      child: SplashScreen(),
-    );
-  }
-
     final tipoAmbienteState = ref.watch(tipoAmbienteProvider);
     final tipoEmisionState = ref.watch(tipoEmisionProvider);
-    final selectedCodigoNumerico = ref.watch(selectedCodigoNumericoProvider);
+    final currentUserAsync = ref.watch(currentUserStateProvider);
+    final productos = ref.watch(productoNotifierProvider);
 
-    // Mostrar un SplashScreen mientras los datos están cargando
-    // if (tipoAmbienteState.isLoading || tipoEmisionState.isLoading) {
-    //   return const SplashScreen(); // Pantalla de carga
-    // }
-
-    // Manejar errores de los providers
-    if (tipoAmbienteState.hasError || tipoEmisionState.hasError) {
-      return CommonPageScaffold(
-        title: 'Error',
-        child: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Icon(Icons.error_outline, size: 50, color: Colors.red),
-              const SizedBox(height: 16),
-              Text(
-                'Ocurrió un error al cargar los datos. Intente nuevamente.',
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.bodyMedium,
-              ),
-              const SizedBox(height: 16),
-              ElevatedButton(
-                onPressed: () {
-                  // Invalidar los providers para forzar una recarga
-                  ref.invalidate(tipoAmbienteProvider);
-                  ref.invalidate(tipoEmisionProvider);
-                },
-                child: const Text('Reintentar'),
-              ),
-            ],
-          ),
+    Widget content;
+    String title = 'Cargando...';
+    // Agrupamos el estado de carga: si la empresa no está cargada,
+    // si el usuario está cargando, si el splashDelay está activo o si
+    // los productos aún están en estado loading.
+    final bool isLoading = (empresaInfo == null) ||
+        (currentUserAsync.isLoading) ||
+        (productos.isLoading);
+    if (empresaInfo == null) {
+      // Si aún no se ha cargado la empresa, mostramos SplashScreen.
+      content = const SplashScreen();
+    } else if (tipoAmbienteState.hasError || tipoEmisionState.hasError) {
+      // En caso de error en alguno de estos providers, se muestra un error.
+      content = Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(Icons.error_outline, size: 50, color: Colors.red),
+            const SizedBox(height: 16),
+            Text(
+              'Ocurrió un error al cargar los datos. Intente nuevamente.',
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
+            const SizedBox(height: 16),
+            ElevatedButton(
+              onPressed: () {
+                // Invalidamos para forzar la recarga
+                ref.invalidate(tipoAmbienteProvider);
+                ref.invalidate(tipoEmisionProvider);
+              },
+              child: const Text('Reintentar'),
+            ),
+          ],
         ),
       );
+    } else if (isLoading) {
+      // Mientras el usuario o los productos estén cargando, o el splashDelay
+      // esté activo, se muestra el SplashScreen.
+      content = const SplashScreen();
+    } else if (!currentUserAsync.hasValue || currentUserAsync.hasError) {
+      // Si el usuario no se pudo cargar correctamente, mostramos HomeErrorUser.
+      content = const HomeErrorUser();
+    } else {
+      // Si todo se cargó correctamente, mostramos HomeFacturacion.
+      content = HomeFacturacion();
+      title = 'Home Facturación';
     }
 
-    // Muestra la pantalla de admin si el rol es 'Admin'
-
-    final currentUserAsync = ref.watch(currentUserStateProvider);
-    // final selectedEmpresaId = ref.watch(selectedEmpresaProvider);
-    // final selectedSucursalId = ref.watch(selectedSucursalProvider);
-    // final selectedPuntoEmisionId = ref.watch(selectedPuntoEmisionProvider);
-
-    final clientes = ref.watch(clientesStateProvider(empresaInfo.idEmpresa ?? ''));
-    final isProfileComplete = ref.watch(profileCompletionProvider);
-
-    final splashDelay = ref.watch(splashDelayProvider);
-
-    // final productos = ref.watch(productoNotifierProvider);
-    final productos = ref.watch(productosApiProvider);
-    // Si todavía está cargando o el retraso artificial está activo
-    if (currentUserAsync.isLoading || clientes.isLoading || splashDelay || productos.isNotEmpty) {
-      // Configurar un retraso para ocultar el SplashScreen después de 2 segundos
-      Future.delayed(const Duration(seconds: 2), () {
-        if (!currentUserAsync.isLoading && !clientes.isLoading) {
-          ref.read(splashDelayProvider.notifier).state = false;
-        }
-      });
-
-      return const CommonPageScaffold(
-        title: 'Cargando...',
-        child: SplashScreen(),
-      );
-    }
-
-    // if (!currentUserAsync.hasValue || currentUserAsync.hasError) {
-    //   return const HomeErrorUser();
-    // }
-
-    if (!currentUserAsync.hasValue || currentUserAsync.hasError) {
-      return const HomeErrorUser();
-    }
-
-    final currentUser = currentUserAsync.value!;
-
-    /// Cliente
-    if (currentUser.idRol == 'Anonimo') {
-      return const HomeFacturacion();
-    }
-
-    final bool userHasCompleteProfile =    
-        (currentUser.firstName != null && currentUser.firstName!.isNotEmpty) &&
-            (currentUser.lastName != null) &&
-            (currentUser.cedulaRuc != null);
-
-    if (!userHasCompleteProfile &&
-        !isProfileComplete &&
-        currentUser.idRol != 'Anonimo') {
-      return CompleteProfilePage(
-          idUsuario: currentUser.uid, currentUser: currentUser);
-    }
-
-    // Verificar y redirigir correctamente según los valores actuales
-    if (empresaInfo.idEmpresa == null) {
-      return EmpresaSelectionPage(onEmpresaSelected: _setSelectedEmpresa);
-    }
-
-    if (empresaInfo.idSucursal == null) {
-      final sucursales = ref
-          .watch(sucursalesByEmpresaStateProvider(empresaInfo.idEmpresa ))
-          .maybeWhen(
-            data: (sucursales) => sucursales,
-            orElse: () => [],
-          );
-
-      // Solo muestra SucursalSelectionPage si hay sucursales disponibles
-      if (sucursales.isNotEmpty) {
-        return SucursalSelectionPage(
-          onSucursalSelected: _setSelectedSucursal,
-          empresaId: empresaInfo.idEmpresa,
-        );
-      } else {
-        // Si no hay sucursales, muestra EmpresaSelectionPage
-        return EmpresaSelectionPage(onEmpresaSelected: _setSelectedEmpresa);
-      }
-    }
-
-    if (empresaInfo.idPuntoEmision == null) {
-      return PuntoEmisionSelectionPage(
-        onPuntoEmisionSelected: _setSelectedPuntoEmision,
-        sucursalId: empresaInfo.idEmpresa,
-      );
-    }
-
-    // Mostrar la página principal
-
-    return PersistentTabView(
-      context,
-      controller: _controller,
-      screens: _buildScreens(currentUser),
-      items: _navBarsItems(),
-      confineToSafeArea: true,
-
-      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 3),
-      backgroundColor:
-          context.theme.cardColor, // Fondo de la barra de navegación
-      handleAndroidBackButtonPress: true,
-      resizeToAvoidBottomInset: true,
-      stateManagement: true,
-      navBarHeight: kBottomNavigationBarHeight * 1.35,
-      hideNavigationBarWhenKeyboardAppears: true,
-
-      decoration: NavBarDecoration(
-        borderRadius: BorderRadius.circular(10.0),
-        colorBehindNavBar: context.theme.cardColor,
-      ),
-
-      navBarStyle: NavBarStyle.style14, // Estilo personalizado
+    return CommonPageScaffold(
+      child: content,
     );
   }
 

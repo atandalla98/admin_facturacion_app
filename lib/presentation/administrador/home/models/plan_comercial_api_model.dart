@@ -1,7 +1,6 @@
+import 'package:admin_facturacion_app/data/utils/convertors.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:json_annotation/json_annotation.dart';
-
-import 'producto_api_model.dart';
 
 part 'plan_comercial_api_model.g.dart';
 
@@ -216,7 +215,7 @@ class PromocionProductoModel {
   final String tipoPromocionProducto;
 
   @JsonKey(name: "cantidadBonificacionPromocionProducto")
-  final int cantidadBonificacionPromocionProducto;
+  final dynamic cantidadBonificacionPromocionProducto;
 
   @JsonKey(name: "porcentajeDescuentoPromocionProducto")
   final dynamic? porcentajeDescuentoPromocionProducto;

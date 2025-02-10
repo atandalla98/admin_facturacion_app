@@ -33,41 +33,36 @@ class ProductOrderListNotifier extends StateNotifier<List<ProductOrder>> {
   final Ref ref;
 
   ProductOrderListNotifier(this.ref) : super([]) {
-    // Escuchamos cambios en los productos seleccionados y recalculamos
-    ref.listen<List<ProductoApiModel>>(productosSeleccionadosProvider, (_, __) {
-      actualizarLista();
-    });
-    ref.listen<Map<ProductoApiModel, int>>(cantidadesProvider, (_, __) {
-      actualizarLista();
-    });
-    ref.listen<AsyncValue<ProductosYPlanes>>(productosFiltradosNotifierProvider, (_, __) {
-      actualizarLista();
-    });
-
-    actualizarLista(); // Inicializamos la lista de una vez
+    _actualizarLista();
   }
 
-  void actualizarLista() {
-    final productosSeleccionados = ref.read(productosSeleccionadosProvider);
-    final cantidades = ref.read(cantidadesProvider);
-    final productosYPlanesState = ref.read(productosFiltradosNotifierProvider);
+  void _actualizarLista() {
+    final productosSeleccionados = ref.watch(productosSeleccionadosProvider);
+    final cantidades = ref.watch(cantidadesProvider);
+    final productosYPlanesState = ref.watch(productosFiltradosNotifierProvider);
 
     productosYPlanesState.whenData((productosYPlanes) {
-      final nuevaLista = productosSeleccionados.map((producto) {
+      List<ProductOrder> nuevaLista = [];
+
+      for (var producto in productosSeleccionados) {
         final cantidad = cantidades[producto] ?? 1;
         final planInfos = productosYPlanes.planInfoMap[producto.idProducto] ?? [];
 
-        return calcularPlanesProductos(
+        // Verificamos si el cálculo devuelve un valor válido antes de agregarlo
+        final productOrder = calcularPlanesProductos(
           cantidad: cantidad,
           producto: producto,
           planInfos: planInfos,
         );
-      }).toList();
 
-      // Aseguramos que la longitud de state sea igual a productosSeleccionados
+        nuevaLista.add(productOrder);
+      }
+
       state = nuevaLista;
     });
   }
+
+  void actualizarLista() => _actualizarLista();
 }
 
 final productOrderListProvider =
@@ -77,7 +72,84 @@ final productOrderListProvider =
 
 
 // Provider para calcular el total de todos los productos en el carrito
-final totalProductOrderProvider = Provider<double>((ref) {
+final totalProductOrderProvider = Provider<ProductOrder>((ref) {
   final productOrders = ref.watch(productOrderListProvider);
-  return productOrders.fold(0.0, (total, order) => total + double.parse(order.total));
+
+  if (productOrders.isEmpty) {
+    return ProductOrder(
+      pvpr: '0',
+      codigo: '',
+      producto: 'Total',
+      cantidadCaja: '0',
+      bonificacionCaja: '0',
+      precioCaja: '0',
+      precioFinal: '0',
+      desc: '0',
+      descVal: '0',
+      impuestos: '0',
+      subtotal: '0',
+      total: '0',
+      costo: '0',
+      utilidad: '0',
+      div: '0',
+    );
+  }
+
+  return productOrders.fold(
+    ProductOrder(
+      pvpr: '0',
+      codigo: '',
+      producto: 'Total',
+      cantidadCaja: '0',
+      bonificacionCaja: '0',
+      precioCaja: '0',
+      precioFinal: '0',
+      desc: '0',
+      descVal: '0',
+      impuestos: '0',
+      subtotal: '0',
+      total: '0',
+      costo: '0',
+      utilidad: '0',
+      div: '0',
+    ),
+    (orderTotal, productOrder) {
+      final subtotal = double.tryParse(productOrder.subtotal) ?? 0.0;
+      final impuestos = double.tryParse(productOrder.impuestos) ?? 0.0;
+      final descuento = double.tryParse(productOrder.descVal) ?? 0.0;
+      final total = double.tryParse(productOrder.total) ?? 0.0;
+      final pvpr = double.tryParse(productOrder.pvpr) ?? 0.0;
+      final precioFinal = double.tryParse(productOrder.precioFinal) ?? 0.0;
+      final precioCaja = double.tryParse(productOrder.precioCaja) ?? 0.0;
+      final bonificacionCaja =
+          double.tryParse(productOrder.bonificacionCaja.toString()) ?? 0.0;
+
+      return ProductOrder(
+        pvpr: (double.parse(orderTotal.pvpr) + pvpr).toStringAsFixed(2),
+        codigo: '',
+        producto: 'Total',
+        cantidadCaja: (int.parse(orderTotal.cantidadCaja) +
+                int.parse(productOrder.cantidadCaja))
+            .toString(),
+        bonificacionCaja:
+            (double.parse(orderTotal.bonificacionCaja.toString()) + bonificacionCaja)
+                .toStringAsFixed(2),
+        precioCaja:
+            (double.parse(orderTotal.precioCaja) + precioCaja).toStringAsFixed(2),
+        precioFinal: (double.parse(orderTotal.precioFinal) + precioFinal)
+            .toStringAsFixed(2),
+        desc: '', // No tiene sentido sumar porcentajes directamente
+        descVal: (double.parse(orderTotal.descVal) + descuento)
+            .toStringAsFixed(2),
+        impuestos:
+            (double.parse(orderTotal.impuestos) + impuestos).toStringAsFixed(2),
+        subtotal:
+            (double.parse(orderTotal.subtotal) + subtotal).toStringAsFixed(2),
+        total: (double.parse(orderTotal.total) + total).toStringAsFixed(2),
+        costo: '', // No lo estamos sumando en este caso
+        utilidad: '', // No lo estamos sumando en este caso
+        div: '',
+      );
+    },
+  );
 });

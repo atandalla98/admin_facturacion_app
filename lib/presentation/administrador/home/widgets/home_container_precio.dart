@@ -138,7 +138,7 @@ class HomeContainerPrecioState extends ConsumerState<HomeContainerPrecio>
                               ),
                               const SizedBox(height: 3),
                               Text(
-                                "\$${totalGeneral.toStringAsFixed(2)}",
+                                "\$${totalGeneral.total}",
                                 style: Theme.of(context)
                                     .textTheme
                                     .headlineMedium

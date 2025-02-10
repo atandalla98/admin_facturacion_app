@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../domain/domain.dart';
 import '../../administrador/home/models/producto_api_model.dart';
 import '../state/detalle_factura_state.dart';
+import '../state/detalle_product_order_state.dart';
 
 class ProductosCardViewContainerRead extends ConsumerStatefulWidget {
   const ProductosCardViewContainerRead({super.key});
@@ -19,7 +20,7 @@ class ProductosCardViewContainerReadState
   Widget build(BuildContext context) {
     final productosSeleccionados = ref.watch(productosSeleccionadosProvider);
     final cantidades = ref.watch(cantidadesProvider);
-
+    final productOrders = ref.watch(productOrderListProvider);
     final productosConStock = productosSeleccionados
         .where((producto) => obtenerStockSeguro(producto) > 0)
         .toList();
@@ -88,34 +89,20 @@ class ProductosCardViewContainerReadState
                   itemCount: productosConStock.length,
                   itemBuilder: (context, index) {
                     final producto = productosConStock[index];
-                    final cantidad = cantidades[producto] ?? 1;
 
-                    final calculoTotales =
-                        ref.watch(calculoTotalesProvider(producto));
+                    final productOrder =
+                        (index != -1 && index < productOrders.length)
+                            ? productOrders[index]
+                            : null;
+                    final total =
+                        double.parse(productOrder?.total.toString() ?? '0');
 
-                    return calculoTotales.when(
-                      data: (detalle) {
-                        final totalFormat = detalle?.total;
-                        return _buildProductoRow(
-                            context, producto.nombre, cantidad, totalFormat);
-                      },
-                      loading: () {
-                        return _buildProductoRow(
-                          context,
-                          producto.nombre,
-                          cantidad,
-                          'Cargando...',
+                    return _buildProductoRow(
+                        context,
+                        producto,
+                        cantidades[producto] ?? 1,
+                        total.toStringAsFixed(2) ?? '0' 
                         );
-                      },
-                      error: (error, stack) {
-                        return _buildProductoRow(
-                          context,
-                          producto.nombre,
-                          cantidad,
-                          'Error',
-                        );
-                      },
-                    );
                   },
                 ),
               ],
@@ -128,7 +115,7 @@ class ProductosCardViewContainerReadState
 
   Widget _buildProductoRow(
     BuildContext context,
-    String nombre,
+    ProductoApiModel producto,
     int cantidad,
     dynamic total,
   ) {
@@ -150,7 +137,7 @@ class ProductosCardViewContainerReadState
           Expanded(
             flex: 2,
             child: Text(
-              nombre,
+              producto.nombre,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     fontWeight: FontWeight.bold,
                     fontSize: MediaQuery.of(context).size.width * 0.02,
@@ -170,7 +157,7 @@ class ProductosCardViewContainerReadState
                     ),
               ),
               Text(
-               ' \$ ${total.toString()}',
+                ' \$ ${total.toString()}',
                 textAlign: TextAlign.end,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       fontSize: MediaQuery.of(context).size.width * 0.024,
@@ -201,7 +188,7 @@ class ProductosCardViewContainerReadState
     if (producto.tipoProducto == 'SERVICIO') {
       return 1; // Los servicios siempre tienen un stock de 1.
     }
-    return double.tryParse(producto.stockAgencias.first.stockDisponible)
+    return double.tryParse(producto.stockAgencias.stockDisponible)
             ?.toInt() ??
         0;
   }

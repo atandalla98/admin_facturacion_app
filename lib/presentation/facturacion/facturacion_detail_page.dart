@@ -49,7 +49,7 @@ class FacturacionDetailPage extends ConsumerWidget {
             gradient: const LinearGradient(
               colors: [
                 Color.fromARGB(255, 123, 123, 123), // Verde claro
-                Color.fromARGB(255, 123, 123, 123),  // Verde oscuro
+                Color.fromARGB(255, 123, 123, 123), // Verde oscuro
               ],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
@@ -72,7 +72,6 @@ class FacturacionDetailPage extends ConsumerWidget {
                 size: ScreenSize.height(context) * 0.03,
                 color: Colors.white, // Ícono blanco
               ),
-           
             ],
           ),
         ),
@@ -522,36 +521,9 @@ class BuildTotal extends ConsumerWidget {
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 8), // Espaciado entre elementos
-              _buildDetailRow(context, 'Subtotal', total.toString()),
-              _buildDetailRow(context, 'IVA', total.toString()),
-              // if (double.parse(total.impuestoICE) > 0)
-              //   _buildDetailRow(context, 'ICE ', total.impuestoICE),
-              _buildDetailRow(context, 'Total a Pagar', total.toString()),
-              // const SizedBox(height: 8),
-              // InkWell(
-              //   onTap: () {
-              //     _showProductoDetailInfo(context, productosSeleccionados);
-              //   },
-              //   child: Row(
-              //     mainAxisAlignment: MainAxisAlignment.end, // Centra el Row
-              //     crossAxisAlignment: CrossAxisAlignment.center,
-              //     children: [
-              //       Icon(
-              //         Icons.info_outline_rounded,
-              //         size: ScreenSize.height(context) * 0.02,
-              //       ),
-              //       const SizedBox(width: 3),
-              //       Text(
-              //         'Ver más detalles',
-              //         textAlign: TextAlign.end,
-              //         style: context.typography.headlineSmall?.copyWith(
-              //           fontSize: ScreenSize.height(context) * 0.01,
-              //           fontWeight: FontWeight.w600,
-              //         ),
-              //       ),
-              //     ],
-              //   ),
-              // ),
+              _buildDetailRow(context, 'Subtotal', total.subtotal.toString()),
+              _buildDetailRow(context, 'IVA', total.impuestos.toString()),
+              _buildDetailRow(context, 'Total a Pagar', total.total.toString()),
             ],
           ),
         ),

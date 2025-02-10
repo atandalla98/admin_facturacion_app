@@ -1,4 +1,4 @@
-import 'dart:convert';
+
 import 'package:json_annotation/json_annotation.dart';
 import 'package:firebase_cloud_firestore/firebase_cloud_firestore.dart';
 
@@ -13,9 +13,9 @@ class ProductoApiModel {
   final String nombre;
   final String observacion;
   final String cantidadDivisible;
-  final List<ProductPriceAgency> preciosAgencias;
-  final List<ProductStockAgency> stockAgencias;
-  final List<ProductTax> impuestos;
+  final ProductPriceAgency preciosAgencias;
+  final ProductStockAgency stockAgencias;
+  final ProductTax impuestos;
   final String tipoProducto;
 
   @JsonKey(
