@@ -42,7 +42,7 @@ class ProductosCardViewTableState
     final productosConStock = productosSeleccionados
         .where((producto) => obtenerStockSeguro(producto) > 0)
         .toList();
-
+  
     return productosConStock.isNotEmpty
         ? SingleChildScrollView(
             scrollDirection: Axis.vertical,

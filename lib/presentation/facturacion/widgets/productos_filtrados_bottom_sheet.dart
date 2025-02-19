@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/design/design.dart';
-import '../../administrador/home/models/plan_comercial_api_model.dart';
 import '../../administrador/home/models/producto_api_model.dart';
 import '../../administrador/home/service/plan_comercial_service.dart';
 import '../../administrador/home/state/planes_comerciales_state.dart';
@@ -116,9 +114,9 @@ class ProductosFiltradosScreen extends ConsumerWidget {
                         const SizedBox(height: 10),
                         ElevatedButton(
                           onPressed: () async {
-                            await ref
-                                .read(planComercialNotifierProvider.notifier)
-                                .fetchAndSavePlanesComerciales();
+                            // await ref
+                            //     .read(planComercialNotifierProvider.notifier)
+                            //     .fetchAndSavePlanesComerciales();
                           },
                           child: const Text("Cargar Planes"),
                         ),

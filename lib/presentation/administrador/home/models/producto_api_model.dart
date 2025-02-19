@@ -1,4 +1,3 @@
-
 import 'package:json_annotation/json_annotation.dart';
 import 'package:firebase_cloud_firestore/firebase_cloud_firestore.dart';
 
@@ -18,25 +17,17 @@ class ProductoApiModel {
   final ProductTax impuestos;
   final String tipoProducto;
 
-  @JsonKey(
-    fromJson: TimestampConverter.fromJson,
-    toJson: TimestampConverter.toJson,
-  )
-  final DateTime timestamp;
-
-  ProductoApiModel({
-    required this.uid,
-    required this.idProducto,
-    required this.codigoFranquicia,
-    required this.nombre,
-    required this.observacion,
-    required this.preciosAgencias,
-    required this.stockAgencias,
-    required this.impuestos,
-    required this.tipoProducto,
-    required this.timestamp,
-    required this.cantidadDivisible
-  });
+  ProductoApiModel(
+      {required this.uid,
+      required this.idProducto,
+      required this.codigoFranquicia,
+      required this.nombre,
+      required this.observacion,
+      required this.preciosAgencias,
+      required this.stockAgencias,
+      required this.impuestos,
+      required this.tipoProducto,
+      required this.cantidadDivisible});
 
   factory ProductoApiModel.fromFirestore(
     DocumentSnapshot<Map<String, dynamic>> snapshot,
@@ -49,10 +40,43 @@ class ProductoApiModel {
     });
   }
 
-  factory ProductoApiModel.fromJson(Map<String, dynamic> json) =>
-      _$ProductoApiModelFromJson(json);
+  // factory ProductoApiModel.fromJson(Map<String, dynamic> json) =>
+  //     _$ProductoApiModelFromJson(json);
+
+factory ProductoApiModel.fromJson(Map<String, dynamic> json) {
+  return ProductoApiModel(
+    uid: json['uid'] as String,
+    idProducto: json['idProducto'] as String,
+    codigoFranquicia: json['codigoFranquicia'] as String,
+    nombre: json['nombre'] as String,
+    observacion: json['observacion'] as String,
+    cantidadDivisible: json['cantidadDivisible'] as String,
+
+    // ✅ Convertimos a Map<String, dynamic> si viene en un formato incorrecto
+    preciosAgencias: json['preciosAgencias'] != null
+        ? ProductPriceAgency.fromJson(
+            Map<String, dynamic>.from(json['preciosAgencias'] as Map))
+        : throw Exception("preciosAgencias es null"),
+    stockAgencias: json['stockAgencias'] != null
+        ? ProductStockAgency.fromJson(
+            Map<String, dynamic>.from(json['stockAgencias'] as Map))
+        : throw Exception("stockAgencias es null"),
+    impuestos: json['impuestos'] != null
+        ? ProductTax.fromJson(
+            Map<String, dynamic>.from(json['impuestos'] as Map))
+        : throw Exception("impuestos es null"),
+
+    tipoProducto: json['tipoProducto'] as String,
+  );
+}
+
 
   Map<String, dynamic> toJson() => _$ProductoApiModelToJson(this);
+
+  static List<ProductoApiModel> fromJsonArray(List objects) {
+    return objects.map((object) => ProductoApiModel.fromJson(object)).toList()
+      ..sort();
+  }
 }
 
 @JsonSerializable()
@@ -83,6 +107,10 @@ class ProductPriceAgency {
       _$ProductPriceAgencyFromJson(json);
 
   Map<String, dynamic> toJson() => _$ProductPriceAgencyToJson(this);
+
+  static List<ProductPriceAgency> fromJsonArray(List<dynamic> jsonList) {
+    return jsonList.map((json) => ProductPriceAgency.fromJson(json)).toList();
+  }
 }
 
 @JsonSerializable()
@@ -103,6 +131,10 @@ class ProductStockAgency {
       _$ProductStockAgencyFromJson(json);
 
   Map<String, dynamic> toJson() => _$ProductStockAgencyToJson(this);
+
+  static List<ProductStockAgency> fromJsonArray(List<dynamic> jsonList) {
+    return jsonList.map((json) => ProductStockAgency.fromJson(json)).toList();
+  }
 }
 
 @JsonSerializable()
@@ -129,6 +161,10 @@ class ProductTax {
       _$ProductTaxFromJson(json);
 
   Map<String, dynamic> toJson() => _$ProductTaxToJson(this);
+
+  static List<ProductTax> fromJsonArray(List<dynamic> jsonList) {
+    return jsonList.map((json) => ProductTax.fromJson(json)).toList();
+  }
 }
 
 /// **Conversor para `Timestamp` de Firestore**

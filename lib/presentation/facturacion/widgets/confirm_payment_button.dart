@@ -10,9 +10,11 @@ import 'package:flutter_thermal_printer/utils/printer.dart';
 import 'package:lottie/lottie.dart';
 import '../../../data/data.dart';
 import '../../../data/models/factura/producto_factura.dart';
+import '../../../data/models/order/order.dart';
+import '../../../data/models/order/producto_order.dart';
 import '../../../domain/domain.dart';
 import '../../../print_screen.dart';
-import '../../administrador/home/models/product_order.dart';
+import '../../../data/models/order/producto_detalle_order.dart';
 import '../../administrador/home/models/producto_api_model.dart';
 import '../../administrador/home/state/home_text_to_speech_provider.dart';
 import '../../administrador/home/widgets/home_input_buscar_producto.dart';
@@ -139,10 +141,10 @@ class ConfirmPaymentButtonState extends ConsumerState<ConfirmPaymentButton> {
       final tipoAmbiente = ref.watch(selectedTipoAmbienteProvider);
       final tipoEmision = ref.watch(selectedTipoEmisionProvider);
 
-      final List<ProductoFacturaDataModel> listaProductosConCantidad =
+      final List<ProductoOrderDataModel> listaProductosConCantidad =
           widget.productosSeleccionados.map((producto) {
         final cantidad = widget.cantidades[producto] ?? 1;
-        return ProductoFacturaDataModel(
+        return ProductoOrderDataModel(
           productoId: producto.idProducto,
           codigo: producto.codigoFranquicia,
           precioUnitario: double.parse(producto.preciosAgencias.precio),
@@ -178,32 +180,24 @@ class ConfirmPaymentButtonState extends ConsumerState<ConfirmPaymentButton> {
       final claveAccesoFinal = comprobanteFinal.generarClaveAcceso();
 
       final detallesAsyncValue = ref.watch(productOrderListProvider);
-      List<ProductOrder> detallesPago = detallesAsyncValue;
+      List<ProductoDetalleOrder> detallesPago = detallesAsyncValue;
 
       ref.read(lastGeneratedListaPagoProvider.notifier).state =
           detallesAsyncValue;
 
-      final FacturaDataModel factura = FacturaDataModel(
+      final OrderDataModel factura = OrderDataModel(
         uid: '',
         formaPago: formaPago.selectedPaymentMethod ?? '',
         numeroFactura: secuencialFactura,
-        claveAcceso: claveAccesoFinal,
-        tipoEmision: tipoEmision?.nombre ?? 'Desconocido',
-        guiaRemision: secuencialFactura,
-        tipoAmbiente: tipoAmbiente?.nombre ?? 'Desconocido',
+        subtotal: totales.subtotal,
         idEmpresa: selectedEmpresaId ?? '',
         idUsuario: user,
         idCliente: selectedClient?.uid ?? '',
         listaProductosConCantidad: listaProductosConCantidad,
-        subtotalConIVA: totales.subtotal,
-        subtotalSinIVA: totales.subtotal,
-        impuestoICE: totales.impuestos,
-        impuestoIRBPNR: totales.impuestos,
-        impuestoIVA: totales.impuestos,
         pvpReal: totales.pvpr,
         totalImpuestos: totales.impuestos,
         total: totales.total,
-        detallesPago: [],
+        detallesPago: detallesPago,
         isEnabled: true,
         timestamp: DateTime.now(),
       );
@@ -233,11 +227,11 @@ class ConfirmPaymentButtonState extends ConsumerState<ConfirmPaymentButton> {
       );
 
       // Llamar a la función para enviar la notificación
-      await sendPaymentConfirmationNotification(
-        facturaId: '123',
-        empresaId: selectedEmpresaId ?? '',
-        pagoTotal: double.parse(totalPago),
-      );
+      // await sendPaymentConfirmationNotification(
+      //   facturaId: '123',
+      //   empresaId: selectedEmpresaId ?? '',
+      //   pagoTotal: double.parse(totalPago),
+      // );
 
       ref.read(lastGeneratedSelectedIdClientProvider.notifier).state =
           selectedClient;

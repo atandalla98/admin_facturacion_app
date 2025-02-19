@@ -159,27 +159,27 @@ class _HomePagePosState extends ConsumerState<HomePagePos> {
     try {
       if (codigoEscaneado.isNotEmpty) {
         // 1. Espera a que fetchAndSaveProductos se complete y verifica el resultado
-        final bool isProductosGuardados = await ref
+        await ref
             .read(productoNotifierProvider.notifier)
-            .fetchAndSaveProductos();
+            .loadProductos();
 
-        final bool isPlanesGuardados = await ref
-            .read(planComercialNotifierProvider.notifier)
-            .fetchAndSavePlanesComerciales();
+        // final bool isPlanesGuardados = await ref
+        //     .read(planComercialNotifierProvider.notifier)
+        //     .fetchAndSavePlanesComerciales();
 
-        if (!isProductosGuardados) {
-          _showErrorMessage('Error al guardar Productos.');
-          ref.read(scannedCodeAuthorizationProvider.notifier).reset();
-          return;
-        }
+        // if (!isProductosGuardados) {
+        //   _showErrorMessage('Error al guardar Productos.');
+        //   ref.read(scannedCodeAuthorizationProvider.notifier).reset();
+        //   return;
+        // }
 
-        if (!isPlanesGuardados) {
-          _showErrorMessage('Error al guardar Planes Comerciales.');
-          ref.read(scannedCodeAuthorizationProvider.notifier).reset();
-          return;
-        }
+        // if (!isPlanesGuardados) {
+        //   _showErrorMessage('Error al guardar Planes Comerciales.');
+        //   ref.read(scannedCodeAuthorizationProvider.notifier).reset();
+        //   return;
+        // }
 
-        // **2. Iniciar sesión anónima**
+        // // **2. Iniciar sesión anónima**
 
         await ref.read(loginStateProvider.notifier).loginWithAnonymous();
 
@@ -374,32 +374,7 @@ class _HomePagePosState extends ConsumerState<HomePagePos> {
                         mainAxisAlignment: MainAxisAlignment.center,
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
-                          IconButton(
-                              onPressed: () async {
-                                await ref
-                                    .read(
-                                        planComercialNotifierProvider.notifier)
-                                    .fetchAndSavePlanesComerciales();
-                              },
-                              icon: Icon(Icons.precision_manufacturing)),
-                          IconButton(
-                              onPressed: () async {
-                                await ref
-                                    .read(
-                                        planComercialNotifierProvider.notifier)
-                                    .fetchAndSavePlanesComerciales();
-                              },
-                              icon: Icon(Icons.abc)),
-                          IconButton(
-                              onPressed: () async {
-                                await ref
-                                    .read(productoNotifierProvider.notifier)
-                                    .fetchAndSaveProductos();
-                              },
-                              icon: Icon(
-                                Icons.production_quantity_limits_outlined,
-                                size: 30,
-                              )),
+
                           Text(
                             'Escanea aquí',
                             style: TextStyle(

@@ -5,7 +5,6 @@ import '../../../core/core.dart';
 import 'state/home_state.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 
-
 class HomeErrorUser extends ConsumerWidget {
   const HomeErrorUser({super.key});
   @override
@@ -38,11 +37,9 @@ class HomeErrorUser extends ConsumerWidget {
                 },
                 child: Text('Iniciar sesión',
                     style: context.typography.headlineMedium)),
-      
           ],
         ),
       ),
     );
   }
 }
-

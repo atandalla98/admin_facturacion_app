@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../domain/domain.dart';
-import '../../administrador/home/models/product_order.dart';
+import '../../../data/models/order/producto_detalle_order.dart';
 import '../../administrador/home/models/producto_api_model.dart';
 import '../../administrador/home/widgets/detalle_pago/detalle_pago_modelo.dart';
 import '../state/detalle_factura_state.dart';
@@ -21,7 +21,7 @@ class CardDetalleProducto extends ConsumerWidget {
 
     final detalleProducto = detallesAsync.firstWhere(
       (detalle) => detalle.producto == producto.nombre,
-      orElse: () => ProductOrder(
+      orElse: () => ProductoDetalleOrder(
           codigo: '',
           producto: '',
           cantidadCaja: '',

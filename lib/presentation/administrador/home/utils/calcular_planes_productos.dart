@@ -1,9 +1,9 @@
 import '../models/plan_comercial_api_model.dart';
-import '../models/product_order.dart';
+import '../../../../data/models/order/producto_detalle_order.dart';
 import '../models/producto_api_model.dart';
 import '../service/plan_comercial_service.dart';
 
-ProductOrder calcularPlanesProductos(
+ProductoDetalleOrder calcularPlanesProductos(
     {required int cantidad,
     required ProductoApiModel producto,
     required List<PlanInfo> planInfos}) {
@@ -82,7 +82,7 @@ ProductOrder calcularPlanesProductos(
           100);
   final total = subtotal + impuesto;
 
-  final productOrder = ProductOrder(
+  final productOrder = ProductoDetalleOrder(
     pvpr: pvpReal,
     codigo: producto.codigoFranquicia,
     producto: producto.nombre,

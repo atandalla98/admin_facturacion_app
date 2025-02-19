@@ -1,13 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../administrador/home/models/product_order.dart';
+import '../../../data/models/order/producto_detalle_order.dart';
 import '../../administrador/home/models/producto_api_model.dart';
 import '../../administrador/home/service/plan_comercial_service.dart';
 import '../../administrador/home/utils/calcular_planes_productos.dart';
 import 'detalle_factura_state.dart';
 
 // Provider para calcular un ProductOrder de un solo producto
-final productOrderProvider = Provider.family<ProductOrder?, ProductoApiModel>(
+final productOrderProvider = Provider.family<ProductoDetalleOrder?, ProductoApiModel>(
   (ref, producto) {
     final productosYPlanesState = ref.watch(productosFiltradosNotifierProvider);
     final cantidades = ref.watch(cantidadesProvider);
@@ -29,7 +29,7 @@ final productOrderProvider = Provider.family<ProductOrder?, ProductoApiModel>(
 );
 
 
-class ProductOrderListNotifier extends StateNotifier<List<ProductOrder>> {
+class ProductOrderListNotifier extends StateNotifier<List<ProductoDetalleOrder>> {
   final Ref ref;
 
   ProductOrderListNotifier(this.ref) : super([]) {
@@ -42,7 +42,7 @@ class ProductOrderListNotifier extends StateNotifier<List<ProductOrder>> {
     final productosYPlanesState = ref.watch(productosFiltradosNotifierProvider);
 
     productosYPlanesState.whenData((productosYPlanes) {
-      List<ProductOrder> nuevaLista = [];
+      List<ProductoDetalleOrder> nuevaLista = [];
 
       for (var producto in productosSeleccionados) {
         final cantidad = cantidades[producto] ?? 1;
@@ -66,17 +66,17 @@ class ProductOrderListNotifier extends StateNotifier<List<ProductOrder>> {
 }
 
 final productOrderListProvider =
-    StateNotifierProvider<ProductOrderListNotifier, List<ProductOrder>>(
+    StateNotifierProvider<ProductOrderListNotifier, List<ProductoDetalleOrder>>(
   (ref) => ProductOrderListNotifier(ref),
 );
 
 
 // Provider para calcular el total de todos los productos en el carrito
-final totalProductOrderProvider = Provider<ProductOrder>((ref) {
+final totalProductOrderProvider = Provider<ProductoDetalleOrder>((ref) {
   final productOrders = ref.watch(productOrderListProvider);
 
   if (productOrders.isEmpty) {
-    return ProductOrder(
+    return ProductoDetalleOrder(
       pvpr: '0',
       codigo: '',
       producto: 'Total',
@@ -96,7 +96,7 @@ final totalProductOrderProvider = Provider<ProductOrder>((ref) {
   }
 
   return productOrders.fold(
-    ProductOrder(
+    ProductoDetalleOrder(
       pvpr: '0',
       codigo: '',
       producto: 'Total',
@@ -124,7 +124,7 @@ final totalProductOrderProvider = Provider<ProductOrder>((ref) {
       final bonificacionCaja =
           double.tryParse(productOrder.bonificacionCaja.toString()) ?? 0.0;
 
-      return ProductOrder(
+      return ProductoDetalleOrder(
         pvpr: (double.parse(orderTotal.pvpr) + pvpr).toStringAsFixed(2),
         codigo: '',
         producto: 'Total',

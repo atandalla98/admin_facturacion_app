@@ -69,7 +69,6 @@ final productosStreamProvider = StreamProvider<List<ProductoApiModel>>((ref) {
   return ref.read(productoApiRepositoryProvider).productosStream();
 });
 
-
 final searchProductoQueryProvider = StateProvider.autoDispose<String>((ref) => '');
 
 final filteredProductoProvider = Provider.autoDispose<List<ProductoApiModel>>((ref) {

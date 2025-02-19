@@ -80,10 +80,10 @@ class _HomeInputBuscarProductoState
       if (productoEncontrado != null) {
         final cantidades = ref.read(cantidadesProvider);
         final cantidadActual = cantidades[productoEncontrado] ?? 0;
-        final stockDisponible = double.tryParse(
-                    productoEncontrado.stockAgencias.stockDisponible)
-                ?.toInt() ??
-            0;
+        final stockDisponible =
+            double.tryParse(productoEncontrado.stockAgencias.stockDisponible)
+                    ?.toInt() ??
+                0;
 
         // Verificar si hay stock antes de agregar
         if (cantidadActual < stockDisponible) {
@@ -104,9 +104,7 @@ class _HomeInputBuscarProductoState
     final cantidades = ref.read(cantidadesProvider);
     final cantidadActual = cantidades[producto] ?? 0;
     final stockDisponible =
-        double.tryParse(producto.stockAgencias.stockDisponible)
-                ?.toInt() ??
-            0;
+        double.tryParse(producto.stockAgencias.stockDisponible)?.toInt() ?? 0;
 
     // Verificar que haya stock disponible antes de incrementar la cantidad
     if (cantidadActual < stockDisponible) {
@@ -128,6 +126,7 @@ class _HomeInputBuscarProductoState
     await ref.read(ttsProvider.notifier).speak("Producto agregado");
     ref.read(showProductosResultadosProvider.notifier).state = false;
   }
+
   // void _onItemTap(Producto producto) {
   //   final cantidades = ref.read(cantidadesProvider);
   //   final cantidadActual = cantidades[producto] ?? 0;
@@ -144,6 +143,7 @@ class _HomeInputBuscarProductoState
 
   //   ref.read(showProductosResultadosProvider.notifier).state = false;
   // }
+  DateTime? lastScanTime;
 
   void _onKeyPressed(RawKeyEvent event) {
     if (event is RawKeyDownEvent) {
@@ -157,8 +157,17 @@ class _HomeInputBuscarProductoState
         return;
       }
 
-      // Detectar finalización del escaneo (enter)
+      // Detectar finalización del escaneo (Enter)
       if (event.logicalKey == LogicalKeyboardKey.enter) {
+        final DateTime now = DateTime.now();
+
+        // Evitar escaneos repetidos en menos de 2 segundos
+        if (lastScanTime != null &&
+            now.difference(lastScanTime!).inSeconds < 2) {
+          return;
+        }
+
+        lastScanTime = now; // Actualizar tiempo del último escaneo
         final scannedCode = scannedBuffer.toString().trim();
         scannedBuffer.clear();
         codigoController.text = scannedCode; // Muestra el código en el campo
@@ -167,7 +176,7 @@ class _HomeInputBuscarProductoState
         // Agregar caracteres al buffer
         scannedBuffer.write(keyLabel);
 
-        // Reiniciar el temporizador si no hay pausas entre teclas
+        // Reiniciar buffer si el tiempo entre teclas es mayor a 100ms
         final currentTime = DateTime.now();
         if (currentTime.difference(lastKeyStrokeTime).inMilliseconds > 100) {
           scannedBuffer.clear();
@@ -251,11 +260,9 @@ class _HomeInputBuscarProductoState
                           mainAxisSize: MainAxisSize
                               .min, // Importante para que no ocupe todo el espacio
                           children: [
-                            Icon(
-                              Icons.search, 
-                              color: Colors.grey[600],
-                              size: ScreenSize.height(context) * 0.02
-                            ),
+                            Icon(Icons.search,
+                                color: Colors.grey[600],
+                                size: ScreenSize.height(context) * 0.02),
                             SizedBox(width: 8), // Espacio entre los iconos
                             IconButton(
                               padding: EdgeInsets.zero,

@@ -31,19 +31,19 @@ class PlanComercialNotifier extends StateNotifier<AsyncValue<List<PlanComercialM
 
 
 
-  Future<bool> fetchAndSavePlanesComerciales() async {
-    state = const AsyncValue.loading();
-    try {
-      final bool success = await _repository.fetchAndSavePlanesComerciales();
-      if(!success) throw Exception('Error al obtener los planes comerciales');
-      await loadPlanesComerciales(); // Recargar desde Firestore y actualizar planesComercialesApiProvider
-      return true;
-    } catch (e, stack) {
-      state = AsyncValue.error(e, stack);
-      return false;
+  // Future<bool> fetchAndSavePlanesComerciales() async {
+  //   state = const AsyncValue.loading();
+  //   try {
+  //     final bool success = await _repository.fetchAndSavePlanesComerciales();
+  //     if(!success) throw Exception('Error al obtener los planes comerciales');
+  //     await loadPlanesComerciales(); // Recargar desde Firestore y actualizar planesComercialesApiProvider
+  //     return true;
+  //   } catch (e, stack) {
+  //     state = AsyncValue.error(e, stack);
+  //     return false;
 
-    }
-  }
+  //   }
+  // }
 
 
 }

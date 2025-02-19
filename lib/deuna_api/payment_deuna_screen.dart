@@ -14,6 +14,7 @@ import 'package:lottie/lottie.dart';
 import 'dart:async';
 
 import '../core/design/design.dart';
+import '../core/routing/routing.dart';
 import '../domain/entity/entity.dart';
 import '../presentation/administrador/empresa/state/empresa_state.dart';
 import '../presentation/administrador/home/empresa_sucursal/empresa_seleccion_page.dart';
@@ -23,10 +24,13 @@ import '../presentation/administrador/home/state/home_state.dart';
 import '../presentation/administrador/home/state/home_text_to_speech_provider.dart';
 import '../presentation/administrador/home/widgets/detalle_pago/detalle_pago_service.dart';
 import '../presentation/administrador/home/widgets/home_cliente_selector.dart';
+import '../presentation/administrador/home/widgets/home_input_buscar_producto.dart';
 import '../presentation/administrador/profile/state/profile_state.dart';
 import '../presentation/administrador/sucursal/state/sucursal_state.dart';
+import '../presentation/facturacion/facturacion_success.dart';
 import '../presentation/facturacion/state/detalle_factura_state.dart';
 
+import '../presentation/facturacion/state/factura_state.dart';
 import '../presentation/facturacion/state/payment_state.dart';
 import '../presentation/facturacion/widgets/widgets.dart';
 import '../presentation/shared/shared.dart';
@@ -133,7 +137,8 @@ class PaymentDeunaScreenState extends ConsumerState<PaymentDeunaScreen>
   @override
   void initState() {
     super.initState();
-    ref.read(ttsProvider.notifier).speak("Escanea el siguiente código con tu aplicación DEUNA y completa el pago para finalizar.");
+    ref.read(ttsProvider.notifier).speak(
+        "Escanea el siguiente código con tu aplicación DEUNA y completa el pago para finalizar.");
     _animationController = AnimationController(
       vsync: this,
       duration: const Duration(seconds: 1),
@@ -174,7 +179,7 @@ class PaymentDeunaScreenState extends ConsumerState<PaymentDeunaScreen>
     final formaPago = ref.watch(paymentStateNotifierProvider);
     final totalPago = ref.watch(totalProductOrderProvider);
     final currentUserAsync = ref.watch(currentUserStateProvider);
-final empresa = ref.watch(empresaProvider);
+    final empresa = ref.watch(empresaProvider);
 
     if (currentUserAsync.isLoading) return;
 
@@ -187,27 +192,14 @@ final empresa = ref.watch(empresaProvider);
       return;
     }
 
-    final empresaAsyncValue =
-        await ref.read(empresaDetailStateProvider(selectedEmpresaId!).future);
-    final sucursalAsyncValue =
-        await ref.read(sucursalDetailStateProvider(selectedSucursalId!).future);
-    final puntosEmisionAsync = await ref
-        .read(puntosEmisionBySucursalProvider(selectedSucursalId!).future);
-    final secuencialAsyncValue =
-        await ref.read(secuencialFacturaProvider(puntoEmisionId!).future);
-
-    final puntoSeleccionado = puntosEmisionAsync.firstWhere(
-      (punto) => punto.uid == puntoEmisionId,
-    );
-
     final formatoFactura =
-        '${sucursalAsyncValue.establecimiento}-${puntoSeleccionado.numero}-${secuencialAsyncValue.toString().padLeft(9, '0')}';
+        '${empresa?.establecimientoSri}-${empresa?.sriPunto}-${empresa?.secuencialFactura.toString().padLeft(9, '0')}';
 
     _paymentConfirmed = true;
     _showLoadingOverlay(context);
 
     try {
-      await confirmPaymentDeUna(
+      bool isSuccess = await confirmPaymentDeUna(
         context,
         ref,
         formatoFactura,
@@ -220,6 +212,29 @@ final empresa = ref.watch(empresaProvider);
         totalPago.toString(),
         currentUser.id,
       );
+
+      if (isSuccess) {
+        debugPrint("✅ Pago exitoso, redirigiendo...");
+
+        resetProviders(ref);
+        ref.read(showNoResultsProvider.notifier).state = false;
+        ref.read(productosResultadosProvider.notifier).state = [];
+        ref.read(selectedClientIdProvider.notifier).state = null;
+        ref.read(selectedClientProvider.notifier).state = null;
+
+        ref.read(facturaProcesadaExito.notifier).state = true;
+        ref.read(paymentStateNotifierProvider.notifier).state = PaymentState();
+        ref.read(splashScreenStateProvider.notifier).state = true;
+
+        AppRouter.go(context, RouterNames.facturacionSuccess);
+      } else {
+        debugPrint("❌ Pago fallido, mostrando error.");
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Error al procesar el pago.')),
+          );
+        }
+      }
     } catch (e) {
       print('Error en confirmación de pago: $e');
     } finally {
@@ -230,7 +245,7 @@ final empresa = ref.watch(empresaProvider);
   @override
   Widget build(BuildContext context) {
     final paymentState = ref.watch(paymentDeunaProvider);
-   if (paymentState.status == 'APPROVED' && !_paymentConfirmed) {
+    if (paymentState.status == 'APPROVED' && !_paymentConfirmed) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         _handleApprovedPayment(context);
       });
@@ -242,8 +257,8 @@ final empresa = ref.watch(empresaProvider);
         child: paymentState.isLoading
             ? _buildLoadingIndicator(context)
             : paymentState.errorMessage != null
-                  ? _buildError(paymentState.errorMessage!)
-                  : _buildContent(paymentState, context),
+                ? _buildError(paymentState.errorMessage!)
+                : _buildContent(paymentState, context),
       ),
     );
   }
@@ -266,15 +281,12 @@ final empresa = ref.watch(empresaProvider);
   }
 
   Widget _buildContent(PaymentDeunaState paymentState, BuildContext context) {
-
-    
     return Center(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           if (paymentState.qrCodeUrl != null) ...[
-            
             Image.asset(
               'assets/images/deunalogo.png',
               scale: ScreenSize.height(context) * 0.15 / 100,
@@ -381,7 +393,8 @@ final empresa = ref.watch(empresaProvider);
   }
 
   Widget _buildApprovedContent(BuildContext context) {
-    final GlobalKey<ConfirmPaymentButtonState> confirmPaymentButtonKey = GlobalKey();
+    final GlobalKey<ConfirmPaymentButtonState> confirmPaymentButtonKey =
+        GlobalKey();
 
     final selectedClient = ref.watch(selectedClientProvider);
     final productosSeleccionados = ref.watch(productosSeleccionadosProvider);
@@ -412,9 +425,9 @@ final empresa = ref.watch(empresaProvider);
     );
   }
 
-
   Widget _buildError(String errorMessage) {
-        ref.read(ttsProvider.notifier).speak("Opps, algo salió mal, vuelve a intentarlo con otro método de pago.");
+    ref.read(ttsProvider.notifier).speak(
+        "Opps, algo salió mal, vuelve a intentarlo con otro método de pago.");
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
@@ -445,7 +458,6 @@ final empresa = ref.watch(empresaProvider);
               Icons.error_outline,
               color: Colors.white,
               size: ScreenSize.height(context) * 0.02,
-              
             ),
           ),
           const SizedBox(height: 24),
@@ -466,7 +478,6 @@ final empresa = ref.watch(empresaProvider);
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 24.0),
             child: Text(
-              
               errorMessage,
               textAlign: TextAlign.center,
               style: const TextStyle(
@@ -477,8 +488,8 @@ final empresa = ref.watch(empresaProvider);
             ),
           ),
           const SizedBox(height: 24),
-// Quiero que entiendas mi codigo y logica de forma optima y experta en flutter el cual me ayudes a crear dos apis nuevas que me ayude a replicar mis productos y planes comerciales obtenidos. 
-// La idea es que haya un control optimo al momento de guardar por primera vez los productos y planes comerciales y guardarlos en firebase, alli deberias replicar los productos usando otro api (http://192.168.100.5/cs-zero-sincroniza-back/public/api/producto/empresa/replicado) esta recibe un body que tiene la estructura para poder avisar a mi backend que los productos ya tengo en firebase, por lo cual al llamar nuevamente a las funciones fetchAndSaveProductos y fetchAndSavePlanesComerciales, esto quiere decir que cuando vuelva a replicar un atuhorization, de igual forma en planes comerciales que es similar (). 
+// Quiero que entiendas mi codigo y logica de forma optima y experta en flutter el cual me ayudes a crear dos apis nuevas que me ayude a replicar mis productos y planes comerciales obtenidos.
+// La idea es que haya un control optimo al momento de guardar por primera vez los productos y planes comerciales y guardarlos en firebase, alli deberias replicar los productos usando otro api (http://192.168.100.5/cs-zero-sincroniza-back/public/api/producto/empresa/replicado) esta recibe un body que tiene la estructura para poder avisar a mi backend que los productos ya tengo en firebase, por lo cual al llamar nuevamente a las funciones fetchAndSaveProductos y fetchAndSavePlanesComerciales, esto quiere decir que cuando vuelva a replicar un atuhorization, de igual forma en planes comerciales que es similar ().
 
           // Botón estilizado
           Padding(
@@ -491,7 +502,8 @@ final empresa = ref.watch(empresaProvider);
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 12),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 32, vertical: 12),
                   elevation: 5,
                 ),
                 onPressed: () {
@@ -499,7 +511,11 @@ final empresa = ref.watch(empresaProvider);
                 },
                 child: const Text(
                   'Cerrar',
-                  style: TextStyle(fontSize: 16, color: Colors.white, fontFamily: 'Times New Roman', fontWeight: FontWeight.bold),
+                  style: TextStyle(
+                      fontSize: 16,
+                      color: Colors.white,
+                      fontFamily: 'Times New Roman',
+                      fontWeight: FontWeight.bold),
                 ),
               ),
             ),
@@ -520,8 +536,6 @@ final empresa = ref.watch(empresaProvider);
       ),
     );
   }
-
-
 }
 
 class PaymentNotifier extends StateNotifier<PaymentDeunaState> {
@@ -559,7 +573,8 @@ class PaymentNotifier extends StateNotifier<PaymentDeunaState> {
 
       startPolling(response['transactionId'], response['status']);
     } catch (e) {
-      state = state.copyWith(isLoading: false, errorMessage: 'Error inesperado: ${e.toString()}');
+      state = state.copyWith(
+          isLoading: false, errorMessage: 'Error inesperado: ${e.toString()}');
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Error: ${e.toString()}'),
@@ -622,10 +637,14 @@ class PaymentDeunaState {
   final String? status;
   final Map<String, dynamic>? details;
   final bool isLoading;
-    final String? errorMessage;
+  final String? errorMessage;
 
   PaymentDeunaState(
-      {this.qrCodeUrl, this.status, this.details, this.isLoading = false, this.errorMessage});
+      {this.qrCodeUrl,
+      this.status,
+      this.details,
+      this.isLoading = false,
+      this.errorMessage});
 
   PaymentDeunaState copyWith({
     String? qrCodeUrl,

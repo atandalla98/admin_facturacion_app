@@ -1,20 +1,15 @@
-import 'package:admin_facturacion_app/presentation/administrador/home/home_admin_screen_page.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:persistent_bottom_nav_bar/persistent_bottom_nav_bar.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/core.dart';
-import '../../../domain/domain.dart';
 import '../../facturacion/home_facturacion.dart';
 
-import '../../presentation.dart';
 import '../empresa/state/empresa_state.dart';
 import '../profile/state/profile_state.dart';
 
-import '../settingsSRI/providers/tipo_ambiente_state.dart';
-import '../settingsSRI/providers/tipo_emision_state.dart';
 import '../sucursal/state/sucursal_state.dart';
 import 'cache/empresa_shared_preferences.dart';
 import 'empresa_sucursal/empresa_seleccion_page.dart';
@@ -24,7 +19,6 @@ import 'home_error_user.dart';
 import 'splash_screen.dart';
 import 'state/home_state.dart';
 import 'state/productos_state.dart';
-import 'widgets/home_welcome_card.dart';
 
 class HomePage extends ConsumerStatefulWidget {
   HomePage({super.key});
@@ -43,9 +37,6 @@ class _HomePageState extends ConsumerState<HomePage> {
     super.initState();
     _initializeSelections(); // Nueva función para inicializar seleccionados
     _hideKeyboardOnInit();
-
-    // Configuramos el splashDelay para desactivarlo después de 2 segundos
-    // (se verifica que currentUser ya no esté cargando).
 
   }
 
@@ -82,48 +73,18 @@ class _HomePageState extends ConsumerState<HomePage> {
   Widget build(BuildContext context) {
     // Se observan los providers necesarios
     final empresaInfo = ref.watch(empresaProvider);
-    final tipoAmbienteState = ref.watch(tipoAmbienteProvider);
-    final tipoEmisionState = ref.watch(tipoEmisionProvider);
+
     final currentUserAsync = ref.watch(currentUserStateProvider);
     final productos = ref.watch(productoNotifierProvider);
 
     Widget content;
-    String title = 'Cargando...';
     // Agrupamos el estado de carga: si la empresa no está cargada,
     // si el usuario está cargando, si el splashDelay está activo o si
     // los productos aún están en estado loading.
     final bool isLoading = (empresaInfo == null) ||
         (currentUserAsync.isLoading) ||
         (productos.isLoading);
-    if (empresaInfo == null) {
-      // Si aún no se ha cargado la empresa, mostramos SplashScreen.
-      content = const SplashScreen();
-    } else if (tipoAmbienteState.hasError || tipoEmisionState.hasError) {
-      // En caso de error en alguno de estos providers, se muestra un error.
-      content = Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(Icons.error_outline, size: 50, color: Colors.red),
-            const SizedBox(height: 16),
-            Text(
-              'Ocurrió un error al cargar los datos. Intente nuevamente.',
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodyMedium,
-            ),
-            const SizedBox(height: 16),
-            ElevatedButton(
-              onPressed: () {
-                // Invalidamos para forzar la recarga
-                ref.invalidate(tipoAmbienteProvider);
-                ref.invalidate(tipoEmisionProvider);
-              },
-              child: const Text('Reintentar'),
-            ),
-          ],
-        ),
-      );
-    } else if (isLoading) {
+    if (isLoading) {
       // Mientras el usuario o los productos estén cargando, o el splashDelay
       // esté activo, se muestra el SplashScreen.
       content = const SplashScreen();
@@ -132,8 +93,7 @@ class _HomePageState extends ConsumerState<HomePage> {
       content = const HomeErrorUser();
     } else {
       // Si todo se cargó correctamente, mostramos HomeFacturacion.
-      content = HomeFacturacion();
-      title = 'Home Facturación';
+      content = const HomeFacturacion();
     }
 
     return CommonPageScaffold(

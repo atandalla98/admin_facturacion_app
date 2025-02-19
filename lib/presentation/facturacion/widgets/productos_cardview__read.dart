@@ -1,3 +1,4 @@
+import 'package:admin_facturacion_app/core/design/design.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -45,7 +46,7 @@ class ProductosCardViewContainerReadState
                       topLeft: Radius.circular(15),
                       topRight: Radius.circular(15),
                     ),
-                    color: Colors.blueGrey[50],
+                    // color: Colors.blueGrey[50],
                     border: Border(
                       bottom: BorderSide(
                         color: Colors.grey[300]!,
@@ -76,7 +77,7 @@ class ProductosCardViewContainerReadState
                               fontWeight: FontWeight.bold,
                               fontSize:
                                   MediaQuery.of(context).size.width * 0.025,
-                              color: const Color.fromARGB(255, 44, 44, 44),
+                              color: context.theme.colorScheme.onSurface,
                             ),
                       ),
                     ],
@@ -122,7 +123,7 @@ class ProductosCardViewContainerReadState
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 30),
       decoration: BoxDecoration(
-        color: const Color.fromARGB(255, 255, 255, 255)!,
+        // color: const Color.fromARGB(255, 255, 255, 255)!,
         border: Border(
           bottom: BorderSide(
             color: Colors.grey[300]!,

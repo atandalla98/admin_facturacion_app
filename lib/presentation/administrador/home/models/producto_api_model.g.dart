@@ -19,7 +19,6 @@ ProductoApiModel _$ProductoApiModelFromJson(Map<String, dynamic> json) =>
           json['stockAgencias'] as Map<String, dynamic>),
       impuestos: ProductTax.fromJson(json['impuestos'] as Map<String, dynamic>),
       tipoProducto: json['tipoProducto'] as String,
-      timestamp: TimestampConverter.fromJson(json['timestamp'] as Timestamp),
       cantidadDivisible: json['cantidadDivisible'] as String,
     );
 
@@ -34,7 +33,6 @@ Map<String, dynamic> _$ProductoApiModelToJson(ProductoApiModel instance) =>
       'stockAgencias': instance.stockAgencias.toJson(),
       'impuestos': instance.impuestos.toJson(),
       'tipoProducto': instance.tipoProducto,
-      'timestamp': TimestampConverter.toJson(instance.timestamp),
     };
 
 ProductPriceAgency _$ProductPriceAgencyFromJson(Map<String, dynamic> json) =>

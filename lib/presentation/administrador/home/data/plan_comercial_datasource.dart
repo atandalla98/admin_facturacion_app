@@ -248,138 +248,138 @@ class PlanComercialApiDataSource {
 //   }
 // }
 
-Future<bool> fetchAndSavePlanesComerciales() async {
-  try {
-    final token = await obtenerTokenGuardado();
-    // final empresaData = await obtenerEmpresaYAgencia();
-    final empresaId = '2';
-    final idAgencia = '37';
+// Future<bool> fetchAndSavePlanesComerciales() async {
+//   try {
+//     final token = await obtenerTokenGuardado();
+//     // final empresaData = await obtenerEmpresaYAgencia();
+//     final empresaId = '2';
+//     final idAgencia = '37';
 
-    final url = Uri.http(
-      '192.168.100.5',
-      '/cs-zero-sincroniza-back/public/api/plan/producto/agencia',
-      {
-        'idEmpresa': empresaId.toString(),
-        'idAgencia': idAgencia.toString(),
-        'origenSincroniza': 'APVM',
-      },
-    );
+//     final url = Uri.http(
+//       '192.168.100.5',
+//       '/cs-zero-sincroniza-back/public/api/plan/producto/agencia',
+//       {
+//         'idEmpresa': empresaId.toString(),
+//         'idAgencia': idAgencia.toString(),
+//         'origenSincroniza': 'APVM',
+//       },
+//     );
 
-    final response = await http.get(
-      url,
-      headers: {
-        'Authorization': 'Bearer $token',
-        'Accept': 'application/json',
-      },
-    );
+//     final response = await http.get(
+//       url,
+//       headers: {
+//         'Authorization': 'Bearer $token',
+//         'Accept': 'application/json',
+//       },
+//     );
 
-    if (response.statusCode != 200) {
-      print("❌ Error API: ${response.body}");
-      return false;
-    }
+//     if (response.statusCode != 200) {
+//       print("❌ Error API: ${response.body}");
+//       return false;
+//     }
 
-    // Convertimos la respuesta JSON en un objeto PlanesComercialesApiResponse
-    final planesComercialesApiResponse =
-        planesComercialesApiResponseFromJson(response.body);
+//     // Convertimos la respuesta JSON en un objeto PlanesComercialesApiResponse
+//     final planesComercialesApiResponse =
+//         planesComercialesApiResponseFromJson(response.body);
 
-    // Mapeamos los datos a PlanComercialModel
-    final planComercial =
-        mapApiResponseToPlanComercial(planesComercialesApiResponse);
+//     // Mapeamos los datos a PlanComercialModel
+//     final planComercial =
+//         mapApiResponseToPlanComercial(planesComercialesApiResponse);
 
-    if (planComercial.cabecerasPlanesComerciales.isEmpty &&
-        planComercial.detallesPlanesComerciales.isEmpty) {
-      print("⚠️ No hay planes comerciales válidos para guardar.");
-      return false;
-    }
+//     if (planComercial.cabecerasPlanesComerciales.isEmpty &&
+//         planComercial.detallesPlanesComerciales.isEmpty) {
+//       print("⚠️ No hay planes comerciales válidos para guardar.");
+//       return false;
+//     }
 
-    // Verificamos si ya existe en Firestore
-    final querySnapshot = await firestore
-        .collection('planes_comerciales')
-        .where("empresaId", isEqualTo: empresaId)
-        .where("idAgencia", isEqualTo: idAgencia)
-        .get();
+//     // Verificamos si ya existe en Firestore
+//     final querySnapshot = await firestore
+//         .collection('planes_comerciales')
+//         .where("empresaId", isEqualTo: empresaId)
+//         .where("idAgencia", isEqualTo: idAgencia)
+//         .get();
 
-    if (querySnapshot.docs.isNotEmpty) {
-      final docRef = querySnapshot.docs.first.reference;
-      final existingData = PlanComercialModel.fromJson(querySnapshot.docs.first.data());
+//     if (querySnapshot.docs.isNotEmpty) {
+//       final docRef = querySnapshot.docs.first.reference;
+//       final existingData = PlanComercialModel.fromJson(querySnapshot.docs.first.data());
 
-      // Combinamos los datos existentes con los nuevos
-      final updatedPlanComercial = existingData.copyWith(
-        cabecerasPlanesComerciales: planComercial.cabecerasPlanesComerciales,
-        detallesPlanesComerciales: planComercial.detallesPlanesComerciales,
-      );
+//       // Combinamos los datos existentes con los nuevos
+//       final updatedPlanComercial = existingData.copyWith(
+//         cabecerasPlanesComerciales: planComercial.cabecerasPlanesComerciales,
+//         detallesPlanesComerciales: planComercial.detallesPlanesComerciales,
+//       );
 
-      await docRef.set(updatedPlanComercial.toJson(), SetOptions(merge: true));
-      print("✅ Plan comercial actualizado en Firestore.");
-    } else {
-      // Si no existe, creamos un nuevo documento
-      final docRef = firestore.collection('planes_comerciales').doc();
-      final planComercialWithUid = planComercial.copyWith(uid: docRef.id);
+//       await docRef.set(updatedPlanComercial.toJson(), SetOptions(merge: true));
+//       print("✅ Plan comercial actualizado en Firestore.");
+//     } else {
+//       // Si no existe, creamos un nuevo documento
+//       final docRef = firestore.collection('planes_comerciales').doc();
+//       final planComercialWithUid = planComercial.copyWith(uid: docRef.id);
 
-      await docRef.set(planComercialWithUid.toJson());
-      print("✅ Nuevo plan comercial guardado en Firestore.");
-    }
+//       await docRef.set(planComercialWithUid.toJson());
+//       print("✅ Nuevo plan comercial guardado en Firestore.");
+//     }
 
-    // Replicamos los planes comerciales en la API
-    final bool replicado = await replicarPlanesComerciales(planComercial, idAgencia, token);
-    if (!replicado) {
-      print("⚠️ No se pudo replicar el plan comercial.");
-    }
+//     // Replicamos los planes comerciales en la API
+//     final bool replicado = await replicarPlanesComerciales(planComercial, idAgencia, token);
+//     if (!replicado) {
+//       print("⚠️ No se pudo replicar el plan comercial.");
+//     }
 
-    return true;
-  } catch (e) {
-    print("❌ Error en `fetchAndSavePlanesComerciales`: $e");
-    return false;
-  }
-}
+//     return true;
+//   } catch (e) {
+//     print("❌ Error en `fetchAndSavePlanesComerciales`: $e");
+//     return false;
+//   }
+// }
 
 /// Función para replicar los planes comerciales
-Future<bool> replicarPlanesComerciales(
-    PlanComercialModel planComercial, String idAgencia, String token) async {
-  try {
-    final url = Uri.http(
-      '192.168.100.5',
-      '/cs-zero-sincroniza-back/public/api/plan/comercial/producto/agencia/replicado',
-    );
+// Future<bool> replicarPlanesComerciales(
+//     PlanComercialModel planComercial, String idAgencia, String token) async {
+//   try {
+//     final url = Uri.http(
+//       '192.168.100.5',
+//       '/cs-zero-sincroniza-back/public/api/plan/comercial/producto/agencia/replicado',
+//     );
 
-    final replicadoPayload = {
-      "origenSincroniza": "APVM",
-      "idAgencia": idAgencia,
-      "planesComerciales": planComercial.cabecerasPlanesComerciales.map((cabecera) {
-        return {
-          "idCabeceraPlanComercial": cabecera.idCabeceraPlanComercial,
-          "productos": planComercial.detallesPlanesComerciales
-              .where((detalle) => detalle.idCabeceraPlanComercial == cabecera.idCabeceraPlanComercial)
-              .map((detalle) => {"idProducto": detalle.idProducto})
-              .toList()
-        };
-      }).toList(),
-    };
+//     final replicadoPayload = {
+//       "origenSincroniza": "APVM",
+//       "idAgencia": idAgencia,
+//       "planesComerciales": planComercial.cabecerasPlanesComerciales.map((cabecera) {
+//         return {
+//           "idCabeceraPlanComercial": cabecera.idCabeceraPlanComercial,
+//           "productos": planComercial.detallesPlanesComerciales
+//               .where((detalle) => detalle.idCabeceraPlanComercial == cabecera.idCabeceraPlanComercial)
+//               .map((detalle) => {"idProducto": detalle.idProducto})
+//               .toList()
+//         };
+//       }).toList(),
+//     };
 
-    // final response = await http.post(
-    //   url,
-    //   headers: {
-    //     'Authorization': 'Bearer $token',
-    //     'Accept': 'application/json',
-    //     'Content-Type': 'application/json',
-    //   },
-    //   body: jsonEncode(replicadoPayload),
-    // );
+//     // final response = await http.post(
+//     //   url,
+//     //   headers: {
+//     //     'Authorization': 'Bearer $token',
+//     //     'Accept': 'application/json',
+//     //     'Content-Type': 'application/json',
+//     //   },
+//     //   body: jsonEncode(replicadoPayload),
+//     // );
 
-    // if (response.statusCode == 200) {
-    //   print("✅ Plan comercial replicado exitosamente.");
-    //   return true;
-    // } else {
-    //   print("❌ Error al replicar planes comerciales: ${response.body}");
-    //   return false;
-    // }
-    print(replicadoPayload);
-    return false;
-  } catch (e) {
-    print("❌ Error en `replicarPlanesComerciales`: $e");
-    return false;
-  }
-}
+//     // if (response.statusCode == 200) {
+//     //   print("✅ Plan comercial replicado exitosamente.");
+//     //   return true;
+//     // } else {
+//     //   print("❌ Error al replicar planes comerciales: ${response.body}");
+//     //   return false;
+//     // }
+//     print(replicadoPayload);
+//     return false;
+//   } catch (e) {
+//     print("❌ Error en `replicarPlanesComerciales`: $e");
+//     return false;
+//   }
+// }
 
 
   /// **Función para obtener planes comerciales desde Firestore**

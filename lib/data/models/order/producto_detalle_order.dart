@@ -1,5 +1,10 @@
 
-class ProductOrder {
+
+import 'package:json_annotation/json_annotation.dart';
+
+part 'producto_detalle_order.g.dart';
+@JsonSerializable()
+class ProductoDetalleOrder {
   final String codigo;
   final String producto;
   final String cantidadCaja;
@@ -16,7 +21,7 @@ class ProductOrder {
   final String div;
   final String pvpr;
 
-  ProductOrder({
+  ProductoDetalleOrder({
     required this.codigo, 
     required this.producto, 
     required this.cantidadCaja, 
@@ -34,47 +39,47 @@ class ProductOrder {
     required this.pvpr
     });
 
-     Map<String, dynamic> toJson() {
-    return {
-      'codigo': codigo,
-      'producto': producto,
-      'cantidadCaja': cantidadCaja,
-      'bonificacionCaja': bonificacionCaja,
-      'precioCaja': precioCaja,
-      'precioFinal': precioFinal,
-      'desc': desc,
-      'descVal': descVal,
-      'impuestos': impuestos,
-      'subtotal': subtotal,
-      'total': total,
-      'costo': costo,
-      'utilidad': utilidad,
-      'div': div,
-      'pvpr': pvpr,
-    };
-  }
+  //    Map<String, dynamic> toJson() {
+  //   return {
+  //     'codigo': codigo,
+  //     'producto': producto,
+  //     'cantidadCaja': cantidadCaja,
+  //     'bonificacionCaja': bonificacionCaja,
+  //     'precioCaja': precioCaja,
+  //     'precioFinal': precioFinal,
+  //     'desc': desc,
+  //     'descVal': descVal,
+  //     'impuestos': impuestos,
+  //     'subtotal': subtotal,
+  //     'total': total,
+  //     'costo': costo,
+  //     'utilidad': utilidad,
+  //     'div': div,
+  //     'pvpr': pvpr,
+  //   };
+  // }
 
-   factory ProductOrder.fromJson(Map<String, dynamic> json) {
-    return ProductOrder(
-      codigo: json['codigo'],
-      producto: json['producto'],
-      cantidadCaja: json['cantidadCaja'],
-      bonificacionCaja: json['bonificacionCaja'],
-      precioCaja: json['precioCaja'],
-      precioFinal: json['precioFinal'],
-      desc: json['desc'],
-      descVal: json['descVal'],
-      impuestos: json['impuestos'],
-      subtotal: json['subtotal'],
-      total: json['total'],
-      costo: json['costo'],
-      utilidad: json['utilidad'],
-      div: json['div'],
-      pvpr: json['pvpr'],
-    );
-  }
+  //  factory ProductoDetalleOrder.fromJson(Map<String, dynamic> json) {
+  //   return ProductoDetalleOrder(
+  //     codigo: json['codigo'],
+  //     producto: json['producto'],
+  //     cantidadCaja: json['cantidadCaja'],
+  //     bonificacionCaja: json['bonificacionCaja'],
+  //     precioCaja: json['precioCaja'],
+  //     precioFinal: json['precioFinal'],
+  //     desc: json['desc'],
+  //     descVal: json['descVal'],
+  //     impuestos: json['impuestos'],
+  //     subtotal: json['subtotal'],
+  //     total: json['total'],
+  //     costo: json['costo'],
+  //     utilidad: json['utilidad'],
+  //     div: json['div'],
+  //     pvpr: json['pvpr'],
+  //   );
+  // }
 
-  ProductOrder copyWith({
+  ProductoDetalleOrder copyWith({
     String? codigo,
     String? producto,
     String? cantidadCaja,
@@ -91,7 +96,7 @@ class ProductOrder {
     String? div,
     String? pvpr,
   }) {
-    return ProductOrder(
+    return ProductoDetalleOrder(
       codigo: codigo ?? this.codigo,
       producto: producto ?? this.producto,
       cantidadCaja: cantidadCaja ?? this.cantidadCaja,
@@ -109,4 +114,11 @@ class ProductOrder {
       pvpr: pvpr ?? this.pvpr,
     );
   }
+
+    factory ProductoDetalleOrder.fromJson(Map<String, dynamic> json) =>
+      _$ProductoDetalleOrderFromJson(json);
+
+  Map<String, dynamic> toJson() => _$ProductoDetalleOrderToJson(this);
+
+  
 }

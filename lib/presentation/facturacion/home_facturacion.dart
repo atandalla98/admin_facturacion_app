@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/core.dart';
 
-import '../administrador/home/empresa_sucursal/puntos_emision_seleccion_page.dart';
 import '../administrador/home/state/home_text_to_speech_provider.dart';
 import '../administrador/home/widgets/home_card_empresa.dart';
 import '../administrador/home/widgets/home_container_precio.dart';
@@ -15,9 +14,7 @@ import '../shared/shared.dart';
 import 'widgets/widgets.dart';
 import '../administrador/home/change_punto_emision.dart';
 
-
 class HomeFacturacion extends ConsumerWidget {
-
   const HomeFacturacion({
     super.key,
   });
@@ -27,10 +24,12 @@ class HomeFacturacion extends ConsumerWidget {
     final isDarkmode = ref.watch(themeNotifierProvider).isDarkmode;
     final ttsState = ref.watch(ttsProvider);
 
-  // Inicializar TTS al cargar la página
+    // Inicializar TTS al cargar la página
     if (ttsState == TtsState.ready) {
       debugPrint("✅ TTS está listo, reproduciendo mensaje...");
-      ref.read(ttsProvider.notifier).speak("Bienvenido a TicketTron , que vas a comprar?.");
+      ref
+          .read(ttsProvider.notifier)
+          .speak("Bienvenido a TicketTron , que vas a comprar?.");
     } else {
       debugPrint("⏳ TTS aún no está listo, estado actual: $ttsState");
     }
@@ -42,9 +41,6 @@ class HomeFacturacion extends ConsumerWidget {
       );
     }
 
-    final currentUser = currentUserAsync.value!;
-
-    final modoApp = ref.watch(modoAppProvider);
     return WillPopScope(
       onWillPop: () async {
         // Bloquear navegación hacia atrás
@@ -112,7 +108,8 @@ class HomeFacturacion extends ConsumerWidget {
                                               ? Icons.light_mode_rounded
                                               : Icons.dark_mode_rounded,
                                           color: !isDarkmode
-                                              ? const Color.fromARGB(255, 34, 51, 60)
+                                              ? const Color.fromARGB(
+                                                  255, 34, 51, 60)
                                               : const Color.fromARGB(
                                                   255, 238, 201, 52),
                                           size:

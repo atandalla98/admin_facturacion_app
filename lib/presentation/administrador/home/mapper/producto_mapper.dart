@@ -43,7 +43,6 @@ class ProductoMapper {
                 sriCodigo: e.tax.sriCodigo,
               ))
           .first,
-      timestamp: DateTime.now(),
     );
   }
 }

@@ -10,9 +10,9 @@ class PlanComercialRepository {
 
   final PlanComercialApiDataSource dataSource;
 
-  Future<bool> fetchAndSavePlanesComerciales() {
-    return dataSource.fetchAndSavePlanesComerciales();
-  }
+  // Future<bool> fetchAndSavePlanesComerciales() {
+  //   return dataSource.fetchAndSavePlanesComerciales();
+  // }
 
   Future<List<PlanComercialModel>> getPlanesComerciales() {
     return dataSource.getPlanesComercialesFromFirestore();

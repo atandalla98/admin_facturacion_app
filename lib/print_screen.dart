@@ -9,6 +9,7 @@ import 'package:flutter_thermal_printer/flutter_thermal_printer.dart';
 import 'package:flutter_thermal_printer/utils/printer.dart';
 
 import 'data/data.dart';
+import 'data/models/order/order.dart';
 import 'domain/entity/entity.dart';
 import 'presentation/administrador/home/models/empresa_info_api.dart';
 import 'presentation/facturacion/utils/obtener_fecha_formato.dart';
@@ -137,7 +138,7 @@ class _MyAppState extends State<MyApp> {
 
 Future<List<int>> generateInvoiceContent(
     Generator generator,
-    FacturaDataModel data,
+    OrderDataModel data,
     Cliente selectedClient,
     EmpresaInfoApi empresa) async {
   List<int> bytes = [];
@@ -215,19 +216,19 @@ Future<List<int>> generateInvoiceContent(
     bytes += generator.row([
       PosColumn(
           width: 2,
-          text: product.cantidad.toString(),
+          text: product.cantidadCaja.toString(),
           styles: PosStyles(align: PosAlign.center)),
       PosColumn(
           width: 5,
-          text: product.nombre,
+          text: product.producto,
           styles: PosStyles(align: PosAlign.left)),
       PosColumn(
           width: 2,
-          text: product.precio.toStringAsFixed(4),
+          text: product.precioFinal,
           styles: PosStyles(align: PosAlign.right)),
       PosColumn(
           width: 3,
-          text: product.total.toStringAsFixed(4),
+          text: product.total,
           styles: PosStyles(align: PosAlign.right)),
     ]);
   }
@@ -242,7 +243,7 @@ Future<List<int>> generateInvoiceContent(
         styles: PosStyles(align: PosAlign.right, bold: true)),
     PosColumn(
         width: 3,
-        text: '${data.subtotalConIVA}',
+        text: '${data.subtotal}',
         styles: PosStyles(align: PosAlign.right)),
   ]);
   bytes += generator.row([
@@ -304,6 +305,8 @@ Future<List<int>> generateInvoiceContent(
 
   return bytes;
 }
+
+
 
 // Future<List<int>> generateInvoiceContent(
 //   Generator generator,
