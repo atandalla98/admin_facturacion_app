@@ -6,19 +6,20 @@ part 'producto_api_model.g.dart';
 @JsonSerializable(explicitToJson: true)
 class ProductoApiModel {
   @JsonKey(includeToJson: false)
-  final String uid;
-  final String idProducto;
+  final String? uid;
+  final int idProducto;
   final String codigoFranquicia;
   final String nombre;
   final String observacion;
-  final String cantidadDivisible;
+  final int cantidadDivisible;
   final ProductPriceAgency preciosAgencias;
   final ProductStockAgency stockAgencias;
   final ProductTax impuestos;
   final String tipoProducto;
+  final String estadoProducto;
 
   ProductoApiModel(
-      {required this.uid,
+      {this.uid,
       required this.idProducto,
       required this.codigoFranquicia,
       required this.nombre,
@@ -27,7 +28,8 @@ class ProductoApiModel {
       required this.stockAgencias,
       required this.impuestos,
       required this.tipoProducto,
-      required this.cantidadDivisible});
+      required this.cantidadDivisible,
+      required this.estadoProducto});
 
   factory ProductoApiModel.fromFirestore(
     DocumentSnapshot<Map<String, dynamic>> snapshot,
@@ -45,13 +47,13 @@ class ProductoApiModel {
 
 factory ProductoApiModel.fromJson(Map<String, dynamic> json) {
   return ProductoApiModel(
-    uid: json['uid'] as String,
-    idProducto: json['idProducto'] as String,
+    
+    idProducto: json['idProducto'] as int,
     codigoFranquicia: json['codigoFranquicia'] as String,
     nombre: json['nombre'] as String,
     observacion: json['observacion'] as String,
-    cantidadDivisible: json['cantidadDivisible'] as String,
-
+    cantidadDivisible: json['cantidadDivisible'] as int,
+    estadoProducto: json['estadoProducto'] as String,
     // ✅ Convertimos a Map<String, dynamic> si viene en un formato incorrecto
     preciosAgencias: json['preciosAgencias'] != null
         ? ProductPriceAgency.fromJson(
@@ -81,26 +83,16 @@ factory ProductoApiModel.fromJson(Map<String, dynamic> json) {
 
 @JsonSerializable()
 class ProductPriceAgency {
-  final String idPrecio;
-  final String idProducto;
-  final String idAgencia;
-  final String costoUnitario;
+  final int idAgencia;
+  final int idProducto;
   final String precio;
   final String pvp;
-  final String precioFarma;
-  final String costoCaja;
-  final String utilidad;
 
   ProductPriceAgency({
-    required this.idPrecio,
-    required this.idProducto,
     required this.idAgencia,
-    required this.costoUnitario,
+    required this.idProducto,
     required this.precio,
     required this.pvp,
-    required this.precioFarma,
-    required this.costoCaja,
-    required this.utilidad,
   });
 
   factory ProductPriceAgency.fromJson(Map<String, dynamic> json) =>
@@ -115,13 +107,11 @@ class ProductPriceAgency {
 
 @JsonSerializable()
 class ProductStockAgency {
-  final String idStock;
-  final String idProducto;
-  final String idAgencia;
-  final String stockDisponible;
+  final int idAgencia;
+  final int idProducto;
+  final int stockDisponible;
 
   ProductStockAgency({
-    required this.idStock,
     required this.idProducto,
     required this.idAgencia,
     required this.stockDisponible,
@@ -139,16 +129,14 @@ class ProductStockAgency {
 
 @JsonSerializable()
 class ProductTax {
-  final String idImpuestoProducto;
-  final String idImpuesto;
+  final int idImpuesto;
   final String aplicaCompra;
   final String aplicaVenta;
   final String nombreImpuesto;
-  final String valorImpuesto;
   final String sriCodigo;
+  final String valorImpuesto;
 
   ProductTax({
-    required this.idImpuestoProducto,
     required this.idImpuesto,
     required this.aplicaCompra,
     required this.aplicaVenta,

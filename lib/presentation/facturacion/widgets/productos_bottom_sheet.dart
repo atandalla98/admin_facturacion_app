@@ -75,12 +75,12 @@ class ProductosBottomSheet extends ConsumerWidget {
                         final int stockProducto = (() {
                           try {
                             final stockStr = producto
-                                    .stockAgencias.stockDisponible.isNotEmpty
+                                    .stockAgencias.stockDisponible.toString().isNotEmpty
                                 ? producto.stockAgencias.stockDisponible
                                 : '0';
 
                             final double stockDouble =
-                                double.tryParse(stockStr) ?? 0.0;
+                                double.tryParse(stockStr.toString()) ?? 0.0;
                             return stockDouble
                                 .round(); // Redondea al entero más cercano
                           } catch (e) {

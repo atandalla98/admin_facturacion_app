@@ -189,7 +189,7 @@ class ProductosCardViewContainerReadState
     if (producto.tipoProducto == 'SERVICIO') {
       return 1; // Los servicios siempre tienen un stock de 1.
     }
-    return double.tryParse(producto.stockAgencias.stockDisponible)
+    return double.tryParse(producto.stockAgencias.stockDisponible.toString())
             ?.toInt() ??
         0;
   }

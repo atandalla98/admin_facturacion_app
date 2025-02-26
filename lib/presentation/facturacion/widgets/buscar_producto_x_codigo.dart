@@ -35,8 +35,8 @@ Future<void> buscarProductoPorCodigo(
     final producto = ProductoApiModel.fromJson(productoDataModel);
 
     // ✅ Verificar stock antes de agregar
-    final int stockProducto = producto.stockAgencias.stockDisponible.isNotEmpty
-        ? int.tryParse(producto.stockAgencias.stockDisponible) ?? 0
+    final int stockProducto = producto.stockAgencias.stockDisponible.toString().isNotEmpty
+        ? int.tryParse(producto.stockAgencias.stockDisponible.toString()) ?? 0
         : 0;
 
     if (stockProducto > 0) {

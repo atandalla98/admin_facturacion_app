@@ -8,8 +8,8 @@ part of 'producto_api_model.dart';
 
 ProductoApiModel _$ProductoApiModelFromJson(Map<String, dynamic> json) =>
     ProductoApiModel(
-      uid: json['uid'] as String,
-      idProducto: json['idProducto'] as String,
+      uid: json['uid'] as String?,
+      idProducto: (json['idProducto'] as num).toInt(),
       codigoFranquicia: json['codigoFranquicia'] as String,
       nombre: json['nombre'] as String,
       observacion: json['observacion'] as String,
@@ -19,7 +19,8 @@ ProductoApiModel _$ProductoApiModelFromJson(Map<String, dynamic> json) =>
           json['stockAgencias'] as Map<String, dynamic>),
       impuestos: ProductTax.fromJson(json['impuestos'] as Map<String, dynamic>),
       tipoProducto: json['tipoProducto'] as String,
-      cantidadDivisible: json['cantidadDivisible'] as String,
+      cantidadDivisible: (json['cantidadDivisible'] as num).toInt(),
+      estadoProducto: json['estadoProducto'] as String,
     );
 
 Map<String, dynamic> _$ProductoApiModelToJson(ProductoApiModel instance) =>
@@ -33,53 +34,41 @@ Map<String, dynamic> _$ProductoApiModelToJson(ProductoApiModel instance) =>
       'stockAgencias': instance.stockAgencias.toJson(),
       'impuestos': instance.impuestos.toJson(),
       'tipoProducto': instance.tipoProducto,
+      'estadoProducto': instance.estadoProducto,
     };
 
 ProductPriceAgency _$ProductPriceAgencyFromJson(Map<String, dynamic> json) =>
     ProductPriceAgency(
-      idPrecio: json['idPrecio'] as String,
-      idProducto: json['idProducto'] as String,
-      idAgencia: json['idAgencia'] as String,
-      costoUnitario: json['costoUnitario'] as String,
+      idAgencia: (json['idAgencia'] as num).toInt(),
+      idProducto: (json['idProducto'] as num).toInt(),
       precio: json['precio'] as String,
       pvp: json['pvp'] as String,
-      precioFarma: json['precioFarma'] as String,
-      costoCaja: json['costoCaja'] as String,
-      utilidad: json['utilidad'] as String,
     );
 
 Map<String, dynamic> _$ProductPriceAgencyToJson(ProductPriceAgency instance) =>
     <String, dynamic>{
-      'idPrecio': instance.idPrecio,
-      'idProducto': instance.idProducto,
       'idAgencia': instance.idAgencia,
-      'costoUnitario': instance.costoUnitario,
+      'idProducto': instance.idProducto,
       'precio': instance.precio,
       'pvp': instance.pvp,
-      'precioFarma': instance.precioFarma,
-      'costoCaja': instance.costoCaja,
-      'utilidad': instance.utilidad,
     };
 
 ProductStockAgency _$ProductStockAgencyFromJson(Map<String, dynamic> json) =>
     ProductStockAgency(
-      idStock: json['idStock'] as String,
-      idProducto: json['idProducto'] as String,
-      idAgencia: json['idAgencia'] as String,
-      stockDisponible: json['stockDisponible'] as String,
+      idProducto: (json['idProducto'] as num).toInt(),
+      idAgencia: (json['idAgencia'] as num).toInt(),
+      stockDisponible: (json['stockDisponible'] as num).toInt(),
     );
 
 Map<String, dynamic> _$ProductStockAgencyToJson(ProductStockAgency instance) =>
     <String, dynamic>{
-      'idStock': instance.idStock,
-      'idProducto': instance.idProducto,
       'idAgencia': instance.idAgencia,
+      'idProducto': instance.idProducto,
       'stockDisponible': instance.stockDisponible,
     };
 
 ProductTax _$ProductTaxFromJson(Map<String, dynamic> json) => ProductTax(
-      idImpuestoProducto: json['idImpuestoProducto'] as String,
-      idImpuesto: json['idImpuesto'] as String,
+      idImpuesto: (json['idImpuesto'] as num).toInt(),
       aplicaCompra: json['aplicaCompra'] as String,
       aplicaVenta: json['aplicaVenta'] as String,
       nombreImpuesto: json['nombreImpuesto'] as String,
@@ -89,11 +78,10 @@ ProductTax _$ProductTaxFromJson(Map<String, dynamic> json) => ProductTax(
 
 Map<String, dynamic> _$ProductTaxToJson(ProductTax instance) =>
     <String, dynamic>{
-      'idImpuestoProducto': instance.idImpuestoProducto,
       'idImpuesto': instance.idImpuesto,
       'aplicaCompra': instance.aplicaCompra,
       'aplicaVenta': instance.aplicaVenta,
       'nombreImpuesto': instance.nombreImpuesto,
-      'valorImpuesto': instance.valorImpuesto,
       'sriCodigo': instance.sriCodigo,
+      'valorImpuesto': instance.valorImpuesto,
     };

@@ -1,4 +1,5 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
+import 'dart:convert';
+
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -45,7 +46,7 @@ class PlanComercialProductoService {
 
       // Obtener productos y planes comerciales
       final productosSnapshot = await database.ref('productos').get();
-      final planesSnapshot = await database.ref('planes_comerciales').get();
+      final planesSnapshot = await database.ref('planesComerciales').get();
 
       if (!productosSnapshot.exists || !planesSnapshot.exists) {
         throw Exception("No hay datos disponibles en la base de datos.");
@@ -65,8 +66,10 @@ class PlanComercialProductoService {
             "No hay datos para agencia$idAgencia en planes comerciales.");
       }
 
+      // final productosAgencia = (productosData["agencia$idAgencia"] as Map).cast<String, dynamic>();
       final productosAgencia =
-          (productosData["agencia$idAgencia"] as Map).cast<String, dynamic>();
+          productosData["agencia$idAgencia"] as List<dynamic>? ?? [];
+
       final planesAgencia =
           (planesData["agencia$idAgencia"] as Map).cast<String, dynamic>();
 
@@ -75,43 +78,70 @@ class PlanComercialProductoService {
       Map<String, List<PlanInfo>> planInfoMap = {};
 
       // ✅ Procesar los productos asegurando la conversión correcta
-      productosAgencia.forEach((productoId, data) {
+      for (var productoData in productosAgencia) {
         try {
-          final productoMap = Map<String, dynamic>.from(data as Map);
-          productoMap['uid'] = productoId; // Agregar UID manualmente
+          final productoMap = Map<String, dynamic>.from(productoData);
           productos.add(ProductoApiModel.fromJson(productoMap));
         } catch (e) {
-          print("⚠️ Error al procesar producto UID: $productoId → $e");
+          print("⚠️ Error al procesar producto → $e");
         }
-      });
+      }
 
       // ✅ Procesar los planes comerciales asegurando la conversión correcta
       planesAgencia.forEach((cabeceraId, cabeceraData) {
         try {
           final planData = Map<String, dynamic>.from(cabeceraData as Map);
 
-          // 🔹 Convertimos 'productos' de Object? a Map<String, dynamic>
-          final productosEnPlan =
-              (planData['productos'] as Map?)?.cast<String, dynamic>();
+          // ✅ Verificar si el plan está inactivo antes de continuar
+          if (planData['estadoPlanComercial'] == 'I') {
+            print("⚠️ Plan comercial ignorado (estado inactivo): $cabeceraId");
+            return; // Evita seguir procesando este plan
+          }
+          
+          dynamic productosData = planData['productos']; // Obtenemos el dato
+
+          Map<String, dynamic> productosMap = {}; // Inicializamos un mapa vacío
+
+          // Verificamos el tipo de productosData
+          if (productosData is Map) {
+            productosMap = Map<String, dynamic>.from(productosData);
+          } else if (productosData is List) {
+            // Si es una lista, la convertimos en un Map numerado
+            for (int i = 0; i < productosData.length; i++) {
+              if (productosData[i] is Map) {
+                productosMap[i.toString()] =
+                    Map<String, dynamic>.from(productosData[i]);
+              }
+            }
+          }
+
+          final List<dynamic> productosEnPlan = productosMap.values.toList();
 
           Map<String, PlanProductoModel> productosDelPlan = {};
 
           if (productosEnPlan != null) {
-            productosEnPlan.forEach((productoId, productoData) {
+            for (int i = 0; i < productosEnPlan.length; i++) {
               try {
                 final productoMap =
-                    Map<String, dynamic>.from(productoData as Map);
+                    Map<String, dynamic>.from(productosEnPlan[i]);
+
+                // Creamos un ID para cada producto basado en su índice
+                final String productoId = i.toString();
 
                 // ✅ Verificar y convertir correctamente la lista de promociones
-                final List<dynamic>? promocionRaw =
-                    productoMap['promocionProducto'] as List<dynamic>?;
-                final List<PromocionProductoModel> promociones =
-                    promocionRaw != null
-                        ? promocionRaw
-                            .map((promo) => PromocionProductoModel.fromJson(
-                                Map<String, dynamic>.from(promo)))
-                            .toList()
-                        : [];
+                final String? promocionRawString =
+                    productoMap['promocionProducto'] as String?;
+                List<PromocionProductoModel> promociones = [];
+
+                if (promocionRawString != null &&
+                    promocionRawString.isNotEmpty) {
+                  final List<dynamic> promocionList =
+                      jsonDecode(promocionRawString);
+                  promociones = promocionList
+                      .map((promo) => PromocionProductoModel.fromJson(
+                          Map<String, dynamic>.from(promo)))
+                      .toList();
+                }
 
                 productosDelPlan[productoId] = PlanProductoModel(
                   idProducto: int.tryParse(productoId) ?? 0,
@@ -121,14 +151,15 @@ class PlanComercialProductoService {
                 final planInfo = PlanInfo(
                   cabeceraNombre: planData['nombre'] ?? 'Sin nombre',
                   promociones: promociones,
+                  fechaFin: planData['fechaFin'] ?? '',
+                  fechaInicio: planData['fechaInicio'] ?? '',
                 );
 
                 planInfoMap.putIfAbsent(productoId, () => []).add(planInfo);
               } catch (e) {
-                print(
-                    "⚠️ Error al procesar producto en plan: $productoId → $e");
+                print("⚠️ Error al procesar producto en plan: $e");
               }
-            });
+            }
           }
 
           planesComerciales.add(PlanComercialModel(
@@ -138,8 +169,9 @@ class PlanComercialProductoService {
             tipoPlanComercial: planData['tipoPlanComercial'] ?? '',
             idCabeceraPlanComercial: int.tryParse(cabeceraId) ?? 0,
             idEmpresa: int.tryParse(planData['idEmpresa'].toString()) ?? 0,
-            fechaDesde: planData['fechaDesde'],
-            fechaHasta: planData['fechaHasta'],
+            fechaInicio: planData['fechaInicio'],
+            fechaFin: planData['fechaFin'],
+            estadoPlanComercial: planData['estadoPlanComercial'] ?? '',
             productos: productosDelPlan,
           ));
         } catch (e) {
@@ -174,10 +206,14 @@ class ProductosYPlanes {
 class PlanInfo {
   final String cabeceraNombre;
   final List<PromocionProductoModel> promociones;
+  final String fechaInicio;
+  final String fechaFin;
 
   PlanInfo({
     required this.cabeceraNombre,
     required this.promociones,
+    required this.fechaInicio,
+    required this.fechaFin,
   });
 }
 

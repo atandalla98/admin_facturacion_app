@@ -22,7 +22,6 @@ import '../sucursal/state/sucursal_state.dart';
 import 'empresa_sucursal/empresa_seleccion_page.dart';
 import 'empresa_sucursal/puntos_emision_seleccion_page.dart';
 import 'empresa_sucursal/sucursal_seleccion_page.dart';
-import 'home_modo_pos_page.dart';
 import 'service/notification_riverpod.dart';
 import 'widgets/build_qr_view.dart';
 import 'widgets/button_configuracion_pos.dart';

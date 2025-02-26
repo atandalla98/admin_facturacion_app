@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'core/core.dart';
 import 'domain/domain.dart';
 import 'permissions/permissions.dart';
+import 'printer_riverpod.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -13,9 +14,8 @@ Future<void> main() async {
     options: DefaultFirebaseOptions.currentPlatform,
   );
 
-  // if (kDebugMode) {
-  //   await FirebaseAuth.instance.useAuthEmulator('localhost', 9099);
-  // }
+  final container = ProviderContainer();
+  container.read(printerProviderMain.notifier); // Inicia la conexión automáticamente
 
   runApp( 
     const ProviderScope(

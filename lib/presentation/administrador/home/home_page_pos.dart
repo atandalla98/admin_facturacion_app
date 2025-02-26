@@ -12,10 +12,8 @@ import '../../shared/shared.dart';
 import 'cache/empresa_shared_preferences.dart';
 import 'models/empresa_info_api.dart';
 import 'state/home_state.dart';
-import 'state/planes_comerciales_state.dart';
-import 'state/productos_state.dart';
 import 'widgets/home_card_empresa.dart';
-import 'widgets/home_container_precio.dart';
+import 'widgets/home_container_precio_vacio.dart';
 import 'widgets/loading_carga_screen.dart';
 
 // final modoAppProviderPos = StateProvider<String?>((ref) => null);
@@ -141,7 +139,7 @@ class _HomePagePosState extends ConsumerState<HomePagePos> {
 
         showSuccessMessage(context, 'Validación exitosa. Datos guardados.');
       }
-    } on Exception catch (e) {
+    } catch (e) {
       showErrorMessage(context, e.toString());
       ref.read(scannedCodeProvider.notifier).reset();
     } finally {
@@ -158,10 +156,13 @@ class _HomePagePosState extends ConsumerState<HomePagePos> {
 
     try {
       if (codigoEscaneado.isNotEmpty) {
+        // await ref
+        //     .read(productosFiltradosNotifierProvider.notifier)
+        //     .loadProductosFiltrados();
         // 1. Espera a que fetchAndSaveProductos se complete y verifica el resultado
-        await ref
-            .read(productoNotifierProvider.notifier)
-            .loadProductos();
+        // await ref
+        //     .read(productoNotifierProvider.notifier)
+        //     .loadProductos();
 
         // final bool isPlanesGuardados = await ref
         //     .read(planComercialNotifierProvider.notifier)
@@ -374,7 +375,6 @@ class _HomePagePosState extends ConsumerState<HomePagePos> {
                         mainAxisAlignment: MainAxisAlignment.center,
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
-
                           Text(
                             'Escanea aquí',
                             style: TextStyle(
@@ -467,7 +467,7 @@ class _HomePagePosState extends ConsumerState<HomePagePos> {
                           Expanded(
                             flex: 3,
                             child: BounceInRight(
-                              child: const HomeContainerPrecio(),
+                              child: const HomeContainerPrecioVacio(),
                             ),
                           ),
                         ],

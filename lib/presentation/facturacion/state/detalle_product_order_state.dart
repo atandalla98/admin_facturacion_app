@@ -7,26 +7,26 @@ import '../../administrador/home/utils/calcular_planes_productos.dart';
 import 'detalle_factura_state.dart';
 
 // Provider para calcular un ProductOrder de un solo producto
-final productOrderProvider = Provider.family<ProductoDetalleOrder?, ProductoApiModel>(
-  (ref, producto) {
-    final productosYPlanesState = ref.watch(productosFiltradosNotifierProvider);
-    final cantidades = ref.watch(cantidadesProvider);
+// final productOrderProvider = Provider.family<ProductoDetalleOrder?, ProductoApiModel>(
+//   (ref, producto) {
+//     final productosYPlanesState = ref.watch(productosFiltradosNotifierProvider);
+//     final cantidades = ref.watch(cantidadesProvider);
 
-    return productosYPlanesState.when(
-      data: (productosYPlanes) {
-        final cantidad = cantidades[producto] ?? 1;
-        final planInfos = productosYPlanes.planInfoMap[producto.idProducto] ?? [];
-        return calcularPlanesProductos(
-          cantidad: cantidad,
-          producto: producto,
-          planInfos: planInfos,
-        );
-      },
-      loading: () => null,
-      error: (_, __) => null,
-    );
-  },
-);
+//     return productosYPlanesState.when(
+//       data: (productosYPlanes) {
+//         final cantidad = cantidades[producto] ?? 1;
+//         final planInfos = productosYPlanes.planInfoMap[producto.idProducto] ?? [];
+//         return calcularPlanesProductos(
+//           cantidad: cantidad,
+//           producto: producto,
+//           planInfos: planInfos,
+//         );
+//       },
+//       loading: () => null,
+//       error: (_, __) => null,
+//     );
+//   },
+// );
 
 
 class ProductOrderListNotifier extends StateNotifier<List<ProductoDetalleOrder>> {
@@ -46,7 +46,7 @@ class ProductOrderListNotifier extends StateNotifier<List<ProductoDetalleOrder>>
 
       for (var producto in productosSeleccionados) {
         final cantidad = cantidades[producto] ?? 1;
-        final planInfos = productosYPlanes.planInfoMap[producto.idProducto] ?? [];
+        final planInfos = productosYPlanes.planInfoMap["${producto.idProducto}"] ?? [];
 
         // Verificamos si el cálculo devuelve un valor válido antes de agregarlo
         final productOrder = calcularPlanesProductos(
@@ -57,8 +57,8 @@ class ProductOrderListNotifier extends StateNotifier<List<ProductoDetalleOrder>>
 
         nuevaLista.add(productOrder);
       }
-
-      state = nuevaLista;
+  
+        state = nuevaLista;
     });
   }
 

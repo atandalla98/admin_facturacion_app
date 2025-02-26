@@ -17,11 +17,14 @@ class PlanComercialModel {
   @JsonKey(name: "idEmpresa")
   final int idEmpresa;
 
-  @JsonKey(name: "fechaDesde")
-  final String? fechaDesde;
+  @JsonKey(name: "fechaInicio")
+  final String? fechaInicio;
 
-  @JsonKey(name: "fechaHasta")
-  final String? fechaHasta;
+  @JsonKey(name: "fechaFin")
+  final String? fechaFin;
+
+  @JsonKey(name: "estadoPlanComercial")
+  final String estadoPlanComercial;
 
   @JsonKey(name: "productos")
   final Map<String, PlanProductoModel> productos;
@@ -33,8 +36,9 @@ class PlanComercialModel {
     required this.tipoPlanComercial,
     required this.idCabeceraPlanComercial,
     required this.idEmpresa,
-    this.fechaDesde,
-    this.fechaHasta,
+    this.fechaInicio,
+    this.fechaFin,
+    required this.estadoPlanComercial,
     required this.productos,
   });
 
@@ -50,8 +54,9 @@ class PlanComercialModel {
     String? tipoPlanComercial,
     int? idCabeceraPlanComercial,
     int? idEmpresa,
-    String? fechaDesde,
-    String? fechaHasta,
+    String? fechaInicio,
+    String? fechaFin,
+    String? estadoPlanComercial,
     Map<String, PlanProductoModel>? productos,
   }) {
     return PlanComercialModel(
@@ -62,8 +67,9 @@ class PlanComercialModel {
       idCabeceraPlanComercial:
           idCabeceraPlanComercial ?? this.idCabeceraPlanComercial,
       idEmpresa: idEmpresa ?? this.idEmpresa,
-      fechaDesde: fechaDesde ?? this.fechaDesde,
-      fechaHasta: fechaHasta ?? this.fechaHasta,
+      fechaInicio: fechaInicio ?? this.fechaInicio,
+      fechaFin: fechaFin ?? this.fechaFin,
+      estadoPlanComercial: estadoPlanComercial ?? this.estadoPlanComercial,
       productos: productos ?? this.productos,
     );
   }
@@ -91,37 +97,37 @@ class PlanProductoModel {
 
 @JsonSerializable(explicitToJson: true)
 class PromocionProductoModel {
-  @JsonKey(name: "cantidadBonificacionPromocionProducto")
-  final int cantidadBonificacionPromocionProducto;
+  @JsonKey(name: "cantidadBonificacionPromocionProducto", fromJson: _toString)
+  final String cantidadBonificacionPromocionProducto;
 
-  @JsonKey(name: "cantidadPromocionProducto")
+  @JsonKey(name: "cantidadPromocionProducto", fromJson: _toString)
   final String cantidadPromocionProducto;
 
-  @JsonKey(name: "costoPromocionProducto")
+  @JsonKey(name: "costoPromocionProducto", fromJson: _toString)
   final String costoPromocionProducto;
 
-  @JsonKey(name: "porcentajeDescuentoPromocionProducto")
+  @JsonKey(name: "porcentajeDescuentoPromocionProducto", fromJson: _toString)
   final String porcentajeDescuentoPromocionProducto;
 
-  @JsonKey(name: "precioCajaPromocionProducto")
+  @JsonKey(name: "precioCajaPromocionProducto", fromJson: _toString)
   final String precioCajaPromocionProducto;
 
-  @JsonKey(name: "precioPromocionProducto")
+  @JsonKey(name: "precioPromocionProducto", fromJson: _toString)
   final String precioPromocionProducto;
 
-  @JsonKey(name: "precioUnitarioPromocionProducto")
+  @JsonKey(name: "precioUnitarioPromocionProducto", fromJson: _toString)
   final String precioUnitarioPromocionProducto;
 
-  @JsonKey(name: "pvfPromocionProducto")
+  @JsonKey(name: "pvfPromocionProducto", fromJson: _toString)
   final String pvfPromocionProducto;
 
-  @JsonKey(name: "pvpPromocionProducto")
+  @JsonKey(name: "pvpPromocionProducto", fromJson: _toString)
   final String pvpPromocionProducto;
 
-  @JsonKey(name: "tipoPromocionProducto")
+  @JsonKey(name: "tipoPromocionProducto", fromJson: _toString)
   final String tipoPromocionProducto;
 
-  @JsonKey(name: "utilidadPromocionProducto")
+  @JsonKey(name: "utilidadPromocionProducto", fromJson: _toString)
   final String utilidadPromocionProducto;
 
   PromocionProductoModel({
@@ -142,4 +148,8 @@ class PromocionProductoModel {
       _$PromocionProductoModelFromJson(json);
 
   Map<String, dynamic> toJson() => _$PromocionProductoModelToJson(this);
+
+  /// Convierte cualquier tipo a String
+  static String _toString(dynamic value) => value?.toString() ?? '';
+
 }

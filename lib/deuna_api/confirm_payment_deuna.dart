@@ -47,16 +47,14 @@ Future<bool> confirmPaymentDeUna(
 
     final totales = ref.watch(totalProductOrderProvider);
 
-    final puntoEmisionId = ref.watch(selectedPuntoEmisionProvider);
     final selectedEmpresaId = ref.watch(selectedEmpresaProvider);
-    final String fechaFormateada = obtenerFechaFormatoDDMMAAAA();
     final selectedClient = ref.watch(selectedClientProvider);
 
     final List<ProductoOrderDataModel> listaProductosConCantidad =
         productosSeleccionados.map((producto) {
       final cantidad = cantidades[producto] ?? 1;
       return ProductoOrderDataModel(
-        productoId: producto.idProducto,
+        productoId: producto.idProducto.toString(),
         codigo: producto.codigoFranquicia,
         precioUnitario: double.parse(producto.preciosAgencias.precio),
         nombre: producto.nombre,

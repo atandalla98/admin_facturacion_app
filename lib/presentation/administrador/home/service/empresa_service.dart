@@ -60,10 +60,11 @@ Future<EmpresaInfoApi?> obtenerDatosEmpresa(String rucEmpresa, String establecim
       final data = json.decode(response.body);
       return EmpresaInfoApi.fromJson(data['data']);
     } else {
-      throw Exception("Error al obtener datos de la empresa desde la API.");
+      final data = json.decode(response.body);
+      throw data['error'].toString();
     }
   } catch (e) {
-    throw Exception("Error al procesar las APIs: $e");
+    rethrow;
   }
 }
 

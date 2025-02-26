@@ -14,8 +14,9 @@ PlanComercialModel _$PlanComercialModelFromJson(Map<String, dynamic> json) =>
       tipoPlanComercial: json['tipoPlanComercial'] as String,
       idCabeceraPlanComercial: (json['idCabeceraPlanComercial'] as num).toInt(),
       idEmpresa: (json['idEmpresa'] as num).toInt(),
-      fechaDesde: json['fechaDesde'] as String?,
-      fechaHasta: json['fechaHasta'] as String?,
+      fechaInicio: json['fechaInicio'] as String?,
+      fechaFin: json['fechaFin'] as String?,
+      estadoPlanComercial: json['estadoPlanComercial'] as String,
       productos: (json['productos'] as Map<String, dynamic>).map(
         (k, e) =>
             MapEntry(k, PlanProductoModel.fromJson(e as Map<String, dynamic>)),
@@ -29,8 +30,9 @@ Map<String, dynamic> _$PlanComercialModelToJson(PlanComercialModel instance) =>
       'tipoPlanComercial': instance.tipoPlanComercial,
       'idCabeceraPlanComercial': instance.idCabeceraPlanComercial,
       'idEmpresa': instance.idEmpresa,
-      'fechaDesde': instance.fechaDesde,
-      'fechaHasta': instance.fechaHasta,
+      'fechaInicio': instance.fechaInicio,
+      'fechaFin': instance.fechaFin,
+      'estadoPlanComercial': instance.estadoPlanComercial,
       'productos': instance.productos.map((k, e) => MapEntry(k, e.toJson())),
     };
 
@@ -53,21 +55,28 @@ Map<String, dynamic> _$PlanProductoModelToJson(PlanProductoModel instance) =>
 PromocionProductoModel _$PromocionProductoModelFromJson(
         Map<String, dynamic> json) =>
     PromocionProductoModel(
-      cantidadBonificacionPromocionProducto:
-          (json['cantidadBonificacionPromocionProducto'] as num).toInt(),
-      cantidadPromocionProducto: json['cantidadPromocionProducto'] as String,
-      costoPromocionProducto: json['costoPromocionProducto'] as String,
-      porcentajeDescuentoPromocionProducto:
-          json['porcentajeDescuentoPromocionProducto'] as String,
+      cantidadBonificacionPromocionProducto: PromocionProductoModel._toString(
+          json['cantidadBonificacionPromocionProducto']),
+      cantidadPromocionProducto:
+          PromocionProductoModel._toString(json['cantidadPromocionProducto']),
+      costoPromocionProducto:
+          PromocionProductoModel._toString(json['costoPromocionProducto']),
+      porcentajeDescuentoPromocionProducto: PromocionProductoModel._toString(
+          json['porcentajeDescuentoPromocionProducto']),
       precioCajaPromocionProducto:
-          json['precioCajaPromocionProducto'] as String,
-      precioPromocionProducto: json['precioPromocionProducto'] as String,
-      precioUnitarioPromocionProducto:
-          json['precioUnitarioPromocionProducto'] as String,
-      pvfPromocionProducto: json['pvfPromocionProducto'] as String,
-      pvpPromocionProducto: json['pvpPromocionProducto'] as String,
-      tipoPromocionProducto: json['tipoPromocionProducto'] as String,
-      utilidadPromocionProducto: json['utilidadPromocionProducto'] as String,
+          PromocionProductoModel._toString(json['precioCajaPromocionProducto']),
+      precioPromocionProducto:
+          PromocionProductoModel._toString(json['precioPromocionProducto']),
+      precioUnitarioPromocionProducto: PromocionProductoModel._toString(
+          json['precioUnitarioPromocionProducto']),
+      pvfPromocionProducto:
+          PromocionProductoModel._toString(json['pvfPromocionProducto']),
+      pvpPromocionProducto:
+          PromocionProductoModel._toString(json['pvpPromocionProducto']),
+      tipoPromocionProducto:
+          PromocionProductoModel._toString(json['tipoPromocionProducto']),
+      utilidadPromocionProducto:
+          PromocionProductoModel._toString(json['utilidadPromocionProducto']),
     );
 
 Map<String, dynamic> _$PromocionProductoModelToJson(

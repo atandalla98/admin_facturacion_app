@@ -7,7 +7,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/core.dart';
 import '../../facturacion/home_facturacion.dart';
 
+import '../../facturacion/state/detalle_product_order_state.dart';
 import '../empresa/state/empresa_state.dart';
+import '../productos/state/producto_state.dart';
 import '../profile/state/profile_state.dart';
 
 import '../sucursal/state/sucursal_state.dart';
@@ -16,6 +18,7 @@ import 'empresa_sucursal/empresa_seleccion_page.dart';
 import 'empresa_sucursal/puntos_emision_seleccion_page.dart';
 import 'empresa_sucursal/sucursal_seleccion_page.dart';
 import 'home_error_user.dart';
+import 'service/plan_comercial_service.dart';
 import 'splash_screen.dart';
 import 'state/home_state.dart';
 import 'state/productos_state.dart';
@@ -75,15 +78,18 @@ class _HomePageState extends ConsumerState<HomePage> {
     final empresaInfo = ref.watch(empresaProvider);
 
     final currentUserAsync = ref.watch(currentUserStateProvider);
-    final productos = ref.watch(productoNotifierProvider);
 
+    final productos = ref.watch(productosStreamProvider);
+    final filtroProductos = ref.watch(productosFiltradosNotifierProvider);
+
+    // final productos = ref.watch(productoNotifierProvider);
+    
     Widget content;
     // Agrupamos el estado de carga: si la empresa no está cargada,
     // si el usuario está cargando, si el splashDelay está activo o si
     // los productos aún están en estado loading.
     final bool isLoading = (empresaInfo == null) ||
-        (currentUserAsync.isLoading) ||
-        (productos.isLoading);
+        (currentUserAsync.isLoading || productos.isLoading || filtroProductos.isLoading);
     if (isLoading) {
       // Mientras el usuario o los productos estén cargando, o el splashDelay
       // esté activo, se muestra el SplashScreen.

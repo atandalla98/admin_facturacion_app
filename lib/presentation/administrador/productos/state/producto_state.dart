@@ -86,7 +86,7 @@ final filteredProductoProvider = Provider.autoDispose<List<ProductoApiModel>>((r
           .where((producto) =>
               producto.nombre.toLowerCase().contains(queryLower) ||
               producto.codigoFranquicia.toLowerCase().contains(queryLower))
-          .take(5) // Obtiene solo los primeros 5 resultados
+          // .take(5) // Obtiene solo los primeros 5 resultados
           .toList();
     },
     loading: () => [], // Mientras carga, retorna una lista vacía

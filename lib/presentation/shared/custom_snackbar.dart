@@ -5,12 +5,14 @@ import 'package:top_snackbar_flutter/top_snack_bar.dart';
 
 //Personalizado
 void showErrorMessage(BuildContext context, String message) {
-  final textStyle = Theme.of(context)
-      .textTheme
-      .labelSmall!
-      .copyWith(color: Colors.white, fontSize: ScreenSize.height(context) * 0.015, fontWeight: FontWeight.bold);
+  final textStyle = Theme.of(context).textTheme.labelSmall!.copyWith(
+
+      color: Colors.white,
+      fontSize: ScreenSize.height(context) * 0.012,
+      fontWeight: FontWeight.bold);
   showTopSnackBar(
     Overlay.of(context),
+    snackBarPosition: SnackBarPosition.bottom,
     CustomSnackBar.error(
       
       textStyle: textStyle,
@@ -41,7 +43,7 @@ void showSuccessInitMessage(BuildContext context, String message) {
       .textTheme
       .headlineLarge!
       .copyWith(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold);
-      
+
   showTopSnackBar(
     Overlay.of(context),
     CustomSnackBar.success(

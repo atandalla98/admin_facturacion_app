@@ -1,6 +1,5 @@
 import 'package:admin_facturacion_app/presentation/administrador/combos/screens/promotion_create_screen.dart';
 import 'package:admin_facturacion_app/presentation/administrador/combos/screens/promotion_list_screen.dart';
-import 'package:admin_facturacion_app/presentation/administrador/home/home_modo_pos_page.dart';
 import 'package:admin_facturacion_app/presentation/administrador/productos/pages/producto-impuesto-pages/menu_impuestos_page.dart';
 import 'package:admin_facturacion_app/presentation/administrador/settingsSRI/screens/comprobante_electronico/comprobante_electronico_create_screen.dart';
 import 'package:admin_facturacion_app/presentation/administrador/settingsSRI/screens/forma_pago/forma_pago_create_screen.dart';
@@ -119,12 +118,6 @@ final routerConfig = Provider<GoRouter>(
             path: 'facturacion',
             name: RouterNames.facturacionPage.name,
             builder: (context, state) => const HomeFacturacion(),
-          ),
-         
-          GoRoute(
-            path: 'modo-pos',
-            name: RouterNames.homePageModoPos.name,
-            builder: (context, state) => const HomeModoPosPage(),
           ),
          
           GoRoute(

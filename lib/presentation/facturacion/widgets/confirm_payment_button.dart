@@ -1,5 +1,4 @@
 import 'package:admin_facturacion_app/core/core.dart';
-import 'package:admin_facturacion_app/core/routing/router.dart';
 import 'package:admin_facturacion_app/presentation/administrador/home/models/empresa_info_api.dart';
 import 'package:admin_facturacion_app/presentation/administrador/settings/widgets/tipo_emision_selector.dart';
 import 'package:flutter/material.dart';
@@ -8,8 +7,6 @@ import 'package:flutter_thermal_printer/flutter_thermal_printer.dart';
 import 'package:flutter_thermal_printer/utils/printer.dart';
 
 import 'package:lottie/lottie.dart';
-import '../../../data/data.dart';
-import '../../../data/models/factura/producto_factura.dart';
 import '../../../data/models/order/order.dart';
 import '../../../data/models/order/producto_order.dart';
 import '../../../domain/domain.dart';
@@ -145,7 +142,7 @@ class ConfirmPaymentButtonState extends ConsumerState<ConfirmPaymentButton> {
           widget.productosSeleccionados.map((producto) {
         final cantidad = widget.cantidades[producto] ?? 1;
         return ProductoOrderDataModel(
-          productoId: producto.idProducto,
+          productoId: producto.idProducto.toString(),
           codigo: producto.codigoFranquicia,
           precioUnitario: double.parse(producto.preciosAgencias.precio),
           nombre: producto.nombre,

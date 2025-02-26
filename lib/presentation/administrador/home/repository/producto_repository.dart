@@ -10,10 +10,10 @@ class ProductoRepository {
 
   final ProductoApiDataSource dataSource;
 
-  Future<bool> fetchAndSaveProductos() async {
-    // Propagamos el valor retornado por dataSource
-    return await dataSource.fetchAndSaveProductos();
-  }
+  // Future<bool> fetchAndSaveProductos() async {
+  //   // Propagamos el valor retornado por dataSource
+  //   return await dataSource.fetchAndSaveProductos();
+  // }
 
   Future<List<ProductoApiModel>> getProductos() {
     return dataSource.getProductosFromRealtimeDB();

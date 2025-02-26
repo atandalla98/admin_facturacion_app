@@ -81,7 +81,7 @@ class _HomeInputBuscarProductoState
         final cantidades = ref.read(cantidadesProvider);
         final cantidadActual = cantidades[productoEncontrado] ?? 0;
         final stockDisponible =
-            double.tryParse(productoEncontrado.stockAgencias.stockDisponible)
+            double.tryParse(productoEncontrado.stockAgencias.stockDisponible.toString())
                     ?.toInt() ??
                 0;
 
@@ -96,7 +96,7 @@ class _HomeInputBuscarProductoState
 
       // Limpiar el campo después de procesar
       await Future.delayed(const Duration(milliseconds: 300));
-      clearTextField();
+        clearTextField();
     }
   }
 
@@ -104,7 +104,7 @@ class _HomeInputBuscarProductoState
     final cantidades = ref.read(cantidadesProvider);
     final cantidadActual = cantidades[producto] ?? 0;
     final stockDisponible =
-        double.tryParse(producto.stockAgencias.stockDisponible)?.toInt() ?? 0;
+        double.tryParse(producto.stockAgencias.stockDisponible.toString())?.toInt() ?? 0;
 
     // Verificar que haya stock disponible antes de incrementar la cantidad
     if (cantidadActual < stockDisponible) {
@@ -193,6 +193,7 @@ class _HomeInputBuscarProductoState
     final showProductosResultados = ref.watch(showProductosResultadosProvider);
     final showNoResults = query.isNotEmpty && filteredProductos.isEmpty;
     final productosSeleccionados = ref.watch(productosSeleccionadosProvider);
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (showNoResults) {
         ref.read(showNoResultsProvider.notifier).state = true;
@@ -293,21 +294,21 @@ class _HomeInputBuscarProductoState
                   flex: 1,
                   child: InkWell(
                     onTap: () {
-                      showModalBottomSheet(
-                        constraints: BoxConstraints.expand(),
-                        useSafeArea: true,
-                        context: context,
-                        backgroundColor:
-                            Theme.of(context).scaffoldBackgroundColor,
-                        shape: const RoundedRectangleBorder(
-                          borderRadius: BorderRadius.vertical(
-                            top: Radius.circular(20),
-                          ),
-                        ),
-                        builder: (BuildContext context) {
-                          return const ProductosFiltradosScreen();
-                        },
-                      );
+                      // showModalBottomSheet(
+                      //   constraints: BoxConstraints.expand(),
+                      //   useSafeArea: true,
+                      //   context: context,
+                      //   backgroundColor:
+                      //       Theme.of(context).scaffoldBackgroundColor,
+                      //   shape: const RoundedRectangleBorder(
+                      //     borderRadius: BorderRadius.vertical(
+                      //       top: Radius.circular(20),
+                      //     ),
+                      //   ),
+                      //   builder: (BuildContext context) {
+                      //     return const ProductosFiltradosScreen();
+                      //   },
+                      // );
                     },
                     child: Container(
                       padding:
@@ -328,7 +329,7 @@ class _HomeInputBuscarProductoState
                           children: [
                             Icon(
                               Icons.card_giftcard_rounded,
-                              color: context.theme.colorScheme.surface,
+                              color: Colors.white,
                               size: ScreenSize.height(context) * 0.03,
                             ),
                             // Text('Limpiar Todo') // Si deseas incluir texto
@@ -376,7 +377,7 @@ class _HomeInputBuscarProductoState
                         borderRadius: BorderRadius.circular(12),
                         boxShadow: const [
                           BoxShadow(
-                            color: Colors.black26,
+                            color: Colors.white,
                             blurRadius: 8,
                             offset: Offset(2, 4),
                           ),

@@ -8,6 +8,7 @@ import '../../administrador/home/widgets/home_pos_stock_alerta.dart';
 import '../state/detalle_factura_state.dart';
 import '../state/detalle_product_order_state.dart';
 import 'dialogo_eliminar_producto.dart';
+import 'dialogo_table_cantidad.dart';
 
 int obtenerStockSeguro(ProductoApiModel producto) {
   if (producto.tipoProducto == 'SERVICIO') {
@@ -15,8 +16,8 @@ int obtenerStockSeguro(ProductoApiModel producto) {
   }
 
   // Verifica si hay datos en stockAgencias antes de acceder
-  if (producto.stockAgencias.stockDisponible.isNotEmpty) {
-    return double.tryParse(producto.stockAgencias.stockDisponible)
+  if (producto.stockAgencias.stockDisponible.toString().isNotEmpty) {
+    return double.tryParse(producto.stockAgencias.stockDisponible.toString())
             ?.toInt() ??
         0;
   }
@@ -42,7 +43,7 @@ class ProductosCardViewTableState
     final productosConStock = productosSeleccionados
         .where((producto) => obtenerStockSeguro(producto) > 0)
         .toList();
-  
+
     return productosConStock.isNotEmpty
         ? SingleChildScrollView(
             scrollDirection: Axis.vertical,
@@ -94,13 +95,15 @@ class ProductosCardViewTableState
                                   (index != -1 && index < productOrders.length)
                                       ? productOrders[index]
                                       : null;
-                              final total = double.parse(productOrder?.total.toString() ?? '0');
+                              final total = double.parse(
+                                  productOrder?.total.toString() ?? '0');
                               return _buildTableRow(
-                                context,
-                                producto,
-                                cantidades[producto] ?? 1,
-                                total.toStringAsFixed(2) ?? '0' // Evita acceder a null
-                              );
+                                  context,
+                                  producto,
+                                  cantidades[producto] ?? 1,
+                                  total.toStringAsFixed(2) ??
+                                      '0' // Evita acceder a null
+                                  );
                             }),
                           ],
                         ),
@@ -206,15 +209,15 @@ class ProductosCardViewTableState
         ),
         Center(
           child: Text(
-                  '\$${total}',
-                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: context.theme.colorScheme.onSurface,
-                        fontSize: MediaQuery.of(context).size.width * 0.025,
-                      ),
+            '\$${total}',
+            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                  fontWeight: FontWeight.bold,
+                  color: context.theme.colorScheme.onSurface,
+                  fontSize: MediaQuery.of(context).size.width * 0.025,
                 ),
+          ),
         ),
-      ], 
+      ],
     );
   }
 
@@ -283,16 +286,23 @@ class ProductosCardViewTableState
             ),
           ),
           const SizedBox(width: 10),
-          Container(
-            width: ScreenSize.width(context) * 0.06,
-            child: Text(
-              '$cantidad',
-              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                    color: context.theme.colorScheme.onSurface,
+          GestureDetector(
+            onTap: () =>
+                mostrarDialogoCantidad(ref, context, producto, cantidad),
+            child: Container(
+              padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 16),
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.primary.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Text(
+                cantidad.toString(),
+                style: TextStyle(
+                      color: context.theme.colorScheme.onSurface,
                     fontSize: ScreenSize.height(context) * 0.018,
                     fontWeight: FontWeight.bold,
-                  ),
-              textAlign: TextAlign.center,
+                ),
+              ),
             ),
           ),
           const SizedBox(width: 10),

@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../facturacion/state/detalle_factura_state.dart';
 import '../../models/producto_api_model.dart';
 import 'detalle_pago_modelo.dart';
 
@@ -9,7 +8,7 @@ class DetallePagoService {
       Ref ref, ProductoApiModel producto, int cantidad) async {
     // Crear la instancia del modelo
     DetallePagoModelo detalle = DetallePagoModelo(
-      uid: producto.idProducto,
+      uid: producto.idProducto.toString(),
       nombre: producto.nombre,
       precio: double.parse(producto.preciosAgencias.precio),
       iva: 0.0,

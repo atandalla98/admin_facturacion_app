@@ -9,6 +9,7 @@ import '../administrador/home/models/producto_api_model.dart';
 import '../administrador/settingsSRI/models/forma_pago.dart';
 import '../administrador/settingsSRI/providers/forma_pago_state.dart';
 import '../administrador/home/widgets/home_cliente_selector.dart';
+import 'provider/formas_pago_api.dart';
 import 'state/detalle_factura_state.dart';
 import 'state/detalle_product_order_state.dart';
 import 'state/payment_state.dart';
@@ -129,7 +130,9 @@ class FacturacionDetailPage extends ConsumerWidget {
                       ),
                       const SizedBox(height: 10),
                       _buildPaymentMethodCards(
-                          context, ref, paymentState, paymentNotifier),
+                        context,
+                        ref,
+                      ),
                       const SizedBox(height: 10),
                       ConfirmPaymentButton(
                         selectedClient: selectedClient,
@@ -164,21 +167,15 @@ class FacturacionDetailPage extends ConsumerWidget {
   Widget _buildPaymentMethodCards(
     BuildContext context,
     WidgetRef ref,
-    PaymentState paymentState,
-    PaymentStateNotifier paymentNotifier,
   ) {
-    final formasPagoAsync = ref.watch(formasPagoSRIStreamProvider);
+    final formasPagoAsync = ref.watch(formasPagoProvider);
+    final serviciosBancariosAsync = ref.watch(serviciosBancariosProvider);
 
     return formasPagoAsync.when(
       data: (formasPago) {
         final screenWidth = MediaQuery.of(context).size.width;
         final formasFiltradas =
-            formasPago.where((forma) => forma.codigo != '16').toList();
-        formasFiltradas.sort((a, b) {
-          int priorityA = _getPaymentPriority(a);
-          int priorityB = _getPaymentPriority(b);
-          return priorityA.compareTo(priorityB);
-        });
+            formasPago.where((forma) => forma.id != 16).toList();
 
         return Padding(
           padding: const EdgeInsets.symmetric(vertical: 8.0),
@@ -186,34 +183,45 @@ class FacturacionDetailPage extends ConsumerWidget {
             spacing: screenWidth * 0.02,
             runSpacing: screenWidth * 0.02,
             children: formasFiltradas.map((forma) {
-              final isDeuna = forma.nombre.toUpperCase() == 'DEUNA';
-              final simplifiedTitle = forma.nombre.contains("TARJETA DE")
-                  ? "TARJETA"
-                  : forma.nombre;
+              final isPagosDigitales = forma.id == 13; // Solo "PAGOS DIGITALES"
 
-              final icon = forma.codigo == '01'
+              // Solo para "PAGOS DIGITALES", verificamos si debe cambiar a "DEUNA"
+              final bool isDeuna = isPagosDigitales &&
+                  serviciosBancariosAsync.maybeWhen(
+                    data: (servicios) =>
+                        servicios.length == 1 &&
+                        servicios.first.descripcion.toUpperCase() == 'DEUNA',
+                    orElse: () => false,
+                  );
+
+              final simplifiedTitle = isDeuna
+                  ? "DEUNA"
+                  : forma.descripcion.contains("TARJETA DE")
+                      ? "TARJETA"
+                      : forma.descripcion;
+
+              final icon = forma.id == 1
                   ? Icons.money
-                  : forma.codigo == '19'
+                  : forma.id == 19
                       ? Icons.credit_card
                       : Icons.safety_check;
 
               return GestureDetector(
                 onTap: () {
-                  paymentNotifier.updatePaymentMethod(forma);
-                  if (isDeuna) {
-                    showDialog(
-                      barrierDismissible: false,
-                      context: context,
-                      builder: (BuildContext context) {
-                        return Dialog(
-                          child: Container(
-                            width: double.infinity,
-                            height: MediaQuery.of(context).size.height * 0.8,
-                            child: PaymentDeunaScreen(),
-                          ),
-                        );
-                      },
-                    );
+                  if (isPagosDigitales) {
+                    serviciosBancariosAsync.whenData((servicios) {
+                      if (servicios.length > 1) {
+                        // Mostrar selección de servicio bancario
+                        _mostrarDialogoSeleccionServicio(context, servicios);
+                      } else if (servicios.length == 1) {
+                        // Si solo hay un servicio bancario (DEUNA), abrir directamente
+                        final unicoServicio = servicios.first;
+                        if (unicoServicio.descripcion.toUpperCase() ==
+                            'DEUNA') {
+                          _abrirDeunaScreen(context);
+                        }
+                      }
+                    });
                   }
                 },
                 child: Container(
@@ -221,33 +229,25 @@ class FacturacionDetailPage extends ConsumerWidget {
                   padding: EdgeInsets.all(screenWidth * 0.03),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(screenWidth * 0.03),
-                    gradient: isDeuna && paymentState.codigo == forma.codigo
+                    gradient: isDeuna
                         ? const LinearGradient(
                             colors: [Color(0xFF8E2DE2), Color(0xFF4A00E0)],
                             begin: Alignment.topLeft,
                             end: Alignment.bottomRight,
                           )
                         : null,
-                    color: paymentState.codigo == forma.codigo
-                        ? (isDeuna ? null : const Color(0xFF4CAF50))
-                        : Colors.grey.shade800,
-                    boxShadow: paymentState.codigo == forma.codigo
-                        ? [
-                            BoxShadow(
-                              color: isDeuna
-                                  ? Colors.purple.shade700
-                                  : Colors.green.shade700,
-                              blurRadius: 10,
-                              spreadRadius: 2,
-                            ),
-                          ]
-                        : [
-                            const BoxShadow(
-                              color: Colors.black26,
-                              blurRadius: 6,
-                              offset: Offset(0, 4),
-                            ),
-                          ],
+                    color: isDeuna
+                        ? null
+                        : Colors
+                            .grey.shade800, // Color normal cuando no es DEUNA
+                    boxShadow: [
+                      BoxShadow(
+                        color:
+                            isDeuna ? Colors.purple.shade700 : Colors.black26,
+                        blurRadius: 6,
+                        offset: Offset(0, 4),
+                      ),
+                    ],
                   ),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
@@ -283,6 +283,50 @@ class FacturacionDetailPage extends ConsumerWidget {
       },
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (error, _) => Center(child: Text('Error: $error')),
+    );
+  }
+
+  void _mostrarDialogoSeleccionServicio(
+      BuildContext context, List<ServicioBancario> servicios) {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text("Seleccione un servicio bancario"),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: servicios.map((servicio) {
+              return ListTile(
+                title: Text(servicio.descripcion),
+                onTap: () {
+                  Navigator.pop(context);
+                  if (servicio.descripcion.toUpperCase() == 'DEUNA') {
+                    _abrirDeunaScreen(context);
+                  } else {
+                    print("Procesando pago con: ${servicio.descripcion}");
+                  }
+                },
+              );
+            }).toList(),
+          ),
+        );
+      },
+    );
+  }
+
+  void _abrirDeunaScreen(BuildContext context) {
+    showDialog(
+      barrierDismissible: false,
+      context: context,
+      builder: (BuildContext context) {
+        return Dialog(
+          child: Container(
+            width: double.infinity,
+            height: MediaQuery.of(context).size.height * 0.8,
+            child: PaymentDeunaScreen(),
+          ),
+        );
+      },
     );
   }
 

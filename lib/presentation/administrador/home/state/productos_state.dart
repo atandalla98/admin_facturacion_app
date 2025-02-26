@@ -28,23 +28,23 @@ class ProductoNotifier extends StateNotifier<AsyncValue<List<ProductoApiModel>>>
     }
   }
 
-  /// **Obtener productos de la API, guardarlos en Firestore y en productosApiProvider**
- Future<bool> fetchAndSaveProductos() async {
-    state = const AsyncValue.loading();
-    try {
-      // Llamamos al repositorio y obtenemos el resultado
-      final bool success = await _repository.fetchAndSaveProductos();
-      if (!success) {
-        throw Exception("Error al obtener o guardar productos.");
-      }
-      // Una vez sincronizados, recargamos los productos (por ejemplo, desde Firestore)
-      await loadProductos();
-      return true;
-    } catch (e, stack) {
-      state = AsyncValue.error(e, stack);
-      return false;
-    }
-  }
+//   /// **Obtener productos de la API, guardarlos en Firestore y en productosApiProvider**
+//  Future<bool> fetchAndSaveProductos() async {
+//     state = const AsyncValue.loading();
+//     try {
+//       // Llamamos al repositorio y obtenemos el resultado
+//       final bool success = await _repository.fetchAndSaveProductos();
+//       if (!success) {
+//         throw Exception("Error al obtener o guardar productos.");
+//       }
+//       // Una vez sincronizados, recargamos los productos (por ejemplo, desde Firestore)
+//       await loadProductos();
+//       return true;
+//     } catch (e, stack) {
+//       state = AsyncValue.error(e, stack);
+//       return false;
+//     }
+//   }
 }
 
 // final productosProvider = FutureProvider.autoDispose<List<ProductoInfoApi>>((ref) async {

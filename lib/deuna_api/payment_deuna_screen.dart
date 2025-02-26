@@ -667,7 +667,7 @@ class PaymentService {
   static const String apiKey = 'IM3PeivhhLsBW3sDKyDnlsjavVF6VUGM';
   static const String apiSecret = 'HDNioB5cl6TvnAsh';
   static const String baseUrl =
-      'https://deuna-test.apigee.net/merchant/api/v2/paymentu';
+      'https://deuna-test.apigee.net/merchant/api/v2/payment';
 
   static Future<Map<String, dynamic>> generateQRCode(
       Map<String, dynamic> body) async {

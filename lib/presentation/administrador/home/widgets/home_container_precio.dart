@@ -1,10 +1,10 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_thermal_printer/flutter_thermal_printer.dart';
 import 'package:flutter_thermal_printer/utils/printer.dart';
 
 import '../../../../core/core.dart';
+import '../../../../printer_riverpod.dart';
 import '../../../facturacion/facturacion_detail_page.dart';
 import '../../../facturacion/state/comprobante_state.dart';
 import '../../../facturacion/state/detalle_factura_state.dart';
@@ -34,7 +34,6 @@ class HomeContainerPrecioState extends ConsumerState<HomeContainerPrecio>
     ref
         .read(animationTriggerProvider.notifier)
         .attachAnimationController(_animationController);
-
   }
 
   @override
@@ -45,12 +44,15 @@ class HomeContainerPrecioState extends ConsumerState<HomeContainerPrecio>
 
   @override
   Widget build(BuildContext context) {
-    final flutterThermalPrinterPlugin = FlutterThermalPrinter.instance;
+    // final flutterThermalPrinterPlugin = FlutterThermalPrinter.instance;
+    // final printer = ref.watch(printerProviderMain);
+
     final isDarkMode = Theme.of(context).brightness == Brightness.dark;
     final textColor = isDarkMode ? Colors.white : Colors.black87;
 
     final productosSeleccionados = ref.watch(productosSeleccionadosProvider);
-    final totalGeneral = ref.watch(totalProductOrderProvider);
+    final totalGeneral = 
+    ref.watch(totalProductOrderProvider);
 
     // Escuchar el estado de animationTriggerProvider para activar o detener la animación
     final isAnimating = ref.watch(animationTriggerProvider);
@@ -73,29 +75,35 @@ class HomeContainerPrecioState extends ConsumerState<HomeContainerPrecio>
             onTap: productosSeleccionados.isNotEmpty
                 ? () async {
                     ref.read(tipoComprobanteProvider.notifier).state = '01';
-                    // AppRouter.go(context, RouterNames.facturacionDetailPage);
-                  // await ref.read(ttsProvider.notifier).speak("Que le dice pepito a juanito ? adivina. Nada por que no se llevan ");
 
+                    // final printer = ref.read(printerProviderMain);
+                    // final flutterThermalPrinterPlugin =
+                    //     FlutterThermalPrinter.instance;
+                    // // AppRouter.go(context, RouterNames.facturacionDetailPage);
+                    // // await ref.read(ttsProvider.notifier).speak("Que le dice pepito a juanito ? adivina. Nada por que no se llevan ");
+                    // if (printer != null) {
+                    //   final isConnected =
+                    //       await flutterThermalPrinterPlugin.connect(printer);
 
-                  await flutterThermalPrinterPlugin.printData(
-                    Printer(
-                      address: "1155",
-                      connectionType: ConnectionType.USB,
-                      isConnected: true,
-                      name: "ICOD_Thermal_Printer",
-                      productId: "30016",
-                      vendorId: "1155",
-                    ),
-                    [],
-                    longData: true,
-                  );
-                  
+                    //   if (isConnected) {
+                    //     await flutterThermalPrinterPlugin.printData(
+                    //       printer,
+                    //       [],
+                    //       longData: true,
+                    //     );
+                    //     debugPrint("✅ Impresión realizada correctamente.");
+                    //   } else {
+                    //     debugPrint("⚠️ No se pudo conectar a la impresora.");
+                    //   }
+                    // } else {
+                    //   debugPrint("❌ No hay impresora configurada.");
+                    // }
+
                     Navigator.push(
                         context,
                         MaterialPageRoute(
-                            builder: (context) => FacturacionDetailPage()));
-
-                            
+                            builder: (context) => FacturacionDetailPage()
+                          ));
                   }
                 : null,
             child: SizedBox(
