@@ -1,40 +1,37 @@
 // main.dart
 import 'dart:convert';
 
-import 'package:admin_facturacion_app/core/common/common.dart';
 import 'package:admin_facturacion_app/presentation/facturacion/state/detalle_product_order_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_thermal_printer/flutter_thermal_printer.dart';
-import 'package:flutter_thermal_printer/utils/printer.dart';
 
-import 'package:http/http.dart' as http;
 import 'package:lottie/lottie.dart';
 
 import 'dart:async';
 
 import '../core/design/design.dart';
 import '../core/routing/routing.dart';
-import '../domain/entity/entity.dart';
-import '../presentation/administrador/empresa/state/empresa_state.dart';
+
 import '../presentation/administrador/home/empresa_sucursal/empresa_seleccion_page.dart';
 import '../presentation/administrador/home/empresa_sucursal/puntos_emision_seleccion_page.dart';
 import '../presentation/administrador/home/empresa_sucursal/sucursal_seleccion_page.dart';
+
 import '../presentation/administrador/home/state/home_state.dart';
 import '../presentation/administrador/home/state/home_text_to_speech_provider.dart';
-import '../presentation/administrador/home/widgets/detalle_pago/detalle_pago_service.dart';
 import '../presentation/administrador/home/widgets/home_cliente_selector.dart';
 import '../presentation/administrador/home/widgets/home_input_buscar_producto.dart';
 import '../presentation/administrador/profile/state/profile_state.dart';
-import '../presentation/administrador/sucursal/state/sucursal_state.dart';
+
 import '../presentation/facturacion/facturacion_success.dart';
+import '../presentation/facturacion/provider/formas_pago_api.dart';
 import '../presentation/facturacion/state/detalle_factura_state.dart';
 
 import '../presentation/facturacion/state/factura_state.dart';
-import '../presentation/facturacion/state/payment_state.dart';
+
 import '../presentation/facturacion/widgets/widgets.dart';
-import '../presentation/shared/shared.dart';
+
 import 'confirm_payment_deuna.dart';
+import 'provider/payment_deuna_api_provider.dart';
 // void main() {
 //   runApp(ProviderScope(child: MyApp()));
 // }
@@ -170,13 +167,11 @@ class PaymentDeunaScreenState extends ConsumerState<PaymentDeunaScreen>
   Future<void> _handleApprovedPayment(BuildContext context) async {
     if (_paymentConfirmed) return;
 
-    final paymentState = ref.watch(paymentDeunaProvider);
+    // final paymentDeuna = ref.watch(paymentDeunaProvider);
     final puntoEmisionId = ref.watch(selectedPuntoEmisionProvider);
     final selectedSucursalId = ref.watch(selectedSucursalProvider);
     final selectedEmpresaId = ref.watch(selectedEmpresaProvider);
-    final totalImpuestos = ref.watch(totalImpuestosProvider);
-    final impuestosByProducto = ref.watch(impuestosByProductoProvider);
-    final formaPago = ref.watch(paymentStateNotifierProvider);
+    final formaPago = ref.watch(formasPagoApiNotifier);
     final totalPago = ref.watch(totalProductOrderProvider);
     final currentUserAsync = ref.watch(currentUserStateProvider);
     final empresa = ref.watch(empresaProvider);
@@ -204,13 +199,8 @@ class PaymentDeunaScreenState extends ConsumerState<PaymentDeunaScreen>
         ref,
         formatoFactura,
         empresa!,
-        // sucursalAsyncValue,
-        // puntoSeleccionado,
-        totalImpuestos,
-        impuestosByProducto,
-        formaPago,
+        formaPago!,
         totalPago.toString(),
-        currentUser.id,
       );
 
       if (isSuccess) {
@@ -223,8 +213,9 @@ class PaymentDeunaScreenState extends ConsumerState<PaymentDeunaScreen>
         ref.read(selectedClientProvider.notifier).state = null;
 
         ref.read(facturaProcesadaExito.notifier).state = true;
-        ref.read(paymentStateNotifierProvider.notifier).state = PaymentState();
+        ref.read(formasPagoApiNotifier.notifier).state = null;
         ref.read(splashScreenStateProvider.notifier).state = true;
+        ref.read(paymentDeunaProvider.notifier).resetState();
 
         AppRouter.go(context, RouterNames.facturacionSuccess);
       } else {
@@ -393,14 +384,6 @@ class PaymentDeunaScreenState extends ConsumerState<PaymentDeunaScreen>
   }
 
   Widget _buildApprovedContent(BuildContext context) {
-    final GlobalKey<ConfirmPaymentButtonState> confirmPaymentButtonKey =
-        GlobalKey();
-
-    final selectedClient = ref.watch(selectedClientProvider);
-    final productosSeleccionados = ref.watch(productosSeleccionadosProvider);
-    final cantidades = ref.watch(cantidadesProvider);
-    // final paymentState = ref.watch(paymentStateNotifierProvider);
-
     return Column(
       children: [
         const SizedBox(height: 20),
@@ -536,195 +519,4 @@ class PaymentDeunaScreenState extends ConsumerState<PaymentDeunaScreen>
       ),
     );
   }
-}
-
-class PaymentNotifier extends StateNotifier<PaymentDeunaState> {
-  Timer? _pollingTimer;
-
-  PaymentNotifier() : super(PaymentDeunaState());
-
-  Future<void> generateQRCode(BuildContext context) async {
-    try {
-      state = state.copyWith(
-        isLoading: true,
-        qrCodeUrl: null,
-        status: null,
-        details: null,
-      );
-
-      final response = await PaymentService.generateQRCode({
-        "amount": 0.02,
-        "pointOfSale": "4032824",
-        "detail": "Compra en FARMACIAS MEDICAMPHARMA",
-        "internalTransactionReference": "015010000004732",
-        "qrType": "dynamic",
-        "format": "1",
-      });
-
-      if (response['qr'] == null || response['qr'].isEmpty) {
-        throw Exception('No se pudo generar el código QR.');
-      }
-
-      state = state.copyWith(
-        qrCodeUrl: response['qr'],
-        details: {"transactionId": response['transactionId']},
-        isLoading: false,
-      );
-
-      startPolling(response['transactionId'], response['status']);
-    } catch (e) {
-      state = state.copyWith(
-          isLoading: false, errorMessage: 'Error inesperado: ${e.toString()}');
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Error: ${e.toString()}'),
-          backgroundColor: Colors.red,
-        ),
-      );
-    }
-  }
-
-  void startPolling(String transactionId, String idType) async {
-    _pollingTimer?.cancel();
-    int pollingCount = 0;
-
-    Future<void> checkStatus() async {
-      try {
-        final status =
-            await PaymentService.checkPaymentStatus(transactionId, idType);
-
-        state = state.copyWith(
-          status: status['status'],
-          details: status,
-        );
-
-        if (status['status'] == 'APPROVED') {
-          _pollingTimer?.cancel();
-        }
-      } catch (e) {
-        print('Error checking payment status: $e');
-        _pollingTimer?.cancel();
-      }
-    }
-
-    await checkStatus();
-
-    _pollingTimer = Timer.periodic(const Duration(seconds: 5), (timer) async {
-      pollingCount++;
-      await checkStatus();
-      if (pollingCount >= 2) {
-        state = state.copyWith(status: 'APPROVED');
-        _pollingTimer?.cancel();
-      }
-    });
-  }
-
-  @override
-  void dispose() {
-    _pollingTimer?.cancel();
-    super.dispose();
-  }
-}
-
-final paymentDeunaProvider =
-    StateNotifierProvider.autoDispose<PaymentNotifier, PaymentDeunaState>(
-        (ref) {
-  return PaymentNotifier();
-});
-
-class PaymentDeunaState {
-  final String? qrCodeUrl;
-  final String? status;
-  final Map<String, dynamic>? details;
-  final bool isLoading;
-  final String? errorMessage;
-
-  PaymentDeunaState(
-      {this.qrCodeUrl,
-      this.status,
-      this.details,
-      this.isLoading = false,
-      this.errorMessage});
-
-  PaymentDeunaState copyWith({
-    String? qrCodeUrl,
-    String? status,
-    Map<String, dynamic>? details,
-    bool? isLoading,
-    String? errorMessage,
-  }) {
-    return PaymentDeunaState(
-      qrCodeUrl: qrCodeUrl ?? this.qrCodeUrl,
-      status: status ?? this.status,
-      details: details ?? this.details,
-      isLoading: isLoading ?? this.isLoading,
-      errorMessage: errorMessage ?? this.errorMessage,
-    );
-  }
-}
-
-class PaymentService {
-  static const String apiKey = 'IM3PeivhhLsBW3sDKyDnlsjavVF6VUGM';
-  static const String apiSecret = 'HDNioB5cl6TvnAsh';
-  static const String baseUrl =
-      'https://deuna-test.apigee.net/merchant/api/v2/payment';
-
-  static Future<Map<String, dynamic>> generateQRCode(
-      Map<String, dynamic> body) async {
-    final response = await http.post(
-      Uri.parse('$baseUrl/request'),
-      headers: {
-        'x-api-key': apiKey,
-        'x-api-secret': apiSecret,
-        'Content-Type': 'application/json',
-      },
-      body: json.encode(body),
-    );
-
-    if (response.statusCode == 200) {
-      final data = json.decode(response.body);
-      return {
-        'qr': data['qr'],
-        'transactionId': data['transactionId'],
-        'status': data['status'],
-      }; // Retornar un mapa con toda la información
-    } else {
-      throw Exception('Failed to generate QR code');
-    }
-  }
-
-  static Future<Map<String, dynamic>> checkPaymentStatus(
-      String transactionId, String status) async {
-    const String baseUrl2 =
-        'https://deuna-test.apigee.net/merchant/api/v1/payment';
-    final response = await http.post(
-      Uri.parse('$baseUrl2/info'),
-      headers: {
-        'x-api-key': apiKey,
-        'x-api-secret': apiSecret,
-        'Content-Type': 'application/json',
-      },
-      body: json
-          .encode({'idTransacionReference': transactionId, 'idType': status}),
-    );
-
-    if (response.statusCode == 200) {
-      return json.decode(response.body);
-    } else {
-      throw Exception('Failed to fetch payment status');
-    }
-  }
-}
-
-bool _isConfirmButtonEnabled(PaymentState paymentState) {
-  // Si el método de pago es efectivo, el botón siempre está habilitado
-  if (paymentState.codigo == '01') {
-    return true;
-  }
-  // Si el método de pago es tarjeta, validar que los campos de la tarjeta estén completos
-  if (paymentState.codigo == '19') {
-    return paymentState.creditCardState != null &&
-        paymentState.creditCardState!.isValid;
-  }
-  return false;
 }

@@ -15,11 +15,14 @@ class ProductoDetalleOrder {
   final String descVal;
   final String impuestos;
   final String subtotal;
+  final String subtotalConIVA;
   final String total;
   final String costo;
   final String utilidad;
   final String div;
   final String pvpr;
+  final String ivaCodigo;
+  final String ivaPorcentaje;
 
   ProductoDetalleOrder({
     required this.codigo, 
@@ -32,11 +35,14 @@ class ProductoDetalleOrder {
     required this.descVal, 
     required this.impuestos, 
     required this.subtotal, 
+    required this.subtotalConIVA,
     required this.total, 
     required this.costo, 
     required this.utilidad, 
     required this.div,
-    required this.pvpr
+    required this.pvpr,
+    required this.ivaCodigo,
+    required this.ivaPorcentaje
     });
 
   //    Map<String, dynamic> toJson() {
@@ -90,11 +96,14 @@ class ProductoDetalleOrder {
     String? descVal,
     String? impuestos,
     String? subtotal,
+    String? subtotalConIVA,
     String? total,
     String? costo,
     String? utilidad,
     String? div,
     String? pvpr,
+    String? ivaCodigo,
+    String? ivaPorcentaje,
   }) {
     return ProductoDetalleOrder(
       codigo: codigo ?? this.codigo,
@@ -107,11 +116,14 @@ class ProductoDetalleOrder {
       descVal: descVal ?? this.descVal,
       impuestos: impuestos ?? this.impuestos,
       subtotal: subtotal ?? this.subtotal,
+      subtotalConIVA: subtotalConIVA ?? this.subtotalConIVA,
       total: total ?? this.total,
       costo: costo ?? this.costo,
       utilidad: utilidad ?? this.utilidad,
       div: div ?? this.div,
       pvpr: pvpr ?? this.pvpr,
+      ivaCodigo: ivaCodigo ?? this.ivaCodigo,
+      ivaPorcentaje: ivaPorcentaje ?? this.ivaPorcentaje
     );
   }
 

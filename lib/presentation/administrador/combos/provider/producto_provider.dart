@@ -1,5 +1,4 @@
 import 'package:admin_facturacion_app/data/data.dart';
-import 'package:firebase_cloud_firestore/firebase_cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../services/promotion_service.dart';

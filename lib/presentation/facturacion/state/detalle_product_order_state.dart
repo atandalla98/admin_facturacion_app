@@ -91,7 +91,10 @@ final totalProductOrderProvider = Provider<ProductoDetalleOrder>((ref) {
       total: '0',
       costo: '0',
       utilidad: '0',
+      subtotalConIVA: '0',
       div: '0',
+      ivaCodigo: '0',
+      ivaPorcentaje: '0'
     );
   }
 
@@ -108,13 +111,17 @@ final totalProductOrderProvider = Provider<ProductoDetalleOrder>((ref) {
       descVal: '0',
       impuestos: '0',
       subtotal: '0',
+      subtotalConIVA: '0',
       total: '0',
       costo: '0',
       utilidad: '0',
       div: '0',
+      ivaCodigo: '0',
+      ivaPorcentaje: '0'
     ),
     (orderTotal, productOrder) {
       final subtotal = double.tryParse(productOrder.subtotal) ?? 0.0;
+      final subtotalConIva = double.tryParse(productOrder.subtotalConIVA) ?? 0.0;
       final impuestos = double.tryParse(productOrder.impuestos) ?? 0.0;
       final descuento = double.tryParse(productOrder.descVal) ?? 0.0;
       final total = double.tryParse(productOrder.total) ?? 0.0;
@@ -123,7 +130,14 @@ final totalProductOrderProvider = Provider<ProductoDetalleOrder>((ref) {
       final precioCaja = double.tryParse(productOrder.precioCaja) ?? 0.0;
       final bonificacionCaja =
           double.tryParse(productOrder.bonificacionCaja.toString()) ?? 0.0;
+  // Obtener el ivaCodigo actual y el del producto
+      final currentIvaCodigo = int.tryParse(orderTotal.ivaCodigo) ?? 0;
+      final productIvaCodigo = int.tryParse(productOrder.ivaCodigo) ?? 0;
 
+      // Determinar el nuevo ivaCodigo, ignorando los códigos de IVA de 0
+      final newIvaCodigo = productIvaCodigo != 0
+          ? productIvaCodigo
+          : currentIvaCodigo;
       return ProductoDetalleOrder(
         pvpr: (double.parse(orderTotal.pvpr) + pvpr).toStringAsFixed(2),
         codigo: '',
@@ -145,10 +159,13 @@ final totalProductOrderProvider = Provider<ProductoDetalleOrder>((ref) {
             (double.parse(orderTotal.impuestos) + impuestos).toStringAsFixed(2),
         subtotal:
             (double.parse(orderTotal.subtotal) + subtotal).toStringAsFixed(2),
+        subtotalConIVA: (double.parse(orderTotal.subtotalConIVA) + subtotalConIva).toStringAsFixed(2),
         total: (double.parse(orderTotal.total) + total).toStringAsFixed(2),
         costo: '', // No lo estamos sumando en este caso
         utilidad: '', // No lo estamos sumando en este caso
         div: '',
+        ivaCodigo: newIvaCodigo.toString(),
+        ivaPorcentaje: ''
       );
     },
   );

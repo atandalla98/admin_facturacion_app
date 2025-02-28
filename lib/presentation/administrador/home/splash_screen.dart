@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:lottie/lottie.dart';
 
 import '../../facturacion/home_facturacion.dart';
+import '../../facturacion/widgets/visual_title_animate.dart';
 
 class SplashScreen extends StatelessWidget {
   const SplashScreen({super.key});
@@ -24,6 +25,7 @@ class SplashScreen extends StatelessWidget {
             const SizedBox(height: 20),
 
             VisualView(label: "Bienvenido a Ticketron", size: ScreenSize.height(context) * 0.025),
+            
             // Text(
             //   'Bienvenido a Zero Fact',
             //   style:

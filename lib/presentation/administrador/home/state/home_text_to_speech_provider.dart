@@ -69,7 +69,7 @@ class TtsNotifier extends StateNotifier<TtsState> {
 
     await _flutterTts.setVolume(0.1);
     await _flutterTts.setSpeechRate(0.5);
-    await _flutterTts.setPitch(0.3);
+    await _flutterTts.setPitch(0.7);
     await _flutterTts.speak(message);
   }
 

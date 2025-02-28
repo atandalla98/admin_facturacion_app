@@ -7,12 +7,11 @@ import '../../domain/domain.dart';
 
 import '../administrador/home/models/producto_api_model.dart';
 import '../administrador/settingsSRI/models/forma_pago.dart';
-import '../administrador/settingsSRI/providers/forma_pago_state.dart';
 import '../administrador/home/widgets/home_cliente_selector.dart';
 import 'provider/formas_pago_api.dart';
 import 'state/detalle_factura_state.dart';
 import 'state/detalle_product_order_state.dart';
-import 'state/payment_state.dart';
+
 import 'widgets/card_detalle_by_producto.dart';
 import 'widgets/confirm_payment_button.dart';
 import 'widgets/productos_cardview__read.dart';
@@ -27,14 +26,8 @@ class FacturacionDetailPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final productosSeleccionados = ref.watch(productosSeleccionadosProvider);
     final cantidades = ref.watch(cantidadesProvider);
-    final paymentState = ref.watch(paymentStateNotifierProvider);
-    final paymentNotifier = ref.watch(paymentStateNotifierProvider.notifier);
-    final selectedClient = ref.watch(selectedClientProvider);
 
-    // Calculamos el total al iniciar
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      paymentNotifier.calculateTotal(productosSeleccionados, cantidades);
-    });
+    final selectedClient = ref.watch(selectedClientProvider);
 
     const appBarTitle = 'Detalle de Compra';
 
@@ -81,19 +74,15 @@ class FacturacionDetailPage extends ConsumerWidget {
       child: Column(
         children: [
           // Contenido principal con desplazamiento
-          Expanded(
+          const Expanded(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.all(15.0),
+              padding: EdgeInsets.all(15.0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const ClientSelectionScreen(),
-                  BuildTotal(
-                    subtotal: paymentState.subtotal,
-                    ivaTotal: paymentState.ivaTotal,
-                    total: paymentState.total,
-                  ),
-                  const SizedBox(height: 10),
+                  ClientSelectionScreen(),
+                  BuildTotal(),
+                  SizedBox(height: 10),
                   ProductosCardViewContainerRead(),
                 ],
               ),
@@ -138,7 +127,6 @@ class FacturacionDetailPage extends ConsumerWidget {
                         selectedClient: selectedClient,
                         productosSeleccionados: productosSeleccionados,
                         cantidades: cantidades,
-                        isButtonEnabled: _isConfirmButtonEnabled(paymentState),
                       ),
                     ],
                   ),
@@ -148,20 +136,6 @@ class FacturacionDetailPage extends ConsumerWidget {
         ],
       ),
     );
-  }
-
-  // Verifica si el botón de Confirmar Pago debe estar habilitado
-  bool _isConfirmButtonEnabled(PaymentState paymentState) {
-    // Si el método de pago es efectivo, el botón siempre está habilitado
-    if (paymentState.codigo == '01') {
-      return true;
-    }
-    // Si el método de pago es tarjeta, validar que los campos de la tarjeta estén completos
-    if (paymentState.codigo == '19') {
-      return paymentState.creditCardState != null &&
-          paymentState.creditCardState!.isValid;
-    }
-    return false;
   }
 
   Widget _buildPaymentMethodCards(
@@ -245,7 +219,7 @@ class FacturacionDetailPage extends ConsumerWidget {
                         color:
                             isDeuna ? Colors.purple.shade700 : Colors.black26,
                         blurRadius: 6,
-                        offset: Offset(0, 4),
+                        offset: const Offset(0, 4),
                       ),
                     ],
                   ),
@@ -323,7 +297,7 @@ class FacturacionDetailPage extends ConsumerWidget {
           child: Container(
             width: double.infinity,
             height: MediaQuery.of(context).size.height * 0.8,
-            child: PaymentDeunaScreen(),
+            child: const PaymentDeunaScreen(),
           ),
         );
       },
@@ -459,86 +433,15 @@ class FacturacionDetailPage extends ConsumerWidget {
       ),
     );
   }
-
-  Widget _buildCardForm(BuildContext context,
-      PaymentStateNotifier paymentNotifier, PaymentState paymentState) {
-    final cardState = paymentState.creditCardState;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text(
-          'Datos de la Tarjeta',
-          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-        ),
-        const SizedBox(height: 10),
-        TextField(
-          keyboardType: TextInputType.number,
-          decoration: InputDecoration(
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
-            labelText: 'Número de Tarjeta',
-          ),
-          onChanged: (value) {
-            paymentNotifier.updateCreditCard(
-                value, cardState?.expiryDate ?? '', cardState?.cvv ?? '');
-          },
-        ),
-        const SizedBox(height: 10),
-        Row(
-          children: [
-            Expanded(
-              child: TextField(
-                keyboardType: TextInputType.datetime,
-                decoration: InputDecoration(
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  labelText: 'Fecha de Expiración (MM/AA)',
-                ),
-                onChanged: (value) {
-                  paymentNotifier.updateCreditCard(
-                      cardState?.cardNumber ?? '', value, cardState?.cvv ?? '');
-                },
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: TextField(
-                keyboardType: TextInputType.number,
-                decoration: InputDecoration(
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  labelText: 'CVV',
-                ),
-                onChanged: (value) {
-                  paymentNotifier.updateCreditCard(cardState?.cardNumber ?? '',
-                      cardState?.expiryDate ?? '', value);
-                },
-              ),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
 }
 
 class BuildTotal extends ConsumerWidget {
-  final double subtotal;
-  final double ivaTotal;
-  final double total;
-  const BuildTotal(
-      {super.key,
-      required this.subtotal,
-      required this.ivaTotal,
-      required this.total});
+  const BuildTotal({
+    super.key,
+  });
 
   @override
   Widget build(BuildContext context, ref) {
-    final productosSeleccionados = ref.watch(productosSeleccionadosProvider);
     final total = ref.watch(totalProductOrderProvider);
 
     return SizedBox(

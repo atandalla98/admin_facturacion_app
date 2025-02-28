@@ -27,40 +27,47 @@ ProductoDetalleOrder calcularPlanesProductos(
   PlanInfo? planSeleccionado;
 
   // Filtrar planes con fecha válida
-  List<PlanInfo> planesConFecha = planInfos
-      .where((plan) =>
-          plan.fechaInicio != null &&
-          plan.fechaFin != null &&
-          plan.fechaInicio!.isNotEmpty &&
-          plan.fechaFin!.isNotEmpty)
-      .toList();
+// Filtrar planes que tienen fecha válida
+  final List<PlanInfo> planesConFecha = planInfos.where((plan) {
+    return (plan.fechaInicio?.isNotEmpty ?? false) &&
+        (plan.fechaFin?.isNotEmpty ?? false);
+  }).toList();
 
-  List<PlanInfo> planesValidos = planesConFecha.where((plan) {
+  // Filtrar planes válidos dentro del rango de fechas
+  final List<PlanInfo> planesValidos = planesConFecha.where((plan) {
     try {
-      DateTime fechaInicio = dateFormat.parse(plan.fechaInicio);
-      DateTime fechaFin = dateFormat.parse(plan.fechaFin);
+      final DateTime fechaInicio = dateFormat.parse(plan.fechaInicio!);
+      final DateTime fechaFin = dateFormat.parse(plan.fechaFin!);
       return now.isAfter(fechaInicio) && now.isBefore(fechaFin);
-    } catch (e) {
+    } catch (_) {
       return false;
     }
   }).toList();
 
+  // Seleccionar el plan más reciente o uno sin fechas si no hay válidos
+
   if (planesValidos.isNotEmpty) {
     planesValidos.sort((a, b) {
-      DateTime fechaInicioA = dateFormat.parse(a.fechaInicio!);
-      DateTime fechaInicioB = dateFormat.parse(b.fechaInicio!);
-      return fechaInicioB.compareTo(fechaInicioA);
+      return dateFormat
+          .parse(b.fechaInicio)
+          .compareTo(dateFormat.parse(a.fechaInicio));
     });
     planSeleccionado = planesValidos.first;
   } else {
-    // Si no hay planes válidos, usar el plan fijo (sin fecha o con strings vacíos)
-    planSeleccionado = planInfos.firstWhere((plan) =>
-        (plan.fechaInicio == null || plan.fechaInicio!.isEmpty) &&
-        (plan.fechaFin == null || plan.fechaFin!.isEmpty));
+    planSeleccionado = planInfos.firstWhere(
+      (plan) =>
+          (plan.fechaInicio?.isEmpty ?? true) &&
+          (plan.fechaFin?.isEmpty ?? true),
+      orElse: () => PlanInfo(
+        cabeceraNombre: '', // Valor predeterminado vacío
+        promociones: [], // Lista vacía para evitar errores
+        fechaInicio: '', // Fecha vacía para evitar errores
+        fechaFin: '', // Fecha vacía para evitar errores
+      ),
+    );
   }
 
-  if (planSeleccionado != null &&
-      planSeleccionado.promociones != null &&
+  if (planSeleccionado.promociones != null &&
       planSeleccionado.promociones!.isNotEmpty) {
     final promociones = planSeleccionado.promociones!;
     final sortedPromociones = promociones
@@ -104,12 +111,20 @@ ProductoDetalleOrder calcularPlanesProductos(
   final totalProductos = precio * cantidad;
   final descuento =
       (bonificacion + totalProductos) * (porcentajeDescuentoPromo / 100);
-  final subtotal = (bonificacion + totalProductos) - descuento;
-  final impuesto = subtotal *
-      (double.parse(producto.impuestos.valorImpuesto.toString()) / 100);
-  final total = subtotal + impuesto;
+  final subtotalSinIVA = (bonificacion + totalProductos) - descuento;
+
+  final tasaImpuesto =
+      double.parse(producto.impuestos.valorImpuesto.toString()) / 100;
+  final impuesto = subtotalSinIVA * tasaImpuesto;
+
+  final subtotalConIVA = subtotalSinIVA + impuesto;
+  // final impuesto = subtotalSinIVA *
+  //     (double.parse(producto.impuestos.valorImpuesto.toString()) / 100);
+  final total = subtotalConIVA;
 
   return ProductoDetalleOrder(
+    ivaPorcentaje: producto.impuestos.valorImpuesto.toString(),
+    ivaCodigo: producto.impuestos.sriCodigo.toString(),
     pvpr: pvpReal,
     codigo: producto.codigoFranquicia,
     producto: producto.nombre,
@@ -120,11 +135,14 @@ ProductoDetalleOrder calcularPlanesProductos(
     desc: porcentajeDescuentoPromo.toString(),
     descVal: descuento.toString(),
     impuestos: impuesto.toString(),
-    subtotal: subtotal.toString(),
+    subtotal: subtotalSinIVA.toString(),
+    subtotalConIVA: subtotalConIVA.toString(),
     total: total.toString(),
     costo: '',
     utilidad: '',
     div: cantidadDivisible.toString(),
+    promocionSeleccionada.tipoPromocionProducto,
+    
   );
 }
 

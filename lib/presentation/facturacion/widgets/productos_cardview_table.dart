@@ -101,8 +101,7 @@ class ProductosCardViewTableState
                                   context,
                                   producto,
                                   cantidades[producto] ?? 1,
-                                  total.toStringAsFixed(2) ??
-                                      '0' // Evita acceder a null
+                                  total.toStringAsFixed(2) ?? '0' 
                                   );
                             }),
                           ],
@@ -190,7 +189,7 @@ class ProductosCardViewTableState
           child: Text(
             producto.nombre.toUpperCase(),
             style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                  fontSize: MediaQuery.of(context).size.width * 0.025,
+                  fontSize: MediaQuery.of(context).size.width * 0.020,
                   color: context.theme.colorScheme.onSurface,
                   fontWeight: FontWeight.w600,
                 ),
@@ -298,9 +297,9 @@ class ProductosCardViewTableState
               child: Text(
                 cantidad.toString(),
                 style: TextStyle(
-                      color: context.theme.colorScheme.onSurface,
-                    fontSize: ScreenSize.height(context) * 0.018,
-                    fontWeight: FontWeight.bold,
+                  color: context.theme.colorScheme.onSurface,
+                  fontSize: ScreenSize.height(context) * 0.018,
+                  fontWeight: FontWeight.bold,
                 ),
               ),
             ),

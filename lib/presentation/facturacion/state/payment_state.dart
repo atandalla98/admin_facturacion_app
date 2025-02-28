@@ -6,7 +6,6 @@ import '../../administrador/home/models/producto_api_model.dart';
 import '../../administrador/settingsSRI/models/forma_pago.dart';
 import 'credit_card_state.dart';
 
-
 class PaymentState {
   final double subtotal;
   final double ivaTotal;
@@ -36,18 +35,19 @@ class PaymentState {
       subtotal: subtotal ?? this.subtotal,
       ivaTotal: ivaTotal ?? this.ivaTotal,
       total: total ?? this.total,
-      selectedPaymentMethod: selectedPaymentMethod ?? this.selectedPaymentMethod,
-      codigo : codigo ?? this.codigo,
+      selectedPaymentMethod:
+          selectedPaymentMethod ?? this.selectedPaymentMethod,
+      codigo: codigo ?? this.codigo,
       creditCardState: creditCardState ?? this.creditCardState,
     );
   }
-
 }
 
 class PaymentStateNotifier extends StateNotifier<PaymentState> {
   PaymentStateNotifier() : super(PaymentState());
 
-  void calculateTotal(List<ProductoApiModel> productosSeleccionados, Map<ProductoApiModel, int> cantidades) {
+  void calculateTotal(List<ProductoApiModel> productosSeleccionados,
+      Map<ProductoApiModel, int> cantidades) {
     double subtotal = 0.0;
     double ivaTotal = 0.0;
     double total = 0.0;
@@ -67,20 +67,21 @@ class PaymentStateNotifier extends StateNotifier<PaymentState> {
 
     total = subtotal + ivaTotal;
 
-    state = state.copyWith(subtotal: subtotal, ivaTotal: ivaTotal, total: total);
+    state =
+        state.copyWith(subtotal: subtotal, ivaTotal: ivaTotal, total: total);
   }
 
- // Actualiza el método de pago y resetea los datos de la tarjeta si no es "Tarjeta"
+  // Actualiza el método de pago y resetea los datos de la tarjeta si no es "Tarjeta"
   void updatePaymentMethod(FormaPagoSRIDataModel forma) {
     if (forma.nombre != 'TARJETA') {
       // Reiniciar los datos de la tarjeta si cambia de "Tarjeta" a otro método de pago
       state = state.copyWith(creditCardState: CreditCardState());
     }
-    state = state.copyWith(selectedPaymentMethod: forma.nombre, codigo: forma.codigo);
+    state = state.copyWith(
+        selectedPaymentMethod: forma.nombre, codigo: forma.codigo);
   }
 
-
- // Actualizar los detalles de la tarjeta
+  // Actualizar los detalles de la tarjeta
   void updateCreditCard(String cardNumber, String expiryDate, String cvv) {
     final creditCardState = CreditCardState(
       cardNumber: cardNumber,
@@ -96,6 +97,8 @@ class PaymentStateNotifier extends StateNotifier<PaymentState> {
   }
 }
 
-final paymentStateNotifierProvider = StateNotifierProvider.autoDispose<PaymentStateNotifier, PaymentState>((ref) {
+final paymentStateNotifierProvider =
+    StateNotifierProvider.autoDispose<PaymentStateNotifier, PaymentState>(
+        (ref) {
   return PaymentStateNotifier();
 });

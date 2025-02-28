@@ -30,13 +30,16 @@ class CardDetalleProducto extends ConsumerWidget {
           precioFinal: '',
           desc: '',
           descVal: '',
+          subtotalConIVA: '',
           impuestos: '',
           subtotal: '',
           total: '',
           costo: '',
           utilidad: '',
           div: '',
-          pvpr: ''),
+          pvpr: '',
+          ivaCodigo: '',
+          ivaPorcentaje: ''),
     );
 
     return Card(

@@ -12,6 +12,8 @@ import '../administrador/home/widgets/home_container_precio.dart';
 import '../administrador/home/widgets/home_input_buscar_producto.dart';
 import '../administrador/profile/state/profile_state.dart';
 import '../shared/shared.dart';
+import 'listar_facturas.dart';
+import 'widgets/visual_title_animate.dart';
 import 'widgets/widgets.dart';
 import '../administrador/home/change_punto_emision.dart';
 
@@ -30,7 +32,7 @@ class HomeFacturacion extends ConsumerWidget {
       debugPrint("✅ TTS está listo, reproduciendo mensaje...");
       ref
           .read(ttsProvider.notifier)
-          .speak("Bienvenido a TicketTron , que vas a comprar?.");
+          .speak("Que mas papito beyo, que vas a comprar?.");
     } else {
       debugPrint("⏳ TTS aún no está listo, estado actual: $ttsState");
     }
@@ -96,8 +98,8 @@ class HomeFacturacion extends ConsumerWidget {
                               //     child: Image.asset(
                               //         'assets/images/factapp.png',
                               //         width: ScreenSize.width(context) * 0.3)),
-                              VisualView(label: "TickeTron",),
-      
+                              VisualViewTitle(),
+
                               IconButton(
                                   icon: Center(
                                     child: Column(
@@ -164,6 +166,15 @@ class HomeFacturacion extends ConsumerWidget {
                             child: const ProductosCardViewTable(),
                           ),
                         ),
+                        IconButton(onPressed: () {
+                          Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                  builder: (context) => FacturaListScreen()));
+
+                              
+                          
+                        }, icon: Icon(Icons.add))
                       ],
                     ),
                   ),
@@ -174,55 +185,5 @@ class HomeFacturacion extends ConsumerWidget {
         ],
       ),
     );
-  }
-}
-
-
-
-class VisualView extends StatelessWidget {
-  final String label;
-  final double size;
-  const VisualView({super.key, required this.label, this.size = 80});
-
-  @override
-  Widget build(BuildContext context) {
-    // create our stylish text:
-    Widget title = Text(
-      label,
-      style: TextStyle(
-        fontWeight: FontWeight.w900,
-        fontSize: size,
-        color: Color(0xFF666870),
-        height: 0.9,
-        letterSpacing: -5,
-      ),
-    );
-
-    // add a rainbow gradient:
-    // I'm lazy so I'll just apply a ShimmerEffect, use a ValueAdapter to
-    // pause it half way, and let it handle the details
-    title = title.animate(adapter: ValueAdapter(0.5)).shimmer(
-      colors: [
-        const Color(0xFFFFFF00),
-        const Color(0xFF00FF00),
-        const Color(0xFF00FFFF),
-        const Color(0xFF0033FF),
-        const Color(0xFFFF00FF),
-        const Color(0xFFFF0000),
-        const Color(0xFFFFFF00),
-      ],
-    );
-
-    // sequence some visual effects
-    title = title
-        .animate(onPlay: (controller) => controller.repeat(reverse: true))
-        .saturate(delay: 1.seconds, duration: 2.seconds)
-        .then() // set baseline time to previous effect's end time
-        .tint(color: const Color(0xFF80DDFF))
-        .then()
-        .blurXY(end: 24)
-        .fadeOut();
-
-    return Padding(padding: const EdgeInsets.all(24), child: title);
   }
 }

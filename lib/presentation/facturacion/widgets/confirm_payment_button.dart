@@ -1,6 +1,5 @@
 import 'package:admin_facturacion_app/core/core.dart';
 import 'package:admin_facturacion_app/presentation/administrador/home/models/empresa_info_api.dart';
-import 'package:admin_facturacion_app/presentation/administrador/settings/widgets/tipo_emision_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_thermal_printer/flutter_thermal_printer.dart';
@@ -16,25 +15,21 @@ import '../../administrador/home/models/producto_api_model.dart';
 import '../../administrador/home/state/home_text_to_speech_provider.dart';
 import '../../administrador/home/widgets/home_input_buscar_producto.dart';
 import '../../administrador/profile/state/profile_state.dart';
-import '../../administrador/settings/widgets/tipo_ambiente_selector.dart';
-import '../../administrador/settingsSRI/providers/tipo_codigo_numerico_state.dart';
+
 import '../../administrador/home/empresa_sucursal/empresa_seleccion_page.dart';
 import '../../administrador/home/empresa_sucursal/puntos_emision_seleccion_page.dart';
 import '../../administrador/home/empresa_sucursal/sucursal_seleccion_page.dart';
 import '../../administrador/home/state/home_state.dart';
-import '../../administrador/home/widgets/detalle_pago/detalle_pago_service.dart';
+
 import '../../administrador/home/widgets/home_cliente_selector.dart';
-import '../../administrador/settingsSRI/models/comprobante_electronico.dart';
+
 import '../../shared/shared.dart';
 import '../facturacion_success.dart';
-import '../state/comprobante_state.dart';
+import '../provider/formas_pago_api.dart';
+
 import '../state/detalle_factura_state.dart';
 import '../state/detalle_product_order_state.dart';
 import '../state/factura_state.dart';
-import '../state/payment_state.dart';
-import '../utils/calcular_digito_verificador.dart';
-import '../utils/obtener_fecha_formato.dart';
-import '../utils/send_payment_notification.dart';
 
 class ConfirmPaymentButton extends ConsumerStatefulWidget {
   final Cliente? selectedClient;
@@ -47,7 +42,7 @@ class ConfirmPaymentButton extends ConsumerStatefulWidget {
     required this.selectedClient,
     required this.productosSeleccionados,
     required this.cantidades,
-    required this.isButtonEnabled,
+    this.isButtonEnabled = false,
   });
 
   @override
@@ -101,17 +96,15 @@ class ConfirmPaymentButtonState extends ConsumerState<ConfirmPaymentButton> {
   }
 
   Future<bool> confirmPayment(
-      BuildContext context,
-      WidgetRef ref,
-      String secuencialFactura,
-      EmpresaInfoApi empresa,
-      // Sucursal sucursal,
-      // PuntosEmision puntoSeleccionado,
-      List<TotalImpuestoModelo> totalImpuestos,
-      List<ImpuestoModelo> impuestosByProducto,
-      PaymentState formaPago,
-      String totalPago,
-      String user) async {
+    BuildContext context,
+    WidgetRef ref,
+    String secuencialFactura,
+    EmpresaInfoApi empresa,
+    // Sucursal sucursal,
+    // PuntosEmision puntoSeleccionado,
+    FormaPago formaPago,
+    String totalPago,
+  ) async {
     try {
       final flutterThermalPrinterPlugin = FlutterThermalPrinter.instance;
 
@@ -123,20 +116,10 @@ class ConfirmPaymentButtonState extends ConsumerState<ConfirmPaymentButton> {
       final generator = Generator(PaperSize.mm80, profile);
       List<int> bytes = [];
 
-      final partes = secuencialFactura.split('-');
-      final serie = '${partes[0]}${partes[1]}';
-      final numeroComprobante = partes[2];
-
       final totales = ref.watch(totalProductOrderProvider);
       final selectedEmpresaId = ref.watch(selectedEmpresaProvider);
-      final String fechaFormateada = obtenerFechaFormatoDDMMAAAA();
 
       final selectedClient = ref.watch(selectedClientProvider);
-
-      final tipoComprobante = ref.watch(tipoComprobanteProvider);
-      final codigoNumerico = ref.watch(selectedCodigoNumericoProvider);
-      final tipoAmbiente = ref.watch(selectedTipoAmbienteProvider);
-      final tipoEmision = ref.watch(selectedTipoEmisionProvider);
 
       final List<ProductoOrderDataModel> listaProductosConCantidad =
           widget.productosSeleccionados.map((producto) {
@@ -150,32 +133,6 @@ class ConfirmPaymentButtonState extends ConsumerState<ConfirmPaymentButton> {
         );
       }).toList();
 
-      // Crear modelo de comprobante electrónico
-      final comprobanteElectronico = ComprobanteElectronicoSRIDataModel(
-        uid: '',
-        fechaEmision: fechaFormateada,
-        tipoComprobante: tipoComprobante ?? 'Desconocido',
-        numeroRUC: selectedClient?.identificacion ?? '',
-        tipoAmbiente: tipoAmbiente?.codigo ?? '',
-        serie: serie,
-        numeroComprobante: numeroComprobante,
-        codigoNumerico: codigoNumerico ?? 'Desconocido',
-        tipoEmision: tipoEmision?.codigo ?? '',
-        digitoVerificador: '',
-        isEnabled: true,
-        timestamp: DateTime.now(),
-      );
-
-      final claveAccesoParcial = comprobanteElectronico.generarClaveAcceso();
-      final digitoVerificador =
-          calcularDigitoVerificadorClaveAcceso(claveAccesoParcial);
-
-      final comprobanteFinal = comprobanteElectronico.copyWith(
-        digitoVerificador: digitoVerificador.toString(),
-      );
-
-      final claveAccesoFinal = comprobanteFinal.generarClaveAcceso();
-
       final detallesAsyncValue = ref.watch(productOrderListProvider);
       List<ProductoDetalleOrder> detallesPago = detallesAsyncValue;
 
@@ -184,11 +141,11 @@ class ConfirmPaymentButtonState extends ConsumerState<ConfirmPaymentButton> {
 
       final OrderDataModel factura = OrderDataModel(
         uid: '',
-        formaPago: formaPago.selectedPaymentMethod ?? '',
+        formaPago: formaPago.descripcion ?? '',
         numeroFactura: secuencialFactura,
         subtotal: totales.subtotal,
         idEmpresa: selectedEmpresaId ?? '',
-        idUsuario: user,
+        idUsuario: 'poner el user',
         idCliente: selectedClient?.uid ?? '',
         listaProductosConCantidad: listaProductosConCantidad,
         pvpReal: totales.pvpr,
@@ -255,7 +212,7 @@ class ConfirmPaymentButtonState extends ConsumerState<ConfirmPaymentButton> {
     final selectedEmpresaId = ref.watch(selectedEmpresaProvider);
     final totalImpuestos = ref.watch(totalImpuestosProvider);
     final impuestosByProducto = ref.watch(impuestosByProductoProvider);
-    final formaPago = ref.watch(paymentStateNotifierProvider);
+    final formaPago = ref.watch(formasPagoApiNotifier);
     final totalPago = ref.watch(totalProductOrderProvider);
     final currentUserAsync = ref.watch(currentUserStateProvider);
 
@@ -289,11 +246,8 @@ class ConfirmPaymentButtonState extends ConsumerState<ConfirmPaymentButton> {
                 ref,
                 formatoFactura,
                 empresa!,
-                totalImpuestos,
-                impuestosByProducto,
-                formaPago,
+                formaPago!,
                 totalPago.toString(),
-                currentUser.id,
               );
 
               if (isSuccess) {
@@ -306,8 +260,7 @@ class ConfirmPaymentButtonState extends ConsumerState<ConfirmPaymentButton> {
                 ref.read(selectedClientProvider.notifier).state = null;
 
                 ref.read(facturaProcesadaExito.notifier).state = true;
-                ref.read(paymentStateNotifierProvider.notifier).state =
-                    PaymentState();
+                ref.read(formasPagoApiNotifier.notifier).state = null;
                 ref.read(splashScreenStateProvider.notifier).state = true;
 
                 AppRouter.go(context, RouterNames.facturacionSuccess);
