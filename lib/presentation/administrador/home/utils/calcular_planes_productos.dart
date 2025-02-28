@@ -141,8 +141,8 @@ ProductoDetalleOrder calcularPlanesProductos(
     costo: '',
     utilidad: '',
     div: cantidadDivisible.toString(),
-    promocionSeleccionada.tipoPromocionProducto,
     
+
   );
 }
 
