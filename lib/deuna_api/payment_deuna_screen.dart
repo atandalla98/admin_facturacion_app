@@ -471,8 +471,6 @@ class PaymentDeunaScreenState extends ConsumerState<PaymentDeunaScreen>
             ),
           ),
           const SizedBox(height: 24),
-// Quiero que entiendas mi codigo y logica de forma optima y experta en flutter el cual me ayudes a crear dos apis nuevas que me ayude a replicar mis productos y planes comerciales obtenidos.
-// La idea es que haya un control optimo al momento de guardar por primera vez los productos y planes comerciales y guardarlos en firebase, alli deberias replicar los productos usando otro api (http://192.168.100.5/cs-zero-sincroniza-back/public/api/producto/empresa/replicado) esta recibe un body que tiene la estructura para poder avisar a mi backend que los productos ya tengo en firebase, por lo cual al llamar nuevamente a las funciones fetchAndSaveProductos y fetchAndSavePlanesComerciales, esto quiere decir que cuando vuelva a replicar un atuhorization, de igual forma en planes comerciales que es similar ().
 
           // Botón estilizado
           Padding(

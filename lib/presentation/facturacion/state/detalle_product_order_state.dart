@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../data/models/order/producto_detalle_order.dart';
-import '../../administrador/home/models/producto_api_model.dart';
 import '../../administrador/home/service/plan_comercial_service.dart';
 import '../../administrador/home/utils/calcular_planes_productos.dart';
 import 'detalle_factura_state.dart';

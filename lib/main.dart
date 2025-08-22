@@ -15,9 +15,10 @@ Future<void> main() async {
   );
 
   final container = ProviderContainer();
-  container.read(printerProviderMain.notifier); // Inicia la conexión automáticamente
+  container
+      .read(printerProviderMain.notifier); // Inicia la conexión automáticamente
 
-  runApp( 
+  runApp(
     const ProviderScope(
       child: MyApp(),
     ),
@@ -31,33 +32,30 @@ class MyApp extends ConsumerStatefulWidget {
 }
 
 class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
-
-   @override
-  void initState() { 
+  @override
+  void initState() {
     super.initState();
-    
-    WidgetsBinding.instance.addObserver(this); 
-    ref.read( permissionsProvider.notifier ).checkPermissions();
 
+    WidgetsBinding.instance.addObserver(this);
+    ref.read(permissionsProvider.notifier).checkPermissions();
   }
 
   @override
-
-  void dispose() { 
+  void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    ref.read( appStateProvider.notifier ).state = state; 
-    if ( state == AppLifecycleState.resumed ) {
-      ref.read( permissionsProvider.notifier ).checkPermissions();
+    ref.read(appStateProvider.notifier).state = state;
+    if (state == AppLifecycleState.resumed) {
+      ref.read(permissionsProvider.notifier).checkPermissions();
     }
     super.didChangeAppLifecycleState(state);
   }
-  
-  @override 
+
+  @override
   Widget build(
     BuildContext context,
   ) {
@@ -72,7 +70,10 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
         final notification = ref.watch(notificationUseCaseProvider);
         notification.onDeviceTokenRefresh().listen((token) {
           debugPrint('Device Token Refreshed: $token');
-          ref.read(notificationUseCaseProvider,)
+          ref
+              .read(
+                notificationUseCaseProvider,
+              )
               .registerCurrentUserDeviceToken();
         });
 

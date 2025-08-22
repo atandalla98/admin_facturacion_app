@@ -6,6 +6,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/core.dart';
+import '../../../riverpod/campo_identificacion.dart';
+import '../../../riverpod/persona/identificacion_persona_screen.dart';
+import '../../../riverpod/persona_encargada.dart';
+import '../../../riverpod/qr_escaneado.dart';
 import '../../auth/state/login_state.dart';
 import '../../shared/shared.dart';
 
@@ -105,37 +109,12 @@ class _HomePagePosState extends ConsumerState<HomePagePos> {
       // final validateResult =
       //     await ref.read(validatePuntoEmisionStreamProvider(uid).future);
 
-      final EmpresaInfoApi? validateResult =
-          await ref.read(validatePuntoEmisionStreamProvider(uid).future);
-
+      final EmpresaInfoApi? validateResult = await ref.read(qrScannerProvider.notifier).processScannedData(uid);
       if (validateResult != null) {
         // final saveToSharedPreferences =
         //     ref.read(saveToSharedPreferencesProvider);
         await EmpresaSharedPreferences.saveEmpresa(validateResult);
         ref.read(empresaProvider.notifier).state = validateResult;
-
-        //  // Guardar datos en SharedPreferences
-        //   await saveToSharedPreferences({
-        //     'selectedEmpresaId': validateResult.idEmpresa,
-        //     'selectedSucursalId': validateResult.idSucursal,
-        //     'selectedPuntoEmisionId': validateResult.idPuntoEmision,
-        //     'nombreEmpresa': validateResult.nombreComercial,
-        //     'rucEmpresa': validateResult.rucEmpresa,
-        //     'modoApp': validateResult.modoApp,
-        //     'codigoAutorizacion': validateResult.sriPunto, // Código de autorización ahora usa sriPunto
-        //   });
-
-        //     // Actualizar StateProviders
-        //     ref.read(selectedEmpresaProvider.notifier).state = validateResult.idEmpresa;
-        //     ref.read(selectedNombreEmpresaProvider.notifier).state = validateResult.nombreComercial;
-        //     ref.read(selectedRucEmpresaProvider.notifier).state = validateResult.rucEmpresa;
-        //     ref.read(selectedSucursalProvider.notifier).state = validateResult.idSucursal;
-        //     ref.read(selectedPuntoEmisionProvider.notifier).state = validateResult.idPuntoEmision;
-        //     ref.read(modoAppProvider.notifier).state = validateResult.modoApp;
-        //     ref.read(codigoAutorizacionPosProvider.notifier).state = validateResult.sriPunto;
-
-        //     //  final user = await ref.read(authRepositoryProvider).loginAnonymously();
-        //     // debugPrint('Usuario anónimo autenticado: ${user.uid}');
 
         showSuccessMessage(context, 'Validación exitosa. Datos guardados.');
       }
@@ -156,32 +135,6 @@ class _HomePagePosState extends ConsumerState<HomePagePos> {
 
     try {
       if (codigoEscaneado.isNotEmpty) {
-        // await ref
-        //     .read(productosFiltradosNotifierProvider.notifier)
-        //     .loadProductosFiltrados();
-        // 1. Espera a que fetchAndSaveProductos se complete y verifica el resultado
-        // await ref
-        //     .read(productoNotifierProvider.notifier)
-        //     .loadProductos();
-
-        // final bool isPlanesGuardados = await ref
-        //     .read(planComercialNotifierProvider.notifier)
-        //     .fetchAndSavePlanesComerciales();
-
-        // if (!isProductosGuardados) {
-        //   _showErrorMessage('Error al guardar Productos.');
-        //   ref.read(scannedCodeAuthorizationProvider.notifier).reset();
-        //   return;
-        // }
-
-        // if (!isPlanesGuardados) {
-        //   _showErrorMessage('Error al guardar Planes Comerciales.');
-        //   ref.read(scannedCodeAuthorizationProvider.notifier).reset();
-        //   return;
-        // }
-
-        // // **2. Iniciar sesión anónima**
-
         await ref.read(loginStateProvider.notifier).loginWithAnonymous();
 
         showSuccessMessage(context, 'Código de autorización validado.');
@@ -246,12 +199,7 @@ class _HomePagePosState extends ConsumerState<HomePagePos> {
       return _buildValidationScreen(context, ref);
     }
 
-    // Validar el código de autorización
-
-    return _buildAuthorizationScreen(
-      context,
-      codigoAutorizacion,
-    );
+    return IdentificacionPersonaScreen();
   }
 
   Widget _buildValidationScreen(BuildContext context, WidgetRef ref) {

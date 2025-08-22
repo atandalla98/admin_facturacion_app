@@ -41,34 +41,34 @@ final initializeSelectionsProvider = FutureProvider<void>((ref) async {
   }
 });
 
-/// **Proveedor para validar el UID del punto de emisión en Firestore**
-final validatePuntoEmisionStreamProvider =
-    StreamProvider.family<EmpresaInfoApi?, String>((ref, uid) async* {
-  final String deviceId = await getDeviceId();
-  final DocumentReference docRef =
-      firestore.collection('dispositivosAsignados').doc(uid);
+// /// **Proveedor para validar el UID del punto de emisión en Firestore**
+// final validatePuntoEmisionStreamProvider =
+//     StreamProvider.family<EmpresaInfoApi?, String>((ref, uid) async* {
+//   final String deviceId = await getDeviceId();
+//   final DocumentReference docRef =
+//       firestore.collection('dispositivosAsignados').doc(uid);
 
-  // **Escuchar cambios en Firestore en tiempo real**
-  await for (var snapshot in docRef.snapshots()) {
-    if (snapshot.exists) {
-      final data = snapshot.data() as Map<String, dynamic>;
+//   // **Escuchar cambios en Firestore en tiempo real**
+//   await for (var snapshot in docRef.snapshots()) {
+//     if (snapshot.exists) {
+//       final data = snapshot.data() as Map<String, dynamic>;
 
-      if (data['dispositivo'] != deviceId) {
-        throw Exception(
-            "Este punto de emisión ya está asignado a otro dispositivo.");
-      } else {
-        yield EmpresaInfoApi.fromJson(data);
-      }
-    } else {
-      final empresaInfo = await validarPuntoEmision(uid);
-      if (empresaInfo != null) {
-        yield empresaInfo;
-      } else {
-        throw Exception("El código escaneado no es válido.");
-      }
-    }
-  }
-});
+//       if (data['dispositivo'] != deviceId) {
+//         throw Exception(
+//             "Este punto de emisión ya está asignado a otro dispositivo.");
+//       } else {
+//         yield EmpresaInfoApi.fromJson(data);
+//       }
+//     } else {
+//       final empresaInfo = await validarPuntoEmision(uid);
+//       if (empresaInfo != null) {
+//         yield empresaInfo;
+//       } else {
+//         throw Exception("El código escaneado no es válido.");
+//       }
+//     }
+//   }
+// });
 
 
 

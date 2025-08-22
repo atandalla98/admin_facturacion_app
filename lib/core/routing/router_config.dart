@@ -30,6 +30,7 @@ import '../../presentation/facturacion/facturacion_detail_page.dart';
 import '../../presentation/facturacion/facturacion_success.dart';
 
 import '../../presentation/facturacion/home_facturacion.dart';
+import '../../riverpod/persona/upload_config_file.dart';
 import 'auth_change_provider.dart';
 import 'route_names.dart';
 
@@ -49,7 +50,7 @@ final routerConfig = Provider<GoRouter>(
       final isMobile = mediaQuery.size.width < 600; // Considera dispositivos con ancho menor a 600px como móviles
 
       // Redirigir según dimensiones
-      if (!isMobile && !isPosQrLoginPath && !isAuthenticated) {
+      if (!isPosQrLoginPath && !isAuthenticated) {
         return '/auth/pos-qr-login'; // Ruta para dispositivos grandes
       } else if (!isAuthenticated && !isAuthPath) {
         return '/auth'; // Ruta de autenticación para dispositivos móviles
@@ -76,7 +77,7 @@ final routerConfig = Provider<GoRouter>(
       GoRoute(
         path: '/auth',
         name: RouterNames.authPage.name,
-        builder: (context, state) => const LoginPage(),
+        builder: (context, state) =>  LoginPage(),
         routes: [
           GoRoute(
             path: 'register',

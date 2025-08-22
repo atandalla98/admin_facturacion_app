@@ -23,7 +23,7 @@ class HomeFacturacion extends ConsumerWidget {
   });
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final currentUserAsync = ref.watch(currentUserStateProvider);
+    // final currentUserAsync = ref.watch(currentUserStateProvider);
     final isDarkmode = ref.watch(themeNotifierProvider).isDarkmode;
     final ttsState = ref.watch(ttsProvider);
 
@@ -37,12 +37,6 @@ class HomeFacturacion extends ConsumerWidget {
       debugPrint("⏳ TTS aún no está listo, estado actual: $ttsState");
     }
 
-    if (currentUserAsync.isLoading) {
-      return const CommonPageScaffold(
-        title: 'Cargando...',
-        child: FullLoaderScreen(),
-      );
-    }
 
     return WillPopScope(
       onWillPop: () async {
